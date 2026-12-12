@@ -133,10 +133,69 @@ body:has(> .xmu-navigation) > .container-fluid {
 body:has(.xmu-event) .xmu-contest-heading:not(:has(.xmu-freeze)) { display: none; }
 body:has(.xmu-event) .xmu-contest-heading :is(.row > :not(.xmu-freeze), .xmu-legend) { display: none; }
 
-.xmu-rating details { max-width: 52rem; line-height: 1.75; font-size: .9375rem; }
-.xmu-rating summary { color: var(--xmu-link); width: fit-content; padding-block: .5rem; }
-.xmu-rating details h3 { margin-top: 1.75rem; }
-.xmu-rating .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .375rem; }
+.xmu-rules { font-size: .875rem; line-height: 1.75; color: var(--xmu-ink); }
+.xmu-rules summary {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    width: fit-content;
+    padding: .625rem .5rem .625rem 0;
+    color: var(--xmu-link);
+    font-size: .9375rem;
+    line-height: 1.5;
+    list-style: none;
+}
+.xmu-rules summary::-webkit-details-marker { display: none; }
+.xmu-rules summary::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-.1rem) rotate(45deg);
+}
+.xmu-rules[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
+.xmu-rules summary:hover { color: var(--xmu-blue); }
+.xmu-rules summary:focus-visible { outline: 2px solid var(--xmu-link); outline-offset: 2px; }
+.xmu-rules .xmu-rule {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    margin: 0;
+    padding: 1rem .75rem;
+    border-top: 1px solid var(--xmu-line);
+}
+.xmu-rule h2 { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.625rem; }
+.xmu-rule p { margin: 0; }
+.xmu-rule > div > p > span { display: inline-block; }
+.xmu-rule strong { font-weight: 600; white-space: nowrap; }
+.xmu-formulas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: .75rem;
+    padding-block: 1rem;
+    background: var(--xmu-head);
+}
+.xmu-formulas > div { padding-inline: 1.25rem; }
+.xmu-formulas > div + div { border-left: 1px solid var(--xmu-line); }
+.xmu-formulas .katex-display { margin: 0 0 .75rem; color: var(--xmu-blue); line-height: 1; }
+.xmu-formulas .katex-display > .katex { display: flex; align-items: center; min-height: 2.375em; }
+.xmu-formulas p {
+    display: grid;
+    grid-template-columns: 1.625rem minmax(0, 1fr);
+    align-items: baseline;
+    color: var(--xmu-muted);
+}
+.xmu-formulas p > .katex { color: var(--xmu-ink); }
+@media (max-width: 991.98px) {
+    .xmu-rules .xmu-rule { grid-template-columns: minmax(0, 1fr); row-gap: .25rem; padding: .875rem 0; }
+    .xmu-formulas > div { padding-inline: 1rem; }
+}
+@media (max-width: 767.98px) {
+    .xmu-formulas { grid-template-columns: minmax(0, 1fr); padding: 0 .875rem; }
+    .xmu-formulas > div { padding: .75rem 0; }
+    .xmu-formulas .katex-display { margin-bottom: .5rem; }
+    .xmu-formulas > div + div { border: 0; border-top: 1px solid var(--xmu-line); }
+}
 .xmu-rating table { font-variant-numeric: tabular-nums; font-size: .9375rem; --bs-table-border-color: var(--xmu-line); }
 .xmu-ranking { table-layout: fixed; }
 .xmu-ranking > thead th { padding: .625rem .75rem; color: var(--xmu-muted); background: var(--xmu-head); font-size: .875rem; font-weight: 600; }
@@ -224,5 +283,4 @@ body:has(.xmu-event) .xmu-contest-heading :is(.row > :not(.xmu-freeze), .xmu-leg
     .xmu-tabs.nav-tabs { gap: .875rem; }
     .xmu-tabs.nav-tabs .nav-link { font-size: .8125rem; }
     .xmu-tabs .xmu-submit-nav::before { left: -.4375rem; }
-    .xmu-rating .katex-display { font-size: .9em; }
 }

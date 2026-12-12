@@ -137,18 +137,42 @@
             </tbody>
         </table>
     </div>
-    <details class="mb-4">
+    <details class="xmu-rules mb-4">
         <summary>积分规则</summary>
-        <p class="mt-3">个人赛和团队赛分别排名。每个自然年为一个赛季，以北京时间的开赛日期为准。</p>
-        <p>公开比赛须在开赛前指定为积分赛，结束并解冻后才计分。若解出题目的{{ type == 'solo' ? '选手不足 4 人' : '队伍不足 4 支' }}，该场不计入赛季积分。赛后补题不计分。</p>
-        <h3 class="h6 fw-bold">单场积分</h3>
-        <p>满分 100 分，由解题分和名次分相加得到。一题未解得 0 分。</p>
-        <p><strong>解题分（80 分）</strong>　只统计公开榜上分值大于 0 的题目。设有效题数<span class="text-nowrap">为 {{ math.problems() }}，</span>本场最高解题数<span class="text-nowrap">为 {{ math.best() }}，</span>{{ type == 'solo' ? '你的解题数' : '你队的解题数' }}<span class="text-nowrap">为 {{ math.solved() }}。</span></p>
-        {{ math.solvePoints() }}
-        <p><strong>名次分（20 分）</strong>　按 ICPC 规则对至少解出一道题的 <span class="text-nowrap">{{ math.count() }} {{ type == 'solo' ? '名选手' : '支队伍' }}</span>排名。设{{ type == 'solo' ? '你' : '你队' }}的名次<span class="text-nowrap">为 {{ math.rank() }}，</span>并列时取所占名次的平均值。</p>
-        {{ math.rankPoints() }}
-        <h3 class="h6 fw-bold">赛季积分</h3>
-        <p>取本赛季同组最近 8 场有效积分赛中得分最高的 6 场，计算平均分。缺席记 0 分。不足 6 场时按实际场数计算。赛季积分相同则并列。</p>
+        <section class="xmu-rule">
+            <h2>计分条件</h2>
+            <div>
+                <p>仅限赛前指定的公开积分赛，<span>结束并解冻后结算。</span></p>
+                <p>赛时至少有 <strong>4 {{ type == 'solo' ? '名选手' : '支队伍' }}</strong>解出有效题。<span>补题不计分。</span></p>
+            </div>
+        </section>
+        <section class="xmu-rule">
+            <h2>单场积分</h2>
+            <div>
+                <p>解题分与名次分之和，满分 <strong>100 分</strong>。<span>一题未解记 0 分。</span></p>
+                <div class="xmu-formulas">
+                    <div>
+                        {{ math.solvePoints() }}
+                        <p>{{ math.problems() }} 有效题数（公开榜上分值为正的题目）</p>
+                        <p>{{ math.best() }} 本场最高解题数</p>
+                        <p>{{ math.solved() }} {{ type == 'solo' ? '你的解题数' : '本队解题数' }}</p>
+                    </div>
+                    <div>
+                        {{ math.rankPoints() }}
+                        <p>{{ math.count() }} 赛时解出有效题的{{ type == 'solo' ? '选手数' : '队伍数' }}</p>
+                        <p>{{ math.rank() }} <span>{{ type == 'solo' ? '你' : '本队' }}在其中的 ICPC 名次<br>并列时取所占名次的平均值</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="xmu-rule">
+            <h2>赛季积分</h2>
+            <div>
+                <p>按开赛年份（北京时间）划分赛季，<span>个人与团队分榜。</span></p>
+                <p>本组<strong>最近 8 场</strong>有效积分赛，<span>取<strong>得分最高的 6 场</strong>求平均。</span></p>
+                <p>不足 6 场按实际场数计算。<span>缺席记 0 分，同分并列。</span></p>
+            </div>
+        </section>
     </details>
 </main>
 {% endblock %}

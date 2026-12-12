@@ -19,7 +19,79 @@ td,th{padding:6px 12px;border-bottom:1px solid #e5e8eb}th{position:sticky;top:0;
 .score{background:#f0f7ff;border-left:3px solid #154e8f;padding:12px 14px;font-variant-numeric:tabular-nums;margin:12px 0}.score b{color:#084c9e}
 .bar{height:7px;margin-top:10px;background:#dce3eb;display:flex;border-radius:2px;overflow:hidden}.bar i:first-child{background:#146cc6}.bar i:last-child{background:#09936d}.dot:before{content:"";display:inline-block;width:9px;height:9px;margin-right:.35rem;background:#146cc6;border-radius:1px}.dot.rank:before{background:#09936d}
 .fields{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:14px}.fields input{width:100%;color:#192c43;min-width:0}.fields input.keep{border-color:#198754;background:#effaf4}.fields label span{font-size:13px}
-details{border-bottom:1px solid #ced4da;padding:12px 0}summary{color:#154e8f;width:fit-content}details p{margin:12px 0;line-height:1.75}details{max-width:52rem;border:0}section+section{border-top:1px solid #dce3eb;padding-top:24px}.text-nowrap{white-space:nowrap}
+main>section+section{border-top:1px solid #dce3eb;padding-top:24px}
+.xmu-rules {
+    --xmu-ink:#192c43;
+    --xmu-link:#154e8f;
+    --xmu-blue:#0c2e70;
+    --xmu-muted:#53657a;
+    --xmu-head:#f4f6f9;
+    --xmu-line:#dce3eb;
+    margin-top:.5rem;
+}
+.xmu-rules { font-size: .875rem; line-height: 1.75; color: var(--xmu-ink); }
+.xmu-rules summary {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    width: fit-content;
+    padding: .625rem .5rem .625rem 0;
+    color: var(--xmu-link);
+    font-size: .9375rem;
+    line-height: 1.5;
+    list-style: none;
+}
+.xmu-rules summary::-webkit-details-marker { display: none; }
+.xmu-rules summary::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-.1rem) rotate(45deg);
+}
+.xmu-rules[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
+.xmu-rules summary:hover { color: var(--xmu-blue); }
+.xmu-rules summary:focus-visible { outline: 2px solid var(--xmu-link); outline-offset: 2px; }
+.xmu-rules .xmu-rule {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    margin: 0;
+    padding: 1rem .75rem;
+    border-top: 1px solid var(--xmu-line);
+}
+.xmu-rule h2 { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.625rem; }
+.xmu-rule p { margin: 0; }
+.xmu-rule > div > p > span { display: inline-block; }
+.xmu-rule strong { font-weight: 600; white-space: nowrap; }
+.xmu-formulas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: .75rem;
+    padding-block: 1rem;
+    background: var(--xmu-head);
+}
+.xmu-formulas > div { padding-inline: 1.25rem; }
+.xmu-formulas > div + div { border-left: 1px solid var(--xmu-line); }
+.xmu-formulas .katex-display { margin: 0 0 .75rem; color: var(--xmu-blue); line-height: 1; }
+.xmu-formulas .katex-display > .katex { display: flex; align-items: center; min-height: 2.375em; }
+.xmu-formulas p {
+    display: grid;
+    grid-template-columns: 1.625rem minmax(0, 1fr);
+    align-items: baseline;
+    color: var(--xmu-muted);
+}
+.xmu-formulas p > .katex { color: var(--xmu-ink); }
+@media (max-width: 991.98px) {
+    .xmu-rules .xmu-rule { grid-template-columns: minmax(0, 1fr); row-gap: .25rem; padding: .875rem 0; }
+    .xmu-formulas > div { padding-inline: 1rem; }
+}
+@media (max-width: 767.98px) {
+    .xmu-formulas { grid-template-columns: minmax(0, 1fr); padding: 0 .875rem; }
+    .xmu-formulas > div { padding: .75rem 0; }
+    .xmu-formulas .katex-display { margin-bottom: .5rem; }
+    .xmu-formulas > div + div { border: 0; border-top: 1px solid var(--xmu-line); }
+}
 @media(max-width:700px){main,header>div{padding:0 14px}.fields{grid-template-columns:repeat(4,minmax(0,1fr))}.fields label{min-width:0}.fields input{padding-inline:4px}.controls{gap:10px}h1{font-size:22px}td,th{padding:6px 9px}.controls input{width:100%;min-width:0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.controls>label:first-child{grid-column:1/-1}.controls>label{min-width:0}.controls>label:only-child{max-width:15rem}.controls select,input,textarea{font-size:16px}header strong{font-size:16px}.score{font-size:14px}header>div small{font-size:12px}}
 @media(max-width:540px){.tablewrap tr>:nth-child(5),.tablewrap tr>:nth-child(6){display:none}td,th{padding:6px 4px;font-size:13px}}
 </style><style id="rating-math">/*! KaTeX 0.19.1
@@ -72,14 +144,34 @@ SOFTWARE.
 <div class="score" aria-live="polite"><div class="line"><span id="calc"></span><b id="result"></b></div><div class="bar" aria-hidden="true"><i id="bs"></i><i id="br"></i></div></div>
 <div class="tablewrap" id="wrap"><table aria-label="本场试算排名"><thead><tr><th>名次</th><th id="player">队伍</th><th>解题数</th><th>罚时</th><th class="dot">解题分</th><th class="dot rank">名次分</th><th>单场积分</th></tr></thead><tbody id="board"></tbody></table></div>
 </div>
-<details><summary>单场积分规则</summary>
-<p>只统计赛前指定、已结束且已解冻的公开积分赛。个人和团队分别计算，按北京时间的开赛年份划分赛季。正式参赛者在比赛时间内至少解出一道题才计入有效人数。赛后补题不计分。过题的选手不足 4 人或过题的队伍不足 4 支时，整场只作练习，不占赛季场次。一题未解得 0 分。</p>
-<p>单场积分由解题分（80 分）和名次分（20 分）组成。只统计公开榜上分值大于 0 的题目。</p>
-<p>设有效题数<span class="text-nowrap">为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span>，</span>本场最高解题数<span class="text-nowrap">为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>，</span>自己的解题数<span class="text-nowrap">为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>。</span></p>
-<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>解题分</mtext><mo>=</mo><mn>80</mn><mo>×</mo><mfrac><mi>s</mi><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mtext> </mtext><mi>M</mi><mi mathvariant="normal">/</mi><mn>3</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{解题分} = 80 \times \frac{s}{\max(b,\,M/3)}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">解题分</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0436em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord">/3</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
-<p>设至少解出一道题的参赛者总数<span class="text-nowrap">为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>，</span>自己的 ICPC 名次<span class="text-nowrap">为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>。</span>并列时取所占名次的平均值。</p>
-<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>名次分</mtext><mo>=</mo><mn>20</mn><mo>×</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mi>r</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{名次分} = 20 \times \frac{N-r}{N-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">名次分</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
-<p>试算时解题数和罚时均相同则并列，正式计分以比赛榜单为准。</p>
+<details class="xmu-rules"><summary>单场积分规则</summary>
+<section class="xmu-rule">
+    <h2>计分条件</h2>
+    <div>
+        <p>仅限赛前指定的公开积分赛，<span>结束并解冻后结算。</span></p>
+        <p>赛时至少有 <strong>4 <span data-solo="名选手" data-team="支队伍">支队伍</span></strong>解出有效题。<span>补题不计分。</span></p>
+    </div>
+</section>
+<section class="xmu-rule">
+    <h2>计分方式</h2>
+    <div>
+        <p>解题分与名次分之和，满分 <strong>100 分</strong>。<span>一题未解记 0 分。</span></p>
+        <div class="xmu-formulas">
+            <div>
+                <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>解题分</mtext><mo>=</mo><mn>80</mn><mo>×</mo><mfrac><mi>s</mi><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mtext> </mtext><mi>M</mi><mi mathvariant="normal">/</mi><mn>3</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{解题分} = 80 \times \frac{s}{\max(b,\,M/3)}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">解题分</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0436em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord">/3</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+                <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 有效题数（公开榜上分值为正的题目）</p>
+                <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 本场最高解题数</p>
+                <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> <span data-solo="你的解题数" data-team="本队解题数">本队解题数</span></p>
+            </div>
+            <div>
+                <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>名次分</mtext><mo>=</mo><mn>20</mn><mo>×</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mi>r</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{名次分} = 20 \times \frac{N-r}{N-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">名次分</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+                <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> <span>赛时解出有效题的<span data-solo="选手数" data-team="队伍数">队伍数</span></span></p>
+                <p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> <span><span data-solo="你" data-team="本队">本队</span>在其中的 ICPC 名次<br>并列时取所占名次的平均值</span></p>
+            </div>
+        </div>
+        <p class="muted" style="margin-top:.625rem">试算时解题数和罚时均相同则并列，<span>正式计分以比赛榜单为准。</span></p>
+    </div>
+</section>
 </details>
 </section>
 <section>
@@ -89,8 +181,15 @@ SOFTWARE.
 <div class="fields" id="fields"></div>
 <p class="error" id="seasonError" role="alert"></p>
 <div class="score" id="total" aria-live="polite" hidden></div>
-<details><summary>赛季积分规则</summary>
-<p>取本赛季同组最近 8 场有效积分赛中得分最高的 6 场，计算平均分。缺席记 0 分。不足 6 场时按实际场数计算。赛季积分相同则并列。</p>
+<details class="xmu-rules"><summary>赛季积分规则</summary>
+<section class="xmu-rule">
+    <h2>计算方式</h2>
+    <div>
+        <p>按开赛年份（北京时间）划分赛季，<span>个人与团队分榜。</span></p>
+        <p>本组<strong>最近 8 场</strong>有效积分赛，<span>取<strong>得分最高的 6 场</strong>求平均。</span></p>
+        <p>不足 6 场按实际场数计算。<span>缺席记 0 分，同分并列。</span></p>
+    </div>
+</section>
 </details>
 </section>
 </main>
@@ -207,7 +306,11 @@ function season(){
  $('total').innerHTML='取 '+k+' 场平均，赛季积分为 <b>'+sum.toFixed(2)+' ÷ '+k+' = '+(sum/k).toFixed(2)+' 分</b>'
  $('total').hidden=false
 }
-$('scene').onchange=update
+function showRules(){
+ for(const el of document.querySelectorAll('[data-solo]'))el.textContent=el.dataset[$('scene').value]
+}
+$('scene').onchange=()=>{showRules();update()}
+showRules()
 $('reset').onclick=reset
 for(const id of ['problems','solves','penalty','opponents'])$(id).oninput=update
 $('restore').onclick=setup
