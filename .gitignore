@@ -1,0 +1,13 @@
+.env
+.env.*
+*.secret
+*.pem
+*.key
+*.log
+*.sqlite*
+mysql.sock
+/db/
+/domserver/
+/runtime/
+/node_modules/
+/XMU-DOMjudge-transfer.zip

@@ -1,0 +1,284 @@
+<?php declare(strict_types=1);
+
+namespace App\Service;
+
+use App\Controller\Team\SubmissionController;
+use App\Entity\{Contest, ContestProblem, JudgeTask, Language, ScoreboardType, Submission, SubmissionSource, User};
+use App\Utils\Utils;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpKernel\Exception\{BadRequestHttpException, NotFoundHttpException};
+
+final class XmuPractice
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly DOMJudgeService $dj,
+        private readonly SubmissionService $submissions,
+        private readonly ConfigurationService $config
+    ) {}
+
+    // 已停用的历史赛仍可训练，未公开、已禁用或未解冻的比赛不开放。
+    public function available(Contest $contest): bool
+    {
+        $freeze = $contest->getFreezeData();
+        $groups = $contest->getTeamCategories();
+        return $contest->getPublic() && $contest->getEnabled() && !$contest->isOpenToAllTeams()
+            && $contest->getActivatetime() <= Utils::now() && $contest->getEndtime() <= Utils::now()
+            && $freeze->started() && $freeze->stopped() && $freeze->showFinal()
+            && $contest->getScoreboardType() === ScoreboardType::PASS_FAIL
+            && $groups->count() === 1 && in_array($groups->first()->getExternalid(), ['xmu-team', 'xmu-solo'], true);
+    }
+
+    /** @return array<int, Contest> 以 cid 为键，与仍在展示期的比赛去重。 */
+    public function archive(?string $category = null): array
+    {
+        $contests = $this->em->createQueryBuilder()->select('c', 'g')->from(Contest::class, 'c', 'c.cid')
+            ->join('c.team_categories', 'g')->where('c.public = true AND c.enabled = true AND c.endtime <= :now')
+            ->setParameter('now', Utils::now())->orderBy('c.starttime', 'DESC')->addOrderBy('c.cid', 'DESC')
+            ->getQuery()->getResult();
+        return array_filter($contests, fn(Contest $contest) => $this->available($contest)
+            && ($category === null || $contest->getTeamCategories()->first()->getExternalid() === $category));
+    }
+
+    public function contest(int $cid): Contest
+    {
+        $contest = $this->em->find(Contest::class, $cid);
+        if (!$contest || !$this->available($contest)) {
+            throw new NotFoundHttpException('该场比赛尚未开放赛后训练。');
+        }
+        return $contest;
+    }
+
+    public function withLockedContest(Contest $contest, callable $operation): mixed
+    {
+        $db = $this->em->getConnection();
+        return $db->transactional(static function () use ($db, $contest, $operation) {
+            // 提交与比赛时间调整互斥，防止赛后代码落回计分时段。
+            if (!$db->fetchOne('SELECT cid FROM contest WHERE cid = ? AND enabled AND public
+                AND endtime <= UNIX_TIMESTAMP(NOW(6)) AND endtime = ? FOR UPDATE',
+                [$contest->getCid(), $contest->getEndtime()])) {
+                throw new DomainException('比赛时间已调整，请刷新后重试。');
+            }
+            return $operation();
+        });
+    }
+
+    public function problems(Contest $contest): array
+    {
+        $problems = [];
+        foreach ($contest->getProblems() as $cp) {
+            if ($cp->getAllowSubmit()) {
+                $problems[$cp->getProbid()] = $cp;
+            }
+        }
+        uasort($problems, static fn(ContestProblem $a, ContestProblem $b) => strnatcmp($a->getShortname(), $b->getShortname()));
+        return $problems;
+    }
+
+    // 赛时的 getTwigDataForProblemsAction 固定读取当前比赛，归档页须使用指定场次。
+    public function problemData(Contest $contest): array
+    {
+        $showLimits = (bool)$this->config->get('show_limits_on_team_page');
+        $timeFactorDiffers = false;
+        if ($showLimits) {
+            foreach ($this->dj->getAllowedLanguagesForContest($contest) as $language) {
+                if ($language->getTimeFactor() !== 1.0) {
+                    $timeFactorDiffers = true;
+                    break;
+                }
+            }
+        }
+        return [
+            'samples' => $this->samples($contest),
+            'showLimits' => $showLimits,
+            'defaultMemoryLimit' => (int)$this->config->get('memory_limit'),
+            'timeFactorDiffers' => $timeFactorDiffers,
+        ];
+    }
+
+    public function samples(Contest $contest): array
+    {
+        // 原生下载器按题目读取所有标为 sample 的数据。若仍关联已删除的样例，整包不提供下载。
+        $rows = $this->em->createQueryBuilder()->from(ContestProblem::class, 'cp')
+            ->join('cp.problem', 'p')->join('p.testcases', 'tc')
+            ->select('p.probid', 'COUNT(tc.testcaseid) AS total')
+            ->where('cp.contest = :contest AND cp.allowSubmit = 1 AND tc.sample = 1')
+            ->setParameter('contest', $contest)->groupBy('p.probid')->having('MAX(tc.deleted) = 0')
+            ->getQuery()->getArrayResult();
+        return array_column($rows, 'total', 'probid');
+    }
+
+    public function languages(ContestProblem $problem): array
+    {
+        $list = $problem->getProblem()->getLanguages()->toArray() ?: $this->dj->getAllowedLanguagesForContest($problem->getContest());
+        $result = [];
+        foreach ($list as $lang) {
+            if ($lang->getAllowSubmit() && $lang->getAllowJudge()) {
+                $result[$lang->getLangid()] = $lang;
+            }
+        }
+        return $result;
+    }
+
+    /** @param ContestProblem[] $problems */
+    public function submissionLanguages(array $problems): array
+    {
+        $languages = [];
+        foreach ($problems as $cp) {
+            if ($cp->getAllowJudge()) {
+                $languages += $this->languages($cp);
+            }
+        }
+        return $languages;
+    }
+
+    public function upsolve(ContestProblem $problem, User $user, string $langId, ?UploadedFile $file,
+                            string $code, string $entry): int
+    {
+        $language = $this->languages($problem)[$langId] ?? null;
+        if (!$language || !$problem->getAllowJudge() || !$problem->getContest()->getAllowSubmit()) {
+            throw new DomainException('当前题目或语言未开放提交。');
+        }
+        if (($file !== null) === (trim($code) !== '')) {
+            throw new DomainException('请上传一个源文件或粘贴代码，二选一。');
+        }
+        if ($language->getRequireEntryPoint() && $entry === '') {
+            throw new DomainException('该语言需要填写程序入口。');
+        }
+        $tmp = null;
+        try {
+            if (!$file) {
+                $tmp = tempnam($this->dj->getDomjudgeTmpDir(), 'xmu-');
+                if (!$tmp || file_put_contents($tmp, $code) !== strlen($code)) {
+                    throw new DomainException('暂时无法保存代码，请稍后重试。');
+                }
+                $base = $langId === 'java' && preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $entry) ? $entry : 'Main';
+                $file = new UploadedFile($tmp, $base . '.' . ($language->getExtensions()[0] ?? $langId), test: true);
+            }
+            if (!$file->isValid() || !$file->getSize()) {
+                throw new DomainException('上传失败，请检查文件是否为空或超出大小限制。');
+            }
+            return $this->queueUpsolve($problem, $user, $language, [$file], $entry)->getSubmitid();
+        } catch (BadRequestHttpException $error) {
+            throw new DomainException($error->getMessage(), previous: $error);
+        } finally {
+            if ($tmp && is_file($tmp)) {
+                unlink($tmp);
+            }
+        }
+    }
+
+    /** @param list<UploadedFile> $files */
+    public function queueUpsolve(ContestProblem $problem, User $user, Language $language, array $files,
+                                 string $entry): Submission
+    {
+        $db = $this->em->getConnection();
+        if (!$db->isTransactionActive()) {
+            throw new \LogicException('补题必须在比赛事务中提交。');
+        }
+        $submission = $this->submissions->submitSolution($user->getTeam(), $user->getUserid(), $problem,
+            $problem->getContest(), $language, $files, SubmissionSource::TEAM_PAGE, entryPoint: $entry ?: null, message: $message);
+        if (!$submission) {
+            throw new DomainException($message ?: '提交失败，请检查语言和文件。');
+        }
+        $sid = $submission->getSubmitid();
+        if (!$db->fetchOne('SELECT 1 FROM judgetask WHERE submitid = ? AND valid = 1', [$sid])) {
+            throw new DomainException('题目尚未启用自动评测，请联系管理员。');
+        }
+        $db->insert('xmu_upsolve', ['submitid' => $sid]);
+        $db->executeStatement('UPDATE judgetask SET priority = ? WHERE submitid = ?', [JudgeTask::PRIORITY_LOW, $sid]);
+        $db->executeStatement('UPDATE queuetask q JOIN judging j USING(judgingid) SET q.priority = ? WHERE j.submitid = ?',
+            [JudgeTask::PRIORITY_LOW, $sid]);
+        return $submission;
+    }
+
+    /** @param ContestProblem[] $problems 同一场比赛的公开题目 */
+    public function acceptedByProblem(array $problems, int $teamId): array
+    {
+        $eligible = array_filter($problems, static fn(ContestProblem $cp) => $cp->getAllowSubmit() && $cp->getAllowJudge()
+            && !$cp->getProblem()->isInteractiveProblem() && !$cp->getProblem()->isMultipassProblem());
+        if (!$eligible || !$this->config->get('show_teams_submissions')) {
+            return [];
+        }
+        $ids = array_map(static fn(ContestProblem $cp) => $cp->getProbid(), $eligible);
+        $verified = $this->config->get('verification_required') ? ' AND j.verified = 1' : '';
+        $rows = $this->em->getConnection()->iterateAssociative(
+            "SELECT s.probid, s.submitid, s.teamid, s.submittime, COALESCE(t.display_name, t.name) AS name, l.name AS language,
+                    u.submitid IS NOT NULL AS practice
+               FROM submission s JOIN contest c ON c.cid = s.cid JOIN team t ON t.teamid = s.teamid
+               JOIN contestteamcategory cc ON cc.cid = c.cid AND cc.categoryid = t.categoryid
+               JOIN team_category g ON g.categoryid = t.categoryid
+               JOIN language l ON l.langid = s.langid JOIN judging j ON j.submitid = s.submitid
+               LEFT JOIN xmu_upsolve u ON u.submitid = s.submitid
+              WHERE s.cid = ? AND s.probid IN (?) AND s.teamid <> ? AND t.enabled = 1 AND g.visible = 1
+                AND s.valid = 1 AND s.import_error IS NULL AND l.allow_judge = 1 AND j.valid = 1 AND j.errorid IS NULL
+                AND j.result = 'correct' AND j.endtime IS NOT NULL $verified
+                AND s.submittime >= c.starttime AND ((s.submittime < c.endtime AND u.submitid IS NULL)
+                    OR (s.submittime >= c.endtime AND u.submitid IS NOT NULL))
+                AND EXISTS (SELECT 1 FROM submission_file f WHERE f.submitid = s.submitid)
+              ORDER BY s.submittime, s.submitid", [reset($eligible)->getCid(), array_values($ids), $teamId],
+            [1 => ArrayParameterType::INTEGER]
+        );
+        $accepted = [];
+        foreach ($rows as $row) {
+            $accepted[$row['probid']][$row['submitid']] = $row;
+        }
+        return $accepted;
+    }
+
+    // 只展示本场本队的正式记录和明确登记的补题，不把其他迟交算作补题。
+    public function submissionData(Contest $contest, int $teamId, ?int $submitId = null, bool $sourceOnly = false): array
+    {
+        $lateIds = $this->em->getConnection()->fetchFirstColumn(
+            'SELECT u.submitid FROM xmu_upsolve u JOIN submission s USING (submitid)
+              WHERE s.cid = ? AND s.teamid = ?', [$contest->getCid(), $teamId]
+        );
+        $query = $this->em->createQueryBuilder()
+            ->select('s', 'j', 'cp', 'p', 'l')->from(Submission::class, 's')
+            ->join('s.contest_problem', 'cp')->join('cp.problem', 'p')->join('s.language', 'l')
+            ->leftJoin('s.judgings', 'j', 'WITH', 'j.valid = 1')
+            ->where('s.contest = :contest AND s.team = :team AND s.valid = 1')
+            ->andWhere('s.submittime < :end OR s.submitid IN (:late)')
+            ->setParameter('contest', $contest)->setParameter('team', $teamId)
+            ->setParameter('end', $contest->getEndtime())->setParameter('late', $lateIds)
+            ->orderBy('s.submittime', 'DESC')->addOrderBy('s.submitid', 'DESC');
+        if ($submitId !== null) {
+            $query->andWhere('s.submitid = :sid')->setParameter('sid', $submitId);
+        }
+        $rows = $query->getQuery()->getResult();
+        $verify = (bool)$this->config->get('verification_required');
+        $data = [
+            'current_team_contest' => $contest, 'contest' => $contest,
+            'verificationRequired' => $verify, 'showTooLateResult' => true,
+            'allowDownload' => (bool)$this->config->get('allow_team_submission_download'),
+        ];
+        if ($submitId === null) {
+            return $data + ['submissions' => $rows];
+        }
+        if ($sourceOnly) {
+            if (!$data['allowDownload'] || !$rows) {
+                throw new NotFoundHttpException();
+            }
+            return $data + ['xmuSourceOnly' => $rows[0]];
+        }
+
+        $judging = ($rows[0] ?? null)?->getValidJudging();
+        if (!$judging?->getResult() || ($verify && !$judging->getVerified())) {
+            throw new NotFoundHttpException();
+        }
+        if (!$judging->getSeen()) {
+            $judging->setSeen(true);
+            $this->em->flush();
+        }
+        $compile = (int)$this->config->get('show_compile');
+        $show = $compile === SubmissionController::ALWAYS_SHOW_COMPILE_OUTPUT
+            || ($compile === SubmissionController::ONLY_SHOW_COMPILE_OUTPUT_ON_ERROR && $judging->getResult() === 'compiler-error');
+        return $data + [
+            'judging' => $judging, 'showCompile' => $show, 'showSampleOutput' => false,
+            'size' => $show ? 'xl' : 'lg',
+        ];
+    }
+}

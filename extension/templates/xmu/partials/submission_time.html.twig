@@ -1,0 +1,10 @@
+{%- if submittedAt < contest.endtime -%}
+    {{- '%08s'|format(contest.getContestTime(submittedAt + 0)|printTimeRelative) -}}
+{%- elseif inList|default(false) -%}
+    <time class="xmu-after-time" datetime="{{ submittedAt|printtime('c') }}">
+        <span>{{ submittedAt|printtime('H:i:s') }}</span>
+        <small>{{ submittedAt|printtime('Y-m-d') }}</small>
+    </time>
+{%- else -%}
+    {{- submittedAt|printtime('Y-m-d H:i:s') -}}
+{%- endif -%}

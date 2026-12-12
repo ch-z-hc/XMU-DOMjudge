@@ -1,0 +1,154 @@
+{% extends is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}{{ year }} 赛季积分榜 · {{ type|capitalize }} - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/xmu-rating/katex.min.css') }}">
+{% endblock %}
+{% block content %}
+{% import 'xmu/partials/rating_math.html.twig' as math %}
+{% set selectedContest = app.request.query.getInt('contest') %}
+<main class="xmu-rating">
+    <div class="xmu-event-title">
+        <h1>{{ year }} 赛季积分榜</h1>
+        {% if years|length > 1 %}
+            <form method="get" class="d-flex align-items-center gap-2">
+                {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
+                <select class="form-select form-select-sm w-auto" name="year" aria-label="赛季" onchange="this.form.submit()">
+                    {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}</option>{% endfor %}
+                </select>
+                <noscript><button class="btn btn-primary btn-sm">查看</button></noscript>
+            </form>
+        {% endif %}
+    </div>
+    <ul class="nav nav-tabs xmu-tabs" aria-label="组别">
+        {% for mode in ['solo','team'] %}
+            <li class="nav-item">
+                <a class="nav-link{{ type == mode ? ' active' }}" data-label="{{ mode|capitalize }}" {% if type == mode %}aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ mode|capitalize }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% set single = stages|length == 1 %}
+    {% set xmuImages = ratings ? xmu_images(ratings|map(row => row.id)) : {} %}
+    <div class="table-responsive mt-3">
+        <table class="table xmu-ranking align-middle text-end text-nowrap{{ stages|length > 1 ? ' xmu-multi' }}">
+            {% if single %}
+                <caption class="caption-top small text-wrap"><a href="{{ path('xmu_after_view', {cid:stages[0].cid,tab:'board'}) }}">{{ stages[0].name }}</a> · {{ stages[0].date }}</caption>
+            {% endif %}
+            <thead>
+                <tr>
+                    <th scope="col">排名</th><th scope="col" class="text-start">{{ type == 'solo' ? '选手' : '队伍' }}</th>
+                    <th scope="col">赛季积分</th>
+                    {% if single %}
+                        {% for label in ['解题数', '罚时', '解题分', '名次分'] %}
+                            <th class="d-none d-lg-table-cell">{{ label }}</th>
+                        {% endfor %}
+                    {% elseif stages %}
+                        <th class="d-none d-lg-table-cell">参赛场次</th><th class="d-none d-lg-table-cell">单场最高分</th>
+                        {% for stage in stages %}
+                            <th scope="col" class="d-none d-lg-table-cell"><a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}" aria-label="{{ stage.name }} · {{ stage.date }}">{{ stage.date }}</a></th>
+                        {% endfor %}
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in ratings %}
+                <tr class="xmu-rating-row{{ app.request.attributes.get('xmu').teamId|default(null) == row.id ? ' xmu-current' }}">
+                    <td>{{ row.rank }}</td>
+                    <td class="text-start">
+                        <div class="d-flex align-items-center gap-2">
+                            {% include 'xmu/partials/board_image.html.twig' with {id: row.id, name: row.name, linked: true} %}
+                            <button class="btn btn-link text-start text-decoration-none p-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#detail-{{ row.id }}" aria-controls="detail-{{ row.id }}" aria-expanded="false">
+                                <span class="text-truncate">{{ row.name }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td><strong>{{ row.rating|number_format(2) }}</strong></td>
+                    {% if single %}
+                        {% set item = row.scores[stages[0].cid] %}
+                        <td class="d-none d-lg-table-cell">{{ item.participated ? item.solved : '缺席' }}</td>
+                        <td class="d-none d-lg-table-cell">{{ item.participated ? item.penalty : '—' }}</td>
+                        <td class="d-none d-lg-table-cell">{{ item.solvePoints|number_format(2) }}</td>
+                        <td class="d-none d-lg-table-cell">{{ item.rankPoints|number_format(2) }}</td>
+                    {% else %}
+                        <td class="d-none d-lg-table-cell">{{ row.played }}</td>
+                        <td class="d-none d-lg-table-cell">{{ row.best|number_format(2) }}</td>
+                        {% for stage in stages %}
+                            {% set item = row.scores[stage.cid] %}
+                            <td class="d-none d-lg-table-cell{{ item.selected ? '' : ' text-muted' }}">{{ item.participated ? item.score|number_format(2) : '缺席' }}</td>
+                        {% endfor %}
+                    {% endif %}
+                </tr>
+                <tr class="collapse" id="detail-{{ row.id }}">
+                    <td colspan="{{ single ? 7 : 5 + stages|length }}" class="table-light d-none d-lg-table-cell">
+                        <table class="table table-sm text-end mb-0">
+                            <thead><tr>
+                                <th class="text-start">比赛</th><th>名次</th><th>解题数</th><th>罚时</th>
+                                <th>解题分</th><th>名次分</th><th>单场积分</th><th>计入均分</th>
+                            </tr></thead>
+                            <tbody>
+                            {% for stage in stages %}
+                                {% set item = row.scores[stage.cid] %}
+                                <tr>
+                                    <td class="text-start text-wrap text-break">
+                                        <a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}">{{ stage.name }}</a> <span class="small text-muted">{{ stage.date }}</span>
+                                    </td>
+                                    <td>{{ item.solved ? item.rank : '—' }}
+                                        {% if item.solved and item.avgRank != item.rank %}
+                                            <div class="small text-muted">按第 {{ item.avgRank }} 名计分</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.solved }} / {{ stage.problems }}</td>
+                                    <td>{{ item.participated ? item.penalty : '—' }}</td>
+                                    <td>{{ item.solvePoints|number_format(2) }}</td><td>{{ item.rankPoints|number_format(2) }}</td>
+                                    <td>{{ item.score|number_format(2) }}</td>
+                                    <td>{{ not item.participated ? '缺席' : (item.selected ? '是' : '否') }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </td>
+                    <td colspan="3" class="d-lg-none table-light">
+                        <div class="text-start text-wrap xmu-stage-detail">
+                            {% for stage in stages %}
+                                {% set item = row.scores[stage.cid] %}
+                                <div class="py-2{{ loop.first ? '' : ' border-top' }}">
+                                    {% if not single %}
+                                        <div class="d-flex justify-content-between gap-2">
+                                            <a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}">{{ stage.name }} · {{ stage.date }}</a>
+                                            <strong class="text-nowrap">{{ item.participated ? item.score|number_format(2) ~ ' 分' : '缺席' }}</strong>
+                                        </div>
+                                    {% endif %}
+                                    {% if item.participated %}
+                                        <div>{{ item.solved ? '第 ' ~ item.rank ~ ' 名 · ' : '' }}解出 {{ item.solved }} / {{ stage.problems }} 题 · 罚时 {{ item.penalty }}</div>
+                                        <div class="d-flex flex-wrap justify-content-between column-gap-1">
+                                            <span>解题分 {{ item.solvePoints|number_format(2) }} · 名次分 {{ item.rankPoints|number_format(2) }}</span>
+                                            {% if not single %}<span>{{ item.selected ? '计入均分' : '未计入均分' }}</span>{% endif %}
+                                        </div>
+                                    {% elseif single %}
+                                        <div>缺席</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <details class="mb-4">
+        <summary>积分规则</summary>
+        <p class="mt-3">个人赛和团队赛分别排名。每个自然年为一个赛季，以北京时间的开赛日期为准。</p>
+        <p>公开比赛须在开赛前指定为积分赛，结束并解冻后才计分。若解出题目的{{ type == 'solo' ? '选手不足 4 人' : '队伍不足 4 支' }}，该场不计入赛季积分。赛后补题不计分。</p>
+        <h3 class="h6 fw-bold">单场积分</h3>
+        <p>满分 100 分，由解题分和名次分相加得到。一题未解得 0 分。</p>
+        <p><strong>解题分（80 分）</strong>　只统计公开榜上分值大于 0 的题目。设有效题数<span class="text-nowrap">为 {{ math.problems() }}，</span>本场最高解题数<span class="text-nowrap">为 {{ math.best() }}，</span>{{ type == 'solo' ? '你的解题数' : '你队的解题数' }}<span class="text-nowrap">为 {{ math.solved() }}。</span></p>
+        {{ math.solvePoints() }}
+        <p><strong>名次分（20 分）</strong>　按 ICPC 规则对至少解出一道题的 <span class="text-nowrap">{{ math.count() }} {{ type == 'solo' ? '名选手' : '支队伍' }}</span>排名。设{{ type == 'solo' ? '你' : '你队' }}的名次<span class="text-nowrap">为 {{ math.rank() }}，</span>并列时取所占名次的平均值。</p>
+        {{ math.rankPoints() }}
+        <h3 class="h6 fw-bold">赛季积分</h3>
+        <p>取本赛季同组最近 8 场有效积分赛中得分最高的 6 场，计算平均分。缺席记 0 分。不足 6 场时按实际场数计算。赛季积分相同则并列。</p>
+    </details>
+</main>
+{% endblock %}

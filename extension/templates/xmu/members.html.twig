@@ -1,0 +1,98 @@
+{% extends 'jury/base.html.twig' %}
+
+{% block title %}队伍成员 · {{ parent() }}{% endblock %}
+
+{% block content %}
+<main class="xmu-members">
+    <h1>队伍成员</h1>
+    {% if teams %}
+        <form method="get" action="{{ path('xmu_members') }}" class="row g-2 align-items-end mb-3">
+            <div class="col col-sm-6 col-lg-4">
+                <label for="xmu-team" class="form-label">队伍</label>
+                <select id="xmu-team" name="teamId" class="form-select" required>
+                    <option value="">请选择队伍</option>
+                    {% for id, name in teams %}
+                        <option value="{{ id }}"{% if teamId == id %} selected{% endif %}>{{ name }} · #{{ id }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto"><button class="btn btn-outline-primary" type="submit">查看成员</button></div>
+        </form>
+    {% else %}
+        <a class="btn btn-primary mb-3" href="{{ path('jury_team_add') }}">创建队伍</a>
+    {% endif %}
+
+    {% if teamId %}
+        <form method="post" action="{{ path('xmu_members', {teamId: teamId}) }}" class="mb-4">
+            <input type="hidden" name="_token" value="{{ csrf_token('xmu_members_' ~ teamId) }}">
+            <input type="hidden" name="revision" value="{{ revision }}">
+            <fieldset>
+                <legend class="h5">{{ teams[teamId] }}</legend>
+                <div class="row g-3 mb-3">
+                    {% for seat, label in {1: '队长', 2: '队员一', 3: '队员二'} %}
+                        {% set current = seats[seat]|default(null) %}
+                        <div class="col-md-4">
+                            <label for="seat-{{ seat }}" class="form-label">{{ label }}</label>
+                            <select class="form-select" id="seat-{{ seat }}" name="seat[{{ seat }}]"{% if seat == 1 %} required{% endif %}>
+                                <option value="">{{ seat == 1 ? '请选择队长' : '空缺' }}</option>
+                                {% if current and eligible[current] is not defined %}
+                                    <option value="{{ current }}" selected>{{ players[current].username|default('账号 #' ~ current) }}（不可用，请更换）</option>
+                                {% endif %}
+                                {% for id, player in players %}
+                                    {% if eligible[id] is defined %}
+                                        <option value="{{ id }}"{% if current == id %} selected{% endif %}>
+                                            {{ player.username }} · {{ player.full_name|default(player.nickname) }}
+                                        </option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" name="action" value="save" class="btn btn-primary">保存成员</button>
+                {% if seats %}
+                    <button type="submit" name="action" value="clear" class="btn btn-outline-danger ms-2"
+                            formnovalidate onclick="return confirm('确定解除这支队伍的全部成员绑定吗？')">全部解绑</button>
+                {% endif %}
+            </fieldset>
+        </form>
+    {% endif %}
+
+    <h2 class="h4 mt-4">Solo 选手资料</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">账号</th><th scope="col">昵称</th><th scope="col">姓名</th>
+                    <th scope="col">学号</th><th scope="col">学院</th><th scope="col">性别</th><th scope="col">所在队伍</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for id, player in players %}
+                    <tr>
+                        <th scope="row" data-label="账号">
+                            {{ player.username }}
+                            {% if eligible[id] is not defined %}<span class="badge text-bg-secondary">不可分配</span>{% endif %}
+                        </th>
+                        <td data-label="昵称">{{ player.nickname }}</td>
+                        <td data-label="姓名">{{ player.full_name|default('—') }}</td>
+                        <td data-label="学号">{{ player.student_number|default('—') }}</td>
+                        <td data-label="学院">{{ player.college|default('—') }}</td>
+                        <td data-label="性别">{{ player.gender|default('—') }}</td>
+                        <td data-label="所在队伍">
+                            {% for memberTeamId, role in memberships[id]|default({}) %}
+                                <div>
+                                    <a href="{{ path('xmu_members', {teamId: memberTeamId}) }}">{{ teams[memberTeamId] }}</a>
+                                    <span class="badge {{ role == 1 ? 'text-bg-primary' : 'text-bg-secondary' }}">{{ role == 1 ? '队长' : '队员' }}</span>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">未加入</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,62 @@
+<?php declare(strict_types=1);
+
+namespace App\Twig;
+
+use Doctrine\DBAL\{ArrayParameterType, Connection};
+use Twig\Extension\AbstractExtension;
+use Twig\TwigFunction;
+
+final class XmuFlagExtension extends AbstractExtension
+{
+    private const SOLO = "FROM team t
+        JOIN team_category c ON c.categoryid = t.categoryid AND c.visible = 1 AND c.externalid = 'xmu-solo'
+        JOIN `user` u ON u.teamid = t.teamid AND t.enabled = 1 AND u.enabled = 1
+            AND NOT EXISTS (
+                SELECT 1 FROM userrole other JOIN `role` privileged ON privileged.roleid = other.roleid
+                WHERE other.userid = u.userid AND privileged.`role` IN ('admin', 'jury', 'judgehost')
+            )
+        JOIN userrole ur ON ur.userid = u.userid
+        JOIN `role` player ON player.roleid = ur.roleid AND player.`role` = 'team'";
+
+    public function __construct(private readonly Connection $db) {}
+
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('xmu_images', $this->images(...)),
+            new TwigFunction('xmu_roster', $this->roster(...)),
+            new TwigFunction('xmu_public_person', $this->publicPerson(...)),
+        ];
+    }
+
+    /** @return array{full_name: string, college: string, gender: string}|null */
+    public function publicPerson(int $teamId): ?array
+    {
+        return $this->db->fetchAssociative(
+            'SELECT p.full_name, p.college, p.gender ' . self::SOLO . '
+             JOIN xmu_person p ON p.userid = u.userid WHERE t.teamid = ?', [$teamId]
+        ) ?: null;
+    }
+
+    /** @return list<array{seat: int, teamid: int, nickname: string}> */
+    public function roster(int $teamId): array
+    {
+        return $this->db->fetchAllAssociative(
+            'SELECT r.seat, t.teamid, COALESCE(t.display_name, t.name) AS nickname ' . self::SOLO . '
+             JOIN xmu_roster r ON r.userid = u.userid WHERE r.teamid = ? ORDER BY r.seat', [$teamId]
+        );
+    }
+
+    /** @return array<int, string> */
+    public function images(array $teamIds): array
+    {
+        if (!$teamIds) {
+            return [];
+        }
+        $images = $this->db->executeQuery(
+            'SELECT teamid, thumbnail FROM xmu_team_image WHERE teamid IN (?)',
+            [array_values($teamIds)], [ArrayParameterType::INTEGER]
+        )->fetchAllKeyValue();
+        return array_map(static fn(string $png): string => 'data:image/png;base64,' . base64_encode($png), $images);
+    }
+}

@@ -1,0 +1,516 @@
+[
+  {
+    "id": "A",
+    "title": "鼓浪屿渡轮",
+    "time": 1,
+    "memory": 256,
+    "statement": "码头有 \\(n\\) 名乘客等着去鼓浪屿。每班渡轮最多能载 \\(k\\) 人，乘客可以分乘不同班次。\n\n要让所有人都到达鼓浪屿，至少需要多少班渡轮？",
+    "input": "一行两个整数 \\(n\\) 和 \\(k\\)，分别表示乘客人数和每班渡轮的载客上限。\\(0 \\le n \\le 10^9\\)，\\(1 \\le k \\le 10^9\\)。",
+    "output": "输出一个整数，表示所需的最少班数。",
+    "samples": [
+      {
+        "input": "10 4",
+        "output": "3"
+      },
+      {
+        "input": "12 6",
+        "output": "2"
+      }
+    ],
+    "tests": [
+      {
+        "input": "0 45",
+        "output": "0"
+      },
+      {
+        "input": "1 1",
+        "output": "1"
+      },
+      {
+        "input": "50 60",
+        "output": "1"
+      },
+      {
+        "input": "64 8",
+        "output": "8"
+      },
+      {
+        "input": "1000000000 1",
+        "output": "1000000000"
+      },
+      {
+        "input": "1000000000 3",
+        "output": "333333334"
+      },
+      {
+        "input": "999999999 1000000000",
+        "output": "1"
+      },
+      {
+        "input": "1000000000 999999999",
+        "output": "2"
+      }
+    ],
+    "note": "第一组样例中，前两班各载 \\(4\\) 人，第三班载 \\(2\\) 人。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>A. 鼓浪屿渡轮</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>A. 鼓浪屿渡轮</h1>\n<p>码头有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 名乘客等着去鼓浪屿。每班渡轮最多能载 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math> 人，乘客可以分乘不同班次。</p>\n<p>要让所有人都到达鼓浪屿，至少需要多少班渡轮？</p>\n<h2>输入格式</h2>\n<p>一行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math>，分别表示乘客人数和每班渡轮的载客上限。<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">0 \\le n \\le 10^9</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le k \\le 10^9</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出一个整数，表示所需的最少班数。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入 1</th><th scope=\"col\">样例输出 1</th></tr></thead>\n<tbody><tr><td><pre>10 4</pre></td><td><pre>3</pre></td></tr></tbody>\n</table>\n<table>\n<thead><tr><th scope=\"col\">样例输入 2</th><th scope=\"col\">样例输出 2</th></tr></thead>\n<tbody><tr><td><pre>12 6</pre></td><td><pre>2</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第一组样例中，前两班各载 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn></mrow><annotation encoding=\"application/x-tex\">4</annotation></semantics></math> 人，第三班载 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 人。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "B",
+    "title": "隧道里的 XMU",
+    "time": 1,
+    "memory": 256,
+    "statement": "芙蓉隧道的一侧画着一排大写英文字母。小夏想从左到右依次拍下 \\(\\mathtt{X}\\)、\\(\\mathtt{M}\\)、\\(\\mathtt{U}\\) 三个字母，字母之间可以隔着其他字母。\n\n只要选中的三个位置不完全相同，就算作不同的拍法。小夏一共有多少种拍法？",
+    "input": "一行一个字符串 \\(s\\)，只含大写英文字母。字符串的长度满足 \\(1 \\le |s| \\le 10^5\\)。",
+    "output": "输出一个整数，表示拍摄方案总数。",
+    "samples": [
+      {
+        "input": "XXMUMU",
+        "output": "6"
+      },
+      {
+        "input": "UMX",
+        "output": "0"
+      }
+    ],
+    "tests": [
+      {
+        "input": "X",
+        "output": "0"
+      },
+      {
+        "input": "XMU",
+        "output": "1"
+      },
+      {
+        "input": "XMXUXUMU",
+        "output": "6"
+      },
+      {
+        "input": "AXBMCU",
+        "output": "1"
+      },
+      {
+        "input": "UMXUMXUMX",
+        "output": "1"
+      },
+      {
+        "input": "XYMZXMXUMU",
+        "output": "9"
+      },
+      {
+        "input": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+        "output": "3375000000"
+      }
+    ],
+    "note": "第一组样例中，若选第 \\(3\\) 个位置的 \\(\\mathtt{M}\\)，有 \\(4\\) 种拍法。若选第 \\(5\\) 个位置的 \\(\\mathtt{M}\\)，有 \\(2\\) 种拍法。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>B. 隧道里的 XMU</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>B. 隧道里的 XMU</h1>\n<p>芙蓉隧道的一侧画着一排大写英文字母。小夏想从左到右依次拍下 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">X</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{X}</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">M</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{M}</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">U</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{U}</annotation></semantics></math> 三个字母，字母之间可以隔着其他字母。</p>\n<p>只要选中的三个位置不完全相同，就算作不同的拍法。小夏一共有多少种拍法？</p>\n<h2>输入格式</h2>\n<p>一行一个字符串 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>s</mi></mrow><annotation encoding=\"application/x-tex\">s</annotation></semantics></math>，只含大写英文字母。字符串的长度满足 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi mathvariant=\"normal\">∣</mi><mi>s</mi><mi mathvariant=\"normal\">∣</mi><mo>≤</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le |s| \\le 10^5</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出一个整数，表示拍摄方案总数。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入 1</th><th scope=\"col\">样例输出 1</th></tr></thead>\n<tbody><tr><td><pre>XXMUMU</pre></td><td><pre>6</pre></td></tr></tbody>\n</table>\n<table>\n<thead><tr><th scope=\"col\">样例输入 2</th><th scope=\"col\">样例输出 2</th></tr></thead>\n<tbody><tr><td><pre>UMX</pre></td><td><pre>0</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第一组样例中，若选第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 个位置的 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">M</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{M}</annotation></semantics></math>，有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn></mrow><annotation encoding=\"application/x-tex\">4</annotation></semantics></math> 种拍法。若选第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>5</mn></mrow><annotation encoding=\"application/x-tex\">5</annotation></semantics></math> 个位置的 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">M</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{M}</annotation></semantics></math>，有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 种拍法。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "C",
+    "title": "白城看潮",
+    "time": 2,
+    "memory": 256,
+    "statement": "同学们在白城沙滩每分钟记录一次潮位，共得到 \\(n\\) 次记录。若一段连续记录中的最高潮位与最低潮位之差不超过 \\(k\\)，就称这段时间为平稳期。\n\n一个平稳期最多能包含多少次记录？",
+    "input": "第一行两个整数 \\(n\\) 和 \\(k\\)，\\(1 \\le n \\le 10^5\\)，\\(0 \\le k \\le 10^9\\)。\n第二行有 \\(n\\) 个整数 \\(h_1,h_2,\\ldots,h_n\\)，按时间顺序给出每次的潮位，\\(0 \\le h_i \\le 10^9\\)。",
+    "output": "输出最长平稳期内的记录数。",
+    "samples": [
+      {
+        "input": "7 2\n7 2 4 3 2 8 9",
+        "output": "4"
+      }
+    ],
+    "tests": [
+      {
+        "input": "1 0\n100",
+        "output": "1"
+      },
+      {
+        "input": "5 0\n0 0 0 0 0",
+        "output": "5"
+      },
+      {
+        "input": "6 0\n1 2 1 2 2 2",
+        "output": "3"
+      },
+      {
+        "input": "4 3\n9 6 3 0",
+        "output": "2"
+      },
+      {
+        "input": "7 4\n2 4 6 7 1 3 2",
+        "output": "3"
+      },
+      {
+        "input": "6 1000000000\n0 0 1000000000 0 8 9",
+        "output": "6"
+      },
+      {
+        "input": "10 3\n8 8 4 3 5 6 6 7 3 2",
+        "output": "5"
+      },
+      {
+        "input": "120 7\n15 11 9 3 11 12 8 4 4 4 9 12 12 12 6 13 3 15 3 4 5 7 14 13 5 2 7 11 11 3 14 13 11 4 4 8 7 13 9 14 13 12 9 13 15 10 5 12 3 15 12 0 1 3 13 14 10 7 0 2 14 9 9 5 12 9 1 2 0 3 15 8 3 2 1 15 3 8 1 1 7 9 8 14 8 11 15 6 13 0 15 12 13 7 10 1 11 4 2 9 10 5 3 7 14 11 10 1 5 2 6 13 11 8 3 2 13 6 12 10",
+        "output": "9"
+      }
+    ],
+    "note": "第 \\(2\\) 至第 \\(5\\) 次的潮位依次为 \\(2,4,3,2\\)，极差恰好为 \\(4-2=2\\)。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>C. 白城看潮</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>C. 白城看潮</h1>\n<p>同学们在白城沙滩每分钟记录一次潮位，共得到 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 次记录。若一段连续记录中的最高潮位与最低潮位之差不超过 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math>，就称这段时间为平稳期。</p>\n<p>一个平稳期最多能包含多少次记录？</p>\n<h2>输入格式</h2>\n<p>第一行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le n \\le 10^5</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">0 \\le k \\le 10^9</annotation></semantics></math>。</p>\n<p>第二行有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><msub><mi>h</mi><mn>2</mn></msub><mo separator=\"true\">,</mo><mo>…</mo><mo separator=\"true\">,</mo><msub><mi>h</mi><mi>n</mi></msub></mrow><annotation encoding=\"application/x-tex\">h_1,h_2,\\ldots,h_n</annotation></semantics></math>，按时间顺序给出每次的潮位，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>h</mi><mi>i</mi></msub><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">0 \\le h_i \\le 10^9</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出最长平稳期内的记录数。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入</th><th scope=\"col\">样例输出</th></tr></thead>\n<tbody><tr><td><pre>7 2\n7 2 4 3 2 8 9</pre></td><td><pre>4</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 至第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>5</mn></mrow><annotation encoding=\"application/x-tex\">5</annotation></semantics></math> 次的潮位依次为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mo separator=\"true\">,</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2,4,3,2</annotation></semantics></math>，极差恰好为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">4-2=2</annotation></semantics></math>。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "D",
+    "title": "南强讲座",
+    "time": 2,
+    "memory": 256,
+    "statement": "今天有 \\(n\\) 场讲座。第 \\(i\\) 场在时刻 \\(s_i\\) 开始，时刻 \\(t_i\\) 结束，听完整场可获得 \\(w_i\\) 个学分。你一次只能听一场讲座，但可以在一场结束的同一时刻进入下一场。\n\n每场讲座的时间已定，你可以自行选择参加哪些讲座。最多能获得多少学分？",
+    "input": "第一行一个整数 \\(n\\)，\\(1 \\le n \\le 10^5\\)。\n接下来 \\(n\\) 行，第 \\(i\\) 行有三个整数 \\(s_i\\)、\\(t_i\\) 和 \\(w_i\\)。\\(0 \\le s_i \\lt t_i \\le 10^9\\)，\\(1 \\le w_i \\le 10^9\\)。",
+    "output": "输出一个整数，表示最多能获得的学分。",
+    "samples": [
+      {
+        "input": "5\n1 6 8\n1 3 4\n3 5 5\n4 7 6\n5 7 3",
+        "output": "12"
+      }
+    ],
+    "tests": [
+      {
+        "input": "1\n0 1 7",
+        "output": "7"
+      },
+      {
+        "input": "3\n1 4 6\n1 4 7\n1 4 8",
+        "output": "8"
+      },
+      {
+        "input": "4\n5 8 5\n1 2 4\n2 5 6\n1 8 14",
+        "output": "15"
+      },
+      {
+        "input": "3\n2 3 1\n0 5 100\n3 4 1",
+        "output": "100"
+      },
+      {
+        "input": "3\n0 1 1000000000\n1 2 1000000000\n2 1000000000 1000000000",
+        "output": "3000000000"
+      },
+      {
+        "input": "6\n2 7 15\n0 2 8\n0 7 17\n0 1 4\n1 4 7\n4 7 9",
+        "output": "23"
+      },
+      {
+        "input": "9\n12 13 3\n0 5 6\n3 5 10\n1 2 5\n10 12 5\n6 8 8\n1 9 28\n0 11 21\n9 13 4",
+        "output": "36"
+      }
+    ],
+    "note": "依次听第 \\(2\\)、\\(3\\)、\\(5\\) 场讲座，可以获得 \\(4+5+3=12\\) 个学分。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>D. 南强讲座</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>D. 南强讲座</h1>\n<p>今天有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 场讲座。第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi></mrow><annotation encoding=\"application/x-tex\">i</annotation></semantics></math> 场在时刻 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding=\"application/x-tex\">s_i</annotation></semantics></math> 开始，时刻 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow><annotation encoding=\"application/x-tex\">t_i</annotation></semantics></math> 结束，听完整场可获得 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding=\"application/x-tex\">w_i</annotation></semantics></math> 个学分。你一次只能听一场讲座，但可以在一场结束的同一时刻进入下一场。</p>\n<p>每场讲座的时间已定，你可以自行选择参加哪些讲座。最多能获得多少学分？</p>\n<h2>输入格式</h2>\n<p>第一行一个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le n \\le 10^5</annotation></semantics></math>。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 行，第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi></mrow><annotation encoding=\"application/x-tex\">i</annotation></semantics></math> 行有三个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding=\"application/x-tex\">s_i</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow><annotation encoding=\"application/x-tex\">t_i</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding=\"application/x-tex\">w_i</annotation></semantics></math>。<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>s</mi><mi>i</mi></msub><mo>&lt;</mo><msub><mi>t</mi><mi>i</mi></msub><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">0 \\le s_i \\lt t_i \\le 10^9</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><msub><mi>w</mi><mi>i</mi></msub><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le w_i \\le 10^9</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出一个整数，表示最多能获得的学分。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入</th><th scope=\"col\">样例输出</th></tr></thead>\n<tbody><tr><td><pre>5\n1 6 8\n1 3 4\n3 5 5\n4 7 6\n5 7 3</pre></td><td><pre>12</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>依次听第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>5</mn></mrow><annotation encoding=\"application/x-tex\">5</annotation></semantics></math> 场讲座，可以获得 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding=\"application/x-tex\">4+5+3=12</annotation></semantics></math> 个学分。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "E",
+    "title": "环岛骑行",
+    "time": 2,
+    "memory": 256,
+    "statement": "骑行队从白城出发，沿固定路线骑行。全程依次分成 \\(n\\) 段，队员只能在两段之间过夜，次日从原处继续骑行。\n\n大家计划在最多 \\(k\\) 天内骑完全程。请安排每天的行程，使单日骑行距离的最大值尽可能小。",
+    "input": "第一行两个整数 \\(n\\) 和 \\(k\\)，\\(1 \\le k \\le n \\le 10^5\\)。\n第二行有 \\(n\\) 个整数 \\(d_1,d_2,\\ldots,d_n\\)，按骑行顺序给出各段的长度，单位为米。\\(1 \\le d_i \\le 10^9\\)。",
+    "output": "输出一个整数，表示最长单日骑行距离的最小值，单位为米。",
+    "samples": [
+      {
+        "input": "5 2\n7 2 5 10 8",
+        "output": "18"
+      }
+    ],
+    "tests": [
+      {
+        "input": "1 1\n10",
+        "output": "10"
+      },
+      {
+        "input": "5 1\n1 2 3 4 5",
+        "output": "15"
+      },
+      {
+        "input": "4 4\n7 3 2 5",
+        "output": "7"
+      },
+      {
+        "input": "5 3\n1 1 1 1 1",
+        "output": "2"
+      },
+      {
+        "input": "5 2\n2 2 5 2 2",
+        "output": "9"
+      },
+      {
+        "input": "4 2\n2 9 1 8",
+        "output": "11"
+      },
+      {
+        "input": "8 3\n1 3 2 5 6 7 1 4",
+        "output": "12"
+      },
+      {
+        "input": "7 2\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000",
+        "output": "4000000000"
+      }
+    ],
+    "note": "第一天骑前 \\(3\\) 段，第二天骑后 \\(2\\) 段。两天中较长的骑行距离为\n\\[\\max(7+2+5,\\,10+8)=18.\\]\n即使重新安排过夜地点，也无法把最长单日距离缩短到 \\(17\\) 米。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>E. 环岛骑行</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>E. 环岛骑行</h1>\n<p>骑行队从白城出发，沿固定路线骑行。全程依次分成 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 段，队员只能在两段之间过夜，次日从原处继续骑行。</p>\n<p>大家计划在最多 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math> 天内骑完全程。请安排每天的行程，使单日骑行距离的最大值尽可能小。</p>\n<h2>输入格式</h2>\n<p>第一行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mi>n</mi><mo>≤</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le k \\le n \\le 10^5</annotation></semantics></math>。</p>\n<p>第二行有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><msub><mi>d</mi><mn>2</mn></msub><mo separator=\"true\">,</mo><mo>…</mo><mo separator=\"true\">,</mo><msub><mi>d</mi><mi>n</mi></msub></mrow><annotation encoding=\"application/x-tex\">d_1,d_2,\\ldots,d_n</annotation></semantics></math>，按骑行顺序给出各段的长度，单位为米。<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><msub><mi>d</mi><mi>i</mi></msub><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le d_i \\le 10^9</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出一个整数，表示最长单日骑行距离的最小值，单位为米。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入</th><th scope=\"col\">样例输出</th></tr></thead>\n<tbody><tr><td><pre>5 2\n7 2 5 10 8</pre></td><td><pre>18</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第一天骑前 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 段，第二天骑后 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 段。两天中较长的骑行距离为</p>\n<p><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>7</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>5</mn><mo separator=\"true\">,</mo><mtext> </mtext><mn>10</mn><mo>+</mo><mn>8</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>18.</mn></mrow><annotation encoding=\"application/x-tex\">\\max(7+2+5,\\,10+8)=18.</annotation></semantics></math></p>\n<p>即使重新安排过夜地点，也无法把最长单日距离缩短到 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>17</mn></mrow><annotation encoding=\"application/x-tex\">17</annotation></semantics></math> 米。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "F",
+    "title": "翔安校车",
+    "time": 2,
+    "memory": 256,
+    "statement": "翔安校区共有 \\(n\\) 个车站和 \\(m\\) 条单向校车线路。每条线路都从时刻 \\(0\\) 开始发车，之后每隔 \\(p\\) 分钟发一班，从起点到终点需要 \\(t\\) 分钟。不同线路的 \\(p\\) 和 \\(t\\) 可以不同。\n\n你在时刻 \\(0\\) 到达 \\(1\\) 号站，可在任意车站等车，也可以换乘恰好在到站时发车的校车。最早什么时候能到达 \\(n\\) 号站？",
+    "input": "第一行两个整数 \\(n\\) 和 \\(m\\)，\\(2 \\le n \\le 5 \\times 10^4\\)，\\(0 \\le m \\le 10^5\\)。\n接下来 \\(m\\) 行，每行四个整数 \\(u,v,p,t\\)，表示一条从 \\(u\\) 到 \\(v\\) 的线路。\\(1 \\le u,v \\le n\\)，\\(u \\ne v\\)，\\(1 \\le p,t \\le 10^9\\)。两个车站之间可以有多条线路。",
+    "output": "输出最早到达 \\(n\\) 号站的时刻，单位为分钟。若无法到达，输出 \\(-1\\)。",
+    "samples": [
+      {
+        "input": "4 4\n1 2 4 3\n2 4 5 2\n1 3 1 2\n3 4 8 1",
+        "output": "7"
+      },
+      {
+        "input": "2 1\n2 1 1 3",
+        "output": "-1"
+      }
+    ],
+    "tests": [
+      {
+        "input": "2 0",
+        "output": "-1"
+      },
+      {
+        "input": "2 2\n1 2 7 8\n1 2 100 4",
+        "output": "4"
+      },
+      {
+        "input": "3 2\n1 2 7 4\n2 3 2 3",
+        "output": "7"
+      },
+      {
+        "input": "4 4\n1 2 1 5\n2 3 2 3\n3 2 1 1\n3 4 3 5",
+        "output": "14"
+      },
+      {
+        "input": "4 3\n1 2 1 1000000000\n2 3 1000000000 1000000000\n3 4 1000000000 1000000000",
+        "output": "3000000000"
+      },
+      {
+        "input": "5 7\n2 4 1 20\n1 2 1 9\n1 3 1 1\n3 2 2 2\n4 5 3 1\n2 5 5 2\n3 5 7 2",
+        "output": "7"
+      },
+      {
+        "input": "4 3\n1 2 1 1\n3 2 1 1\n3 4 1 1",
+        "output": "-1"
+      },
+      {
+        "input": "12 36\n4 2 11 1\n7 5 19 15\n7 6 2 13\n10 11 20 7\n10 3 1 8\n6 11 4 9\n5 9 9 15\n4 12 6 5\n11 2 18 8\n11 6 15 5\n9 11 19 12\n4 11 18 13\n12 2 10 2\n9 5 8 19\n10 7 7 14\n7 8 6 7\n11 1 17 9\n11 1 17 12\n12 1 3 10\n3 7 17 10\n12 7 12 12\n4 7 11 10\n7 8 1 5\n11 10 20 9\n4 10 8 5\n9 11 13 2\n2 12 16 2\n8 5 2 13\n8 6 17 4\n3 8 8 2\n1 7 20 12\n11 1 17 18\n7 8 2 3\n8 7 2 18\n2 5 12 4\n7 12 19 3",
+        "output": "22"
+      },
+      {
+        "input": "40 120\n23 19 16 17\n31 39 2 8\n24 34 4 3\n3 34 17 14\n19 8 18 17\n29 31 5 17\n18 24 12 16\n24 13 10 5\n3 13 7 15\n31 39 13 8\n8 3 8 15\n28 7 5 13\n36 29 12 17\n23 8 10 3\n8 27 16 3\n26 4 7 19\n36 15 20 6\n6 33 11 6\n34 18 2 3\n31 36 7 16\n11 16 20 12\n23 20 10 7\n37 15 5 17\n11 14 2 9\n8 33 20 9\n8 17 1 6\n34 38 10 12\n38 22 7 15\n30 29 11 20\n5 20 17 7\n29 30 19 11\n28 20 11 6\n16 4 4 2\n31 26 13 11\n12 39 2 5\n18 22 15 15\n29 15 12 2\n40 25 11 6\n13 19 8 15\n27 36 19 5\n34 29 5 11\n26 15 18 18\n8 1 14 5\n29 16 14 13\n21 27 20 8\n29 27 6 16\n28 7 20 1\n18 12 1 8\n11 31 5 5\n29 32 20 12\n6 26 11 7\n14 37 11 2\n30 35 20 19\n16 4 17 11\n2 27 5 6\n4 33 9 17\n20 15 2 1\n36 17 10 6\n36 15 18 11\n12 4 12 20\n10 1 19 6\n1 11 3 6\n14 40 20 15\n10 28 16 2\n20 40 12 13\n16 14 8 2\n10 2 7 12\n23 16 5 20\n29 27 7 12\n25 12 17 6\n34 14 2 3\n10 6 11 14\n38 20 10 18\n1 24 11 19\n38 8 1 13\n23 27 19 4\n11 12 13 7\n5 16 10 3\n21 23 16 9\n3 31 9 9\n18 19 18 5\n31 3 5 10\n22 13 4 20\n20 35 9 18\n13 25 15 5\n21 2 9 10\n6 37 20 9\n19 40 15 13\n3 20 8 14\n26 20 11 2\n4 16 8 14\n6 27 2 6\n26 18 14 11\n13 40 2 13\n12 40 13 9\n38 34 13 1\n9 28 17 14\n28 10 19 1\n30 28 5 17\n27 38 16 2\n40 10 6 13\n1 26 7 20\n29 1 12 12\n23 20 18 2\n27 5 2 10\n40 17 7 1\n27 32 20 9\n37 36 15 7\n40 32 20 7\n19 22 1 19\n19 7 20 19\n15 34 14 15\n21 14 13 9\n7 27 11 2\n8 14 6 3\n24 6 18 10\n7 30 9 12\n19 26 3 6\n24 20 4 4\n36 31 20 9",
+        "output": "35"
+      }
+    ],
+    "note": "第一组样例中，时刻 \\(3\\) 到达 \\(2\\) 号站，等待 \\(2\\) 分钟后换乘，时刻 \\(7\\) 到达 \\(4\\) 号站。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>F. 翔安校车</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>F. 翔安校车</h1>\n<p>翔安校区共有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 个车站和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi></mrow><annotation encoding=\"application/x-tex\">m</annotation></semantics></math> 条单向校车线路。每条线路都从时刻 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow><annotation encoding=\"application/x-tex\">0</annotation></semantics></math> 开始发车，之后每隔 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi></mrow><annotation encoding=\"application/x-tex\">p</annotation></semantics></math> 分钟发一班，从起点到终点需要 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi></mrow><annotation encoding=\"application/x-tex\">t</annotation></semantics></math> 分钟。不同线路的 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi></mrow><annotation encoding=\"application/x-tex\">p</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi></mrow><annotation encoding=\"application/x-tex\">t</annotation></semantics></math> 可以不同。</p>\n<p>你在时刻 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow><annotation encoding=\"application/x-tex\">0</annotation></semantics></math> 到达 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math> 号站，可在任意车站等车，也可以换乘恰好在到站时发车的校车。最早什么时候能到达 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 号站？</p>\n<h2>输入格式</h2>\n<p>第一行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi></mrow><annotation encoding=\"application/x-tex\">m</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">2 \\le n \\le 5 \\times 10^4</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>m</mi><mo>≤</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding=\"application/x-tex\">0 \\le m \\le 10^5</annotation></semantics></math>。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi></mrow><annotation encoding=\"application/x-tex\">m</annotation></semantics></math> 行，每行四个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo separator=\"true\">,</mo><mi>p</mi><mo separator=\"true\">,</mo><mi>t</mi></mrow><annotation encoding=\"application/x-tex\">u,v,p,t</annotation></semantics></math>，表示一条从 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi></mrow><annotation encoding=\"application/x-tex\">u</annotation></semantics></math> 到 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">v</annotation></semantics></math> 的线路。<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">1 \\le u,v \\le n</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo mathvariant=\"normal\">≠</mo><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">u \\ne v</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>p</mi><mo separator=\"true\">,</mo><mi>t</mi><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le p,t \\le 10^9</annotation></semantics></math>。两个车站之间可以有多条线路。</p>\n<h2>输出格式</h2>\n<p>输出最早到达 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 号站的时刻，单位为分钟。若无法到达，输出 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">-1</annotation></semantics></math>。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入 1</th><th scope=\"col\">样例输出 1</th></tr></thead>\n<tbody><tr><td><pre>4 4\n1 2 4 3\n2 4 5 2\n1 3 1 2\n3 4 8 1</pre></td><td><pre>7</pre></td></tr></tbody>\n</table>\n<table>\n<thead><tr><th scope=\"col\">样例输入 2</th><th scope=\"col\">样例输出 2</th></tr></thead>\n<tbody><tr><td><pre>2 1\n2 1 1 3</pre></td><td><pre>-1</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第一组样例中，时刻 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 到达 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 号站，等待 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 分钟后换乘，时刻 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>7</mn></mrow><annotation encoding=\"application/x-tex\">7</annotation></semantics></math> 到达 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn></mrow><annotation encoding=\"application/x-tex\">4</annotation></semantics></math> 号站。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "G",
+    "title": "双子塔灯光",
+    "time": 3,
+    "memory": 256,
+    "statement": "厦门双子塔各有 \\(n\\) 层，每层有一盏灯。灯光师依次发出 \\(q\\) 条指令。\n\n\\(1\\ a\\ \\ell\\ r\\) 表示将第 \\(a\\) 座塔第 \\(\\ell\\) 层到第 \\(r\\) 层中亮着的灯关掉，熄灭的灯打开。\n\\(2\\ \\ell\\ r\\) 表示查询第 \\(\\ell\\) 层到第 \\(r\\) 层中有多少层的两盏灯一亮一灭。\n\n楼层从下往上编号为 \\(1\\) 到 \\(n\\)，所有区间都包含两端。",
+    "input": "第一行两个整数 \\(n\\) 和 \\(q\\)，\\(1 \\le n,q \\le 5 \\times 10^4\\)。\n接下来两行各有一个长度为 \\(n\\) 的二进制串，依次给出第一座塔和第二座塔的初始灯光状态。第 \\(i\\) 个字符为 \\(1\\) 表示第 \\(i\\) 层的灯亮着，为 \\(0\\) 表示该层的灯熄灭。\n接下来 \\(q\\) 行，每行一条指令。\\(a \\in \\{1,2\\}\\)，\\(1 \\le \\ell \\le r \\le n\\)。保证至少有一次查询。",
+    "output": "每次查询输出一行，包含一个整数，表示符合条件的楼层数。",
+    "samples": [
+      {
+        "input": "5 4\n10110\n11101\n2 1 5\n1 1 2 4\n2 1 5\n2 2 4",
+        "output": "3\n2\n1"
+      }
+    ],
+    "tests": [
+      {
+        "input": "1 5\n0\n1\n2 1 1\n1 2 1 1\n2 1 1\n1 1 1 1\n2 1 1",
+        "output": "1\n0\n1"
+      },
+      {
+        "input": "4 4\n0000\n0000\n1 1 1 4\n2 1 3\n1 2 1 4\n2 1 4",
+        "output": "3\n0"
+      },
+      {
+        "input": "3 1\n101\n010\n2 1 3",
+        "output": "3"
+      },
+      {
+        "input": "6 7\n100101\n011010\n1 1 2 5\n1 2 3 6\n2 2 5\n2 3 4\n1 1 1 6\n2 1 6\n2 6 6",
+        "output": "3\n2\n2\n1"
+      },
+      {
+        "input": "7 6\n1010111\n1100000\n1 1 1 7\n1 1 1 7\n1 2 1 7\n1 2 4 4\n2 3 5\n2 1 7",
+        "output": "0\n1"
+      },
+      {
+        "input": "12 37\n010101011010\n000101110011\n2 1 12\n2 6 8\n2 6 12\n1 1 10 12\n2 3 12\n1 1 6 6\n1 1 11 11\n1 2 9 12\n2 1 1\n2 4 5\n1 1 5 9\n1 2 5 6\n2 3 11\n1 2 8 11\n1 1 2 3\n1 2 7 11\n1 1 2 9\n1 1 2 8\n1 2 2 11\n1 2 10 11\n1 2 6 11\n1 2 4 7\n1 2 9 10\n2 2 5\n1 2 12 12\n1 2 12 12\n1 1 10 11\n2 7 12\n2 9 12\n2 9 10\n2 3 3\n1 2 5 7\n1 2 11 11\n2 3 3\n2 8 11\n1 1 7 9\n1 2 2 9",
+        "output": "4\n1\n3\n4\n0\n0\n4\n1\n5\n4\n2\n0\n0\n3"
+      },
+      {
+        "input": "40 121\n1110101101111101011010010000100100000011\n1001111001011101001100111110011101011001\n2 1 40\n1 2 15 40\n1 2 31 36\n1 2 20 27\n1 1 6 23\n1 2 4 19\n1 2 5 31\n1 2 2 7\n1 1 34 37\n2 6 29\n2 29 37\n1 2 32 35\n1 2 12 37\n1 1 22 40\n2 16 33\n1 1 13 27\n2 29 29\n1 2 3 3\n1 2 35 40\n1 1 11 19\n1 2 10 21\n2 5 9\n1 1 23 30\n2 5 19\n1 2 7 29\n1 2 8 26\n2 14 23\n1 2 30 40\n1 2 37 40\n1 1 8 16\n2 24 39\n1 2 34 38\n1 2 15 38\n1 1 19 40\n1 2 19 22\n1 2 17 31\n1 1 30 31\n1 1 33 40\n1 1 9 15\n1 1 32 36\n2 26 33\n1 1 27 40\n1 2 18 26\n1 2 3 30\n1 1 36 36\n2 22 35\n1 1 30 34\n2 25 36\n1 1 22 23\n2 16 34\n1 2 20 20\n2 8 36\n2 17 38\n1 2 28 31\n2 14 23\n1 1 29 36\n1 2 17 30\n1 1 16 23\n2 30 39\n2 29 36\n1 1 29 29\n1 1 33 39\n2 33 39\n2 36 38\n1 2 20 26\n1 2 37 39\n2 38 39\n1 2 25 25\n1 2 18 29\n1 2 29 40\n1 2 16 23\n2 29 37\n1 2 24 34\n1 2 37 40\n2 34 39\n1 1 36 40\n1 1 39 39\n1 2 17 37\n2 27 37\n2 40 40\n1 2 4 19\n1 2 39 39\n2 34 35\n1 1 17 17\n1 1 30 36\n1 2 26 26\n1 2 24 29\n1 1 29 36\n1 1 14 22\n1 2 31 31\n2 10 11\n2 12 36\n1 1 37 39\n2 39 40\n2 37 37\n1 2 27 39\n1 2 28 37\n1 2 4 12\n1 2 16 17\n1 2 33 34\n1 2 23 30\n1 1 13 38\n2 14 20\n2 4 8\n1 2 26 26\n1 1 39 39\n1 1 21 35\n2 21 32\n1 2 12 21\n2 31 40\n2 38 40\n2 1 11\n1 1 37 40\n1 2 25 30\n1 1 13 30\n2 39 39\n1 2 13 39\n2 36 40\n1 1 17 31\n1 2 21 35\n1 2 19 31",
+        "output": "20\n12\n4\n9\n1\n3\n6\n4\n6\n5\n6\n7\n10\n15\n12\n5\n6\n5\n3\n2\n1\n3\n4\n3\n1\n0\n0\n11\n2\n0\n5\n0\n9\n7\n2\n2\n0\n2"
+      }
+    ],
+    "note": "第一次查询中，第 \\(2\\)、\\(4\\)、\\(5\\) 层的灯光不同。反转第一座塔第 \\(2\\) 至第 \\(4\\) 层的灯后，只有第 \\(3\\)、\\(5\\) 层的灯光不同。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>G. 双子塔灯光</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>G. 双子塔灯光</h1>\n<p>厦门双子塔各有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 层，每层有一盏灯。灯光师依次发出 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 条指令。</p>\n<p><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mtext> </mtext><mi>a</mi><mtext> </mtext><mi mathvariant=\"normal\">ℓ</mi><mtext> </mtext><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">1\\ a\\ \\ell\\ r</annotation></semantics></math> 表示将第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi></mrow><annotation encoding=\"application/x-tex\">a</annotation></semantics></math> 座塔第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">ℓ</mi></mrow><annotation encoding=\"application/x-tex\">\\ell</annotation></semantics></math> 层到第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">r</annotation></semantics></math> 层中亮着的灯关掉，熄灭的灯打开。</p>\n<p><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mtext> </mtext><mi mathvariant=\"normal\">ℓ</mi><mtext> </mtext><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">2\\ \\ell\\ r</annotation></semantics></math> 表示查询第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">ℓ</mi></mrow><annotation encoding=\"application/x-tex\">\\ell</annotation></semantics></math> 层到第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">r</annotation></semantics></math> 层中有多少层的两盏灯一亮一灭。</p>\n<p>楼层从下往上编号为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math> 到 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math>，所有区间都包含两端。</p>\n<h2>输入格式</h2>\n<p>第一行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo separator=\"true\">,</mo><mi>q</mi><mo>≤</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le n,q \\le 5 \\times 10^4</annotation></semantics></math>。</p>\n<p>接下来两行各有一个长度为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 的二进制串，依次给出第一座塔和第二座塔的初始灯光状态。第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi></mrow><annotation encoding=\"application/x-tex\">i</annotation></semantics></math> 个字符为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math> 表示第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi></mrow><annotation encoding=\"application/x-tex\">i</annotation></semantics></math> 层的灯亮着，为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow><annotation encoding=\"application/x-tex\">0</annotation></semantics></math> 表示该层的灯熄灭。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 行，每行一条指令。<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>∈</mo><mo stretchy=\"false\">{</mo><mn>1</mn><mo separator=\"true\">,</mo><mn>2</mn><mo stretchy=\"false\">}</mo></mrow><annotation encoding=\"application/x-tex\">a \\in \\{1,2\\}</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi mathvariant=\"normal\">ℓ</mi><mo>≤</mo><mi>r</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">1 \\le \\ell \\le r \\le n</annotation></semantics></math>。保证至少有一次查询。</p>\n<h2>输出格式</h2>\n<p>每次查询输出一行，包含一个整数，表示符合条件的楼层数。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入</th><th scope=\"col\">样例输出</th></tr></thead>\n<tbody><tr><td><pre>5 4\n10110\n11101\n2 1 5\n1 1 2 4\n2 1 5\n2 2 4</pre></td><td><pre>3\n2\n1</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第一次查询中，第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn></mrow><annotation encoding=\"application/x-tex\">4</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>5</mn></mrow><annotation encoding=\"application/x-tex\">5</annotation></semantics></math> 层的灯光不同。反转第一座塔第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 至第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn></mrow><annotation encoding=\"application/x-tex\">4</annotation></semantics></math> 层的灯后，只有第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>5</mn></mrow><annotation encoding=\"application/x-tex\">5</annotation></semantics></math> 层的灯光不同。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "H",
+    "title": "芙蓉湖栈桥",
+    "time": 3,
+    "memory": 256,
+    "statement": "芙蓉湖上有 \\(n\\) 座观景台，由 \\(m\\) 座双向栈桥相连。每座桥都有一个限载值，载重不超过该值的运输车才能通过。保证任意两座观景台之间都有路可走。\n\n给定 \\(q\\) 对起点和终点，分别求一辆运输车从起点开到终点所能承载的最大重量。不同询问之间互不影响。",
+    "input": "第一行三个整数 \\(n,m,q\\)，\\(2 \\le n \\le 2 \\times 10^4\\)，\\(n-1 \\le m \\le 5 \\times 10^4\\)，\\(1 \\le q \\le 2 \\times 10^4\\)。\n接下来 \\(m\\) 行，每行三个整数 \\(u,v,w\\)，表示一座连接 \\(u\\) 和 \\(v\\)、限载 \\(w\\) 的栈桥，\\(1 \\le w \\le 10^9\\)。同一对观景台之间可以有多座栈桥。\n接下来 \\(q\\) 行，每行两个整数 \\(u,v\\)，表示一次询问的起点和终点。所有 \\(u,v\\) 均满足 \\(1 \\le u,v \\le n\\) 且 \\(u \\ne v\\)。",
+    "output": "输出 \\(q\\) 行，每行一个整数，表示该次询问的最大载重。",
+    "samples": [
+      {
+        "input": "4 5 3\n1 2 8\n2 3 6\n1 3 3\n2 4 4\n3 4 5\n1 3\n1 4\n2 1",
+        "output": "6\n5\n8"
+      }
+    ],
+    "tests": [
+      {
+        "input": "2 1 1\n1 2 1000000000\n1 2",
+        "output": "1000000000"
+      },
+      {
+        "input": "2 3 2\n1 2 5\n2 1 8\n1 2 2\n1 2\n2 1",
+        "output": "8\n8"
+      },
+      {
+        "input": "5 4 4\n2 1 1\n2 3 8\n3 4 7\n5 4 9\n5 1\n2 5\n4 5\n5 3",
+        "output": "1\n7\n9\n7"
+      },
+      {
+        "input": "4 5 2\n1 2 8\n1 3 8\n2 3 8\n4 3 8\n1 4 8\n2 4\n3 1",
+        "output": "8\n8"
+      },
+      {
+        "input": "7 10 5\n1 2 7\n2 3 1\n3 4 2\n4 5 4\n5 6 9\n6 7 4\n1 7 2\n2 5 6\n3 6 7\n7 5 1\n7 1\n3 2\n1 3\n3 4\n5 1",
+        "output": "4\n6\n6\n4\n6"
+      },
+      {
+        "input": "12 35 24\n1 2 32\n2 3 5\n3 4 14\n3 5 13\n2 6 40\n6 7 23\n1 8 30\n6 9 3\n5 10 49\n6 11 12\n2 12 38\n4 2 24\n10 6 42\n4 1 25\n12 11 10\n9 10 12\n12 4 22\n6 12 28\n1 6 20\n4 9 26\n9 5 19\n1 4 22\n8 9 31\n10 9 40\n6 3 20\n10 9 4\n6 8 3\n12 8 18\n1 4 38\n12 9 44\n6 3 43\n11 4 27\n12 6 2\n2 9 26\n7 4 32\n6 4\n1 4\n6 5\n1 2\n3 9\n4 7\n6 9\n8 9\n12 3\n5 11\n7 12\n8 3\n5 10\n9 1\n2 11\n3 2\n2 12\n9 10\n4 12\n6 4\n6 2\n7 3\n6 4\n5 4",
+        "output": "32\n38\n42\n32\n40\n32\n40\n31\n40\n27\n32\n31\n49\n32\n27\n40\n40\n40\n32\n32\n40\n32\n32\n32"
+      },
+      {
+        "input": "40 119 80\n1 2 42\n1 3 38\n1 4 8\n1 5 9\n2 6 41\n2 7 19\n5 8 28\n3 9 7\n7 10 32\n1 11 42\n7 12 39\n9 13 20\n4 14 16\n8 15 3\n10 16 14\n13 17 49\n11 18 27\n9 19 37\n14 20 44\n9 21 49\n9 22 49\n22 23 34\n20 24 14\n24 25 36\n5 26 30\n4 27 12\n21 28 30\n16 29 36\n25 30 11\n28 31 46\n26 32 48\n30 33 19\n27 34 1\n18 35 41\n12 36 6\n13 37 50\n35 38 20\n13 39 17\n17 40 23\n8 18 46\n34 30 43\n2 29 16\n9 30 5\n37 27 8\n34 39 38\n11 29 50\n31 30 15\n12 23 9\n26 25 25\n26 18 16\n16 29 15\n12 23 1\n27 33 23\n3 38 30\n19 8 38\n27 13 49\n18 26 45\n4 8 38\n30 33 48\n28 20 24\n10 3 9\n32 30 39\n25 37 20\n11 26 27\n39 5 40\n36 15 40\n25 37 7\n38 19 25\n16 10 2\n23 17 11\n27 19 42\n23 19 48\n24 27 43\n32 35 48\n13 32 18\n31 17 33\n13 12 47\n23 1 22\n10 7 41\n7 23 49\n4 17 48\n33 24 46\n33 36 32\n34 1 40\n26 22 24\n24 34 36\n34 11 14\n38 26 50\n22 33 5\n37 13 32\n6 35 39\n19 32 31\n33 2 2\n13 18 35\n13 25 3\n39 40 28\n7 22 47\n23 8 2\n19 12 24\n8 36 31\n17 4 29\n30 21 47\n29 3 45\n34 6 10\n9 28 36\n23 13 14\n3 1 46\n32 4 26\n38 40 6\n35 18 28\n5 32 28\n16 8 25\n33 7 5\n5 14 6\n5 34 45\n20 32 29\n4 19 28\n7 18 21\n30 39 35\n34 23\n6 27\n23 1\n32 36\n6 39\n37 27\n14 6\n35 18\n19 29\n24 33\n26 12\n38 11\n26 30\n40 34\n22 1\n30 38\n24 34\n5 11\n4 33\n6 29\n31 14\n11 38\n20 25\n11 25\n24 10\n24 12\n21 40\n3 15\n36 13\n5 34\n31 1\n9 36\n15 1\n4 13\n10 3\n9 17\n26 17\n6 23\n9 1\n30 10\n14 32\n36 31\n24 7\n16 27\n33 11\n32 1\n30 10\n21 35\n5 28\n7 30\n9 22\n21 20\n27 15\n28 40\n20 28\n28 4\n9 20\n30 29\n40 32\n39 28\n18 13\n3 17\n21 33\n23 29\n34 27\n29 35\n40 38\n31 9\n20 28\n11 14\n12 32\n28 19\n19 17\n23 11\n40 18\n15 40\n31 3\n23 2\n34 6\n34 12",
+        "output": "43\n40\n40\n32\n40\n49\n29\n45\n40\n46\n39\n39\n39\n28\n40\n39\n43\n40\n43\n41\n29\n39\n29\n36\n41\n43\n28\n32\n32\n45\n36\n32\n32\n48\n40\n43\n39\n40\n40\n41\n29\n32\n46\n36\n40\n39\n41\n39\n36\n47\n49\n29\n32\n28\n29\n36\n29\n40\n28\n36\n39\n40\n47\n40\n43\n39\n28\n36\n29\n29\n39\n36\n43\n40\n28\n28\n36\n40\n40\n43"
+      }
+    ],
+    "note": "从 \\(1\\) 到 \\(3\\) 可以经由 \\(2\\)。这条路线的限载值为 \\(\\min(8,6)=6\\)，高于直接连接 \\(1\\) 和 \\(3\\) 的栈桥的限载值 \\(3\\)。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>H. 芙蓉湖栈桥</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>H. 芙蓉湖栈桥</h1>\n<p>芙蓉湖上有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 座观景台，由 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi></mrow><annotation encoding=\"application/x-tex\">m</annotation></semantics></math> 座双向栈桥相连。每座桥都有一个限载值，载重不超过该值的运输车才能通过。保证任意两座观景台之间都有路可走。</p>\n<p>给定 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 对起点和终点，分别求一辆运输车从起点开到终点所能承载的最大重量。不同询问之间互不影响。</p>\n<h2>输入格式</h2>\n<p>第一行三个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo separator=\"true\">,</mo><mi>m</mi><mo separator=\"true\">,</mo><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">n,m,q</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">2 \\le n \\le 2 \\times 10^4</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>≤</mo><mi>m</mi><mo>≤</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">n-1 \\le m \\le 5 \\times 10^4</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le q \\le 2 \\times 10^4</annotation></semantics></math>。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi></mrow><annotation encoding=\"application/x-tex\">m</annotation></semantics></math> 行，每行三个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo separator=\"true\">,</mo><mi>w</mi></mrow><annotation encoding=\"application/x-tex\">u,v,w</annotation></semantics></math>，表示一座连接 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi></mrow><annotation encoding=\"application/x-tex\">u</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">v</annotation></semantics></math>、限载 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>w</mi></mrow><annotation encoding=\"application/x-tex\">w</annotation></semantics></math> 的栈桥，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>w</mi><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le w \\le 10^9</annotation></semantics></math>。同一对观景台之间可以有多座栈桥。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 行，每行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">u,v</annotation></semantics></math>，表示一次询问的起点和终点。所有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">u,v</annotation></semantics></math> 均满足 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">1 \\le u,v \\le n</annotation></semantics></math> 且 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo mathvariant=\"normal\">≠</mo><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">u \\ne v</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 行，每行一个整数，表示该次询问的最大载重。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入</th><th scope=\"col\">样例输出</th></tr></thead>\n<tbody><tr><td><pre>4 5 3\n1 2 8\n2 3 6\n1 3 3\n2 4 4\n3 4 5\n1 3\n1 4\n2 1</pre></td><td><pre>6\n5\n8</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>从 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math> 到 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 可以经由 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math>。这条路线的限载值为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>8</mn><mo separator=\"true\">,</mo><mn>6</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding=\"application/x-tex\">\\min(8,6)=6</annotation></semantics></math>，高于直接连接 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 的栈桥的限载值 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math>。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "I",
+    "title": "猫街明信片",
+    "time": 3,
+    "memory": 256,
+    "statement": "猫街有一排明信片，每张用一个小写英文字母表示图案。店主想从中选出连续且非空的一段，做成一套纪念品。为了方便补货，这段图案必须在整排明信片中出现至少 \\(k\\) 次。\n\n出现位置由起点区分，各次出现可以重叠。长度相同且每个位置的图案都相同的两段，只算作同一种纪念品。店主能做出多少种不同的纪念品？",
+    "input": "第一行一个字符串 \\(s\\)，表示从左到右的图案，只含小写英文字母。设 \\(n=|s|\\)，\\(1 \\le n \\le 5 \\times 10^4\\)。\n第二行一个整数 \\(k\\)，\\(1 \\le k \\le n\\)。",
+    "output": "输出一个整数，表示符合要求的不同纪念品种数。",
+    "samples": [
+      {
+        "input": "ababa\n2",
+        "output": "5"
+      },
+      {
+        "input": "aaaa\n3",
+        "output": "2"
+      }
+    ],
+    "tests": [
+      {
+        "input": "a\n1",
+        "output": "1"
+      },
+      {
+        "input": "abc\n2",
+        "output": "0"
+      },
+      {
+        "input": "abca\n1",
+        "output": "9"
+      },
+      {
+        "input": "aaaaa\n5",
+        "output": "1"
+      },
+      {
+        "input": "banana\n2",
+        "output": "5"
+      },
+      {
+        "input": "mississippi\n2",
+        "output": "9"
+      },
+      {
+        "input": "ababababa\n3",
+        "output": "9"
+      },
+      {
+        "input": "abbabbbabbababbaab\n2",
+        "output": "14"
+      },
+      {
+        "input": "cbabddccaadbdacaaabddddbaabcaccacccddcabddccddddbdccabcaadadadabbdcaccabbcadbddabdbdabdabdbbcabbcdacdbacbbdccadccacbabddbcdbdbbcdbacabcbbaccaaddbaadcbddbdbdcbbcaaccdbadbddccbbdcaab\n3",
+        "output": "65"
+      }
+    ],
+    "note": "第一组样例中，符合要求的图案为 \\(\\mathtt{a}\\)、\\(\\mathtt{b}\\)、\\(\\mathtt{ab}\\)、\\(\\mathtt{ba}\\)、\\(\\mathtt{aba}\\)。第二组样例中，\\(\\mathtt{aa}\\) 的起点可以是 \\(1\\)、\\(2\\)、\\(3\\)。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>I. 猫街明信片</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>I. 猫街明信片</h1>\n<p>猫街有一排明信片，每张用一个小写英文字母表示图案。店主想从中选出连续且非空的一段，做成一套纪念品。为了方便补货，这段图案必须在整排明信片中出现至少 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math> 次。</p>\n<p>出现位置由起点区分，各次出现可以重叠。长度相同且每个位置的图案都相同的两段，只算作同一种纪念品。店主能做出多少种不同的纪念品？</p>\n<h2>输入格式</h2>\n<p>第一行一个字符串 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>s</mi></mrow><annotation encoding=\"application/x-tex\">s</annotation></semantics></math>，表示从左到右的图案，只含小写英文字母。设 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mi mathvariant=\"normal\">∣</mi><mi>s</mi><mi mathvariant=\"normal\">∣</mi></mrow><annotation encoding=\"application/x-tex\">n=|s|</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le n \\le 5 \\times 10^4</annotation></semantics></math>。</p>\n<p>第二行一个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi></mrow><annotation encoding=\"application/x-tex\">k</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">1 \\le k \\le n</annotation></semantics></math>。</p>\n<h2>输出格式</h2>\n<p>输出一个整数，表示符合要求的不同纪念品种数。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入 1</th><th scope=\"col\">样例输出 1</th></tr></thead>\n<tbody><tr><td><pre>ababa\n2</pre></td><td><pre>5</pre></td></tr></tbody>\n</table>\n<table>\n<thead><tr><th scope=\"col\">样例输入 2</th><th scope=\"col\">样例输出 2</th></tr></thead>\n<tbody><tr><td><pre>aaaa\n3</pre></td><td><pre>2</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第一组样例中，符合要求的图案为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">a</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{a}</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">b</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{b}</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">a</mi><mi mathvariant=\"monospace\">b</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{ab}</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">b</mi><mi mathvariant=\"monospace\">a</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{ba}</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">a</mi><mi mathvariant=\"monospace\">b</mi><mi mathvariant=\"monospace\">a</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{aba}</annotation></semantics></math>。第二组样例中，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"monospace\">a</mi><mi mathvariant=\"monospace\">a</mi></mrow><annotation encoding=\"application/x-tex\">\\mathtt{aa}</annotation></semantics></math> 的起点可以是 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math>、<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math>。</p>\n</main>\n</body>\n</html>\n"
+  },
+  {
+    "id": "J",
+    "title": "凤凰花开",
+    "time": 4,
+    "memory": 256,
+    "statement": "校园里有 \\(n\\) 棵凤凰木，编号为 \\(1\\) 到 \\(n\\)。它们之间有 \\(n-1\\) 条双向小路，任意两棵树之间都有唯一一条简单路径。两棵树的距离为路径上小路的长度之和。\n\n最初所有树都没有开花。依次处理 \\(q\\) 条记录。\n\n\\(1\\ x\\) 表示第 \\(x\\) 棵树的开花状态改变。未开花的树开始开花，正在开花的树则花期结束。\n\\(2\\ x\\) 表示询问从第 \\(x\\) 棵树到所有正在开花的树的距离之和。",
+    "input": "第一行两个整数 \\(n\\) 和 \\(q\\)，\\(1 \\le n,q \\le 3 \\times 10^4\\)。\n接下来 \\(n-1\\) 行，每行三个整数 \\(u,v,w\\)，表示第 \\(u\\) 和第 \\(v\\) 棵树之间有一条长度为 \\(w\\) 的小路。\\(1 \\le u,v \\le n\\)，\\(1 \\le w \\le 10^9\\)。\n接下来 \\(q\\) 行，每行两个整数，分别表示记录类型和树的编号 \\(x\\)，\\(1 \\le x \\le n\\)。保证至少有一次询问。",
+    "output": "每次询问输出一行，包含一个整数，表示距离之和。没有树开花时输出 \\(0\\)。",
+    "samples": [
+      {
+        "input": "4 7\n1 2 2\n2 3 3\n2 4 5\n2 1\n1 2\n1 4\n2 3\n2 2\n1 2\n2 1",
+        "output": "0\n11\n5\n7"
+      }
+    ],
+    "tests": [
+      {
+        "input": "1 5\n2 1\n1 1\n2 1\n1 1\n2 1",
+        "output": "0\n0\n0"
+      },
+      {
+        "input": "2 5\n1 2 3\n1 2\n2 1\n1 2\n2 1\n2 2",
+        "output": "3\n0\n0"
+      },
+      {
+        "input": "4 7\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000\n1 1\n1 2\n1 3\n1 4\n2 4\n2 2\n2 1",
+        "output": "6000000000\n4000000000\n6000000000"
+      },
+      {
+        "input": "5 8\n1 2 5\n1 3 4\n1 4 8\n1 5 3\n1 1\n1 4\n2 3\n1 5\n2 4\n1 1\n1 4\n2 2",
+        "output": "16\n19\n8"
+      },
+      {
+        "input": "8 11\n1 2 5\n2 3 8\n3 4 1\n5 4 6\n6 5 4\n7 3 1\n6 8 2\n1 1\n1 8\n2 2\n1 7\n2 4\n1 8\n2 6\n1 8\n1 1\n2 3\n2 1",
+        "output": "26\n28\n36\n14\n40"
+      },
+      {
+        "input": "12 38\n1 2 94015156\n1 3 57525991\n2 4 941085017\n1 5 465547547\n3 6 187756908\n1 7 298325517\n1 8 271921948\n6 9 664950967\n4 10 491718836\n4 11 101314943\n8 12 664358990\n1 1\n1 1\n2 3\n2 6\n1 1\n2 12\n2 11\n1 12\n1 4\n1 3\n1 3\n1 9\n2 8\n2 2\n1 6\n2 8\n2 10\n1 11\n1 5\n2 8\n1 6\n1 2\n1 9\n2 8\n1 11\n2 2\n1 6\n1 4\n1 11\n2 2\n2 7\n2 10\n2 5\n2 3\n1 4\n2 12\n2 4\n2 1",
+        "output": "0\n0\n936280938\n1136415116\n3425458873\n3069645289\n3942663720\n8690792575\n6088470279\n4755046722\n2624958970\n3065571968\n4667494758\n9780225052\n4739731844\n3107645620\n8594046519\n6829912036\n3912641829"
+      },
+      {
+        "input": "40 122\n1 2 901599127\n2 3 237782838\n1 4 549355575\n3 5 107969694\n1 6 37532964\n5 7 781525569\n6 8 879312702\n8 9 585810342\n8 10 16406558\n10 11 324966832\n4 12 216035545\n11 13 107675927\n6 14 789333378\n10 15 259611194\n1 16 317672234\n8 17 357814150\n3 18 659037351\n11 19 500417008\n10 20 405713293\n5 21 524828722\n2 22 551249668\n22 23 612572631\n23 24 553331942\n19 25 633844388\n18 26 782265974\n14 27 196367347\n4 28 131682641\n23 29 406323456\n28 30 118596426\n25 31 924483200\n10 32 219192508\n6 33 16798341\n32 34 993868352\n16 35 393734572\n30 36 937563899\n9 37 300569766\n10 38 379732573\n2 39 554895814\n39 40 138617362\n1 1\n1 1\n1 23\n2 5\n1 33\n1 31\n1 13\n1 32\n1 21\n2 15\n2 5\n1 10\n1 11\n2 39\n1 20\n1 16\n1 36\n1 17\n2 33\n1 13\n1 12\n2 26\n2 12\n2 26\n2 37\n2 29\n1 2\n2 24\n2 17\n1 31\n2 34\n2 23\n2 20\n2 5\n2 9\n1 30\n2 29\n1 11\n1 16\n1 23\n2 7\n1 38\n1 20\n2 3\n2 7\n1 35\n1 29\n2 17\n2 32\n1 31\n2 19\n1 6\n1 29\n2 9\n2 1\n1 21\n1 19\n2 18\n1 26\n1 17\n1 26\n2 21\n2 12\n1 30\n1 38\n1 1\n1 14\n2 34\n1 2\n1 16\n1 17\n1 40\n2 37\n1 12\n2 2\n1 22\n2 32\n2 20\n2 35\n1 40\n1 2\n1 23\n1 14\n1 38\n2 25\n1 10\n2 28\n2 10\n1 35\n1 37\n2 36\n1 34\n1 33\n1 10\n1 1\n2 5\n1 21\n2 6\n2 39\n2 1\n1 9\n1 31\n1 14\n1 13\n2 9\n2 28\n2 20\n2 23\n2 28\n2 5\n1 15\n2 27\n2 19\n1 3\n2 15\n1 15\n1 20\n2 30\n2 22\n1 31\n2 29\n2 1",
+        "output": "1509574831\n11209837715\n12913444861\n19964270779\n16605055421\n42872961300\n22541900054\n42872961300\n26548195372\n39713597482\n43194853555\n21666034519\n29513932419\n30619153231\n19452720045\n22438455561\n22359684987\n38766414227\n26720528113\n18015534151\n26694547393\n21057286609\n19769509537\n29040518125\n24985519695\n14769580107\n36332288644\n32944342292\n18937864874\n29821779293\n30332974495\n23633667380\n21339860102\n24389536108\n23070462982\n37028589699\n24266158851\n19709390415\n38031901719\n32264081694\n21870334719\n36617564710\n21982933611\n28909944216\n32576960532\n28273568541\n46830614584\n32576960532\n35662067415\n39492999220\n34192261530\n28122078241\n38433523688\n41222871937\n65145460862\n28156698426"
+      }
+    ],
+    "note": "第 \\(2\\) 和第 \\(4\\) 棵树都开花时，从第 \\(3\\) 棵树出发，到它们的距离分别为 \\(3\\) 和 \\(8\\)，距离之和为 \\(3+8=11\\)。",
+    "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>J. 凤凰花开</title>\n<style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.75}\nh1{text-align:center;font-size:1.6em;line-height:1.4}\nh2{font-size:1.15em;margin:1em 0 .25em}\np{margin:.4em 0}\ntable{width:100%;table-layout:fixed;border-collapse:collapse;margin:.5em 0 1em;break-inside:avoid}\nth,td{border:1px solid;padding:.3em .7em;vertical-align:top;text-align:left}\npre{margin:.2em 0;line-height:1.45;overflow:auto}\n@media(max-width:32rem){body{margin:1rem auto}h1{font-size:1.35em}}\n@media print{body{margin:0;padding:0}h1,h2{break-after:avoid}}</style>\n</head>\n<body>\n<main>\n<h1>J. 凤凰花开</h1>\n<p>校园里有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 棵凤凰木，编号为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">1</annotation></semantics></math> 到 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math>。它们之间有 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">n-1</annotation></semantics></math> 条双向小路，任意两棵树之间都有唯一一条简单路径。两棵树的距离为路径上小路的长度之和。</p>\n<p>最初所有树都没有开花。依次处理 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 条记录。</p>\n<p><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mtext> </mtext><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">1\\ x</annotation></semantics></math> 表示第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math> 棵树的开花状态改变。未开花的树开始开花，正在开花的树则花期结束。</p>\n<p><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mtext> </mtext><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">2\\ x</annotation></semantics></math> 表示询问从第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math> 棵树到所有正在开花的树的距离之和。</p>\n<h2>输入格式</h2>\n<p>第一行两个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">n</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo separator=\"true\">,</mo><mi>q</mi><mo>≤</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le n,q \\le 3 \\times 10^4</annotation></semantics></math>。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding=\"application/x-tex\">n-1</annotation></semantics></math> 行，每行三个整数 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo separator=\"true\">,</mo><mi>w</mi></mrow><annotation encoding=\"application/x-tex\">u,v,w</annotation></semantics></math>，表示第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>u</mi></mrow><annotation encoding=\"application/x-tex\">u</annotation></semantics></math> 和第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>v</mi></mrow><annotation encoding=\"application/x-tex\">v</annotation></semantics></math> 棵树之间有一条长度为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>w</mi></mrow><annotation encoding=\"application/x-tex\">w</annotation></semantics></math> 的小路。<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>u</mi><mo separator=\"true\">,</mo><mi>v</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">1 \\le u,v \\le n</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>w</mi><mo>≤</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding=\"application/x-tex\">1 \\le w \\le 10^9</annotation></semantics></math>。</p>\n<p>接下来 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow><annotation encoding=\"application/x-tex\">q</annotation></semantics></math> 行，每行两个整数，分别表示记录类型和树的编号 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi></mrow><annotation encoding=\"application/x-tex\">x</annotation></semantics></math>，<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding=\"application/x-tex\">1 \\le x \\le n</annotation></semantics></math>。保证至少有一次询问。</p>\n<h2>输出格式</h2>\n<p>每次询问输出一行，包含一个整数，表示距离之和。没有树开花时输出 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow><annotation encoding=\"application/x-tex\">0</annotation></semantics></math>。</p>\n<h2>样例</h2>\n<table>\n<thead><tr><th scope=\"col\">样例输入</th><th scope=\"col\">样例输出</th></tr></thead>\n<tbody><tr><td><pre>4 7\n1 2 2\n2 3 3\n2 4 5\n2 1\n1 2\n1 4\n2 3\n2 2\n1 2\n2 1</pre></td><td><pre>0\n11\n5\n7</pre></td></tr></tbody>\n</table>\n<h2>样例说明</h2>\n<p>第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">2</annotation></semantics></math> 和第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn></mrow><annotation encoding=\"application/x-tex\">4</annotation></semantics></math> 棵树都开花时，从第 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 棵树出发，到它们的距离分别为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn></mrow><annotation encoding=\"application/x-tex\">3</annotation></semantics></math> 和 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>8</mn></mrow><annotation encoding=\"application/x-tex\">8</annotation></semantics></math>，距离之和为 <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding=\"application/x-tex\">3+8=11</annotation></semantics></math>。</p>\n</main>\n</body>\n</html>\n"
+  }
+]

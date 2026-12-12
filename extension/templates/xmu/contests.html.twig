@@ -1,0 +1,55 @@
+{% extends teamView ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}Contests - XMU Judge{% endblock %}
+{% block content %}
+<main class="xmu-contests">
+    <h1 class="visually-hidden">Contests</h1>
+    {% for group, events in divisions %}
+        {% set division = group == 'xmu-solo' ? 'Solo' : 'Team' %}
+        {% set participating = accountGroup == group %}
+        <section aria-labelledby="{{ group }}">
+            <h2 id="{{ group }}"><i class="fas {{ group == 'xmu-solo' ? 'fa-user' : 'fa-users' }} fa-fw" aria-hidden="true"></i>{{ division }} contests</h2>
+            {% if events %}
+                <table class="table align-middle xmu-contest-list" aria-labelledby="{{ group }}">
+                    <thead class="visually-hidden">
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Start time</th>
+                            <th scope="col">Duration</th>
+                            <th scope="col"><span class="visually-hidden">Standings</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for id, c in events %}
+                        {% set past = archive[id] is defined %}
+                        {% set length = (c.endtime - c.starttime(false))|round(0, 'floor') %}
+                        {% set problemUrl = past ? path('xmu_after_view', {cid:id}) : path(participating ? 'team_problems' : 'public_problems', {cid:id}) %}
+                        {% set boardUrl = past ? path('xmu_after_view', {cid:id, tab:'board'}) : path(participating ? 'team_scoreboard' : 'public_index', {cid:id}) %}
+                        <tr>
+                            <th scope="row">
+                                <a class="xmu-event-link" href="{{ problemUrl }}">{% include 'xmu/partials/contest_name.html.twig' with {contest:c} only %}</a>
+                                {% if not c.freezeData.started %}<small class="text-secondary ms-2">Upcoming</small>
+                                {% elseif not c.freezeData.stopped %}<small class="xmu-running">Running</small>{% endif %}
+                            </th>
+                            <td><i class="far fa-calendar-alt" aria-hidden="true"></i>{% if c.starttime %}<time datetime="{{ c.starttime|printtime('c') }}">{{ c.starttime|printtime('Y-m-d H:i') }}</time>{% else %}待定{% endif %}</td>
+                            <td>
+                                <i class="far fa-clock" aria-hidden="true"></i>
+                                {% if length >= 3600 %}{{ length // 3600 }} h{% endif %}
+                                {% if (length // 60) % 60 %} {{ (length // 60) % 60 }} min{% endif %}
+                                {% if length % 60 %} {{ length % 60 }} s{% endif %}
+                            </td>
+                            <td>
+                                {% if c.freezeData.started and (not participating or enable_ranking) %}
+                                    <a href="{{ boardUrl }}" aria-label="{{ c.name }} · Standings">
+                                        Standings <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    {% endfor %}
+</main>
+{% endblock %}

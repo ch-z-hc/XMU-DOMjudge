@@ -1,0 +1,10 @@
+{% include 'xmu/partials/contest_problems.html.twig' with {
+    contest: event,
+    xmuArchive: true,
+    show_submit_button: canSend,
+    show_contest_problemset: true,
+    contest_problemset_path: 'xmu_after_problemset',
+    problem_statement_path: 'xmu_after_statement',
+    problem_sample_zip_path: 'xmu_after_samples',
+    problem_attachment_path: 'xmu_after_attachment'
+} %}

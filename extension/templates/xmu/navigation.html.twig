@@ -1,0 +1,117 @@
+{% set route = app.request.attributes.get('_route') %}
+{% set identity = app.request.attributes.get('xmu') %}
+{% set member = is_granted('ROLE_TEAM') ? app.user.team : null %}
+{% set jury = is_granted('ROLE_JURY') %}
+{% set training = route in ['xmu_after_view','xmu_after_form','xmu_after_submission','xmu_after_code','xmu_team_source'] and event is defined %}
+{% if training %}{% set activeContest = event %}{% endif %}
+{% set inContest = activeContest and route not in ['xmu_contests','xmu_rating','xmu_profile','public_team','team_team'] %}
+{% set started = inContest and activeContest.freezeData.started %}
+{% set finished = inContest and activeContest.freezeData.stopped %}
+{% set section = tab|default(route in ['team_problems','public_problems','team_submit'] ? 'upsolve' :
+    (route in ['team_index','team_clarification','team_clarification_add','team_submission','xmu_team_source'] ? 'records' : 'board')) %}
+{% set loginParams = {contests:1} %}
+{% if inContest %}
+    {% set cid = activeContest.cid %}
+    {% set matching = member and (activeContest.teamCategories|first).externalid|default('') == member.category.externalid %}
+    {% set loginParams = training ? {resume:cid,section:section} : {live:cid,section:section} %}
+    {% set problemsUrl = training ? path('xmu_after_view', {cid:cid}) : path(teamView ? 'team_problems' : 'public_problems', {cid:cid}) %}
+    {% set recordsUrl = training ? path('xmu_after_view', {cid:cid,tab:'records'}) : path('team_index', {cid:cid}) %}
+    {% set boardUrl = training ? path('xmu_after_view', {cid:cid,tab:'board'}) : path(teamView ? 'team_scoreboard' : 'public_index', {cid:cid}) %}
+{% endif %}
+<header class="xmu-navigation fixed-top bg-body"{% if inContest and not training %} data-current-contest="{{ cid }}"{% endif %}
+    {% if inContest and not training and not jury %}
+        {% set next = not started ? activeContest.starttime : (finished ? activeContest.unfreezetime : activeContest.endtime) %}
+        {% if next %}data-phase-change="{{ next - ('now'|date('U')) }}"{% endif %}
+    {% endif %}>
+<nav class="xmu-top navbar navbar-expand navbar-light" aria-label="Main">
+    <div class="container-fluid flex-wrap" id="menuDefault"{% if teamView %} data-update-url="{{ path('team_ajax_updates') }}"{% endif %}>
+        <a class="navbar-brand" href="{{ path('xmu_contests') }}" aria-label="XMU Judge">{% include 'xmu/partials/xmu_brand.html.twig' %}</a>
+        <ul class="navbar-nav xmu-links align-items-center">
+            <li class="nav-item">
+                <a class="nav-link{{ inContest or route == 'xmu_contests' ? ' active' }}" data-label="Contests" href="{{ path('xmu_contests') }}"{% if route == 'xmu_contests' %} aria-current="page"{% endif %}>Contests</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{{ route == 'xmu_rating' ? ' active' }}" data-label="Rating" href="{{ path('xmu_rating', training ? {contest:cid, type:(activeContest.teamCategories|first).externalid == 'xmu-team' ? 'team' : 'solo'} : {}) }}"
+                   {% if route == 'xmu_rating' %}aria-current="page"{% endif %}>Rating</a>
+            </li>
+        </ul>
+        <div class="xmu-account d-flex align-items-center ms-auto">
+            {% if member %}
+                {% set solo = member.category.externalid == 'xmu-solo' %}
+                {% set info = solo ? '本人信息' : '本队信息' %}
+                <div class="xmu-member">
+                    <a class="nav-link d-flex align-items-center gap-2" href="{{ path('xmu_profile') }}" data-ajax-modal aria-haspopup="dialog">
+                        <i class="fas {{ solo ? 'fa-user' : 'fa-users' }}" aria-hidden="true"></i>
+                        <span class="text-truncate">{{ member.effectiveName }}</span>
+                        <span class="visually-hidden">{{ info }}</span>
+                    </a>
+                </div>
+            {% endif %}
+            {% if jury or is_granted('ROLE_BALLOON') %}
+                <a class="navbar-text text-decoration-none me-3" href="{{ path('jury_index') }}"><i class="fas fa-arrow-right"></i> Jury</a>
+            {% endif %}
+            {% if teamView %}
+                {% include 'partials/menu_login_logout_button.html.twig' with {confirmLogout:true} %}
+            {% else %}
+                {% include 'partials/menu_login_logout_button.html.twig' with {loginParams:loginParams} %}
+            {% endif %}
+        </div>
+    </div>
+</nav>
+{% if inContest %}
+<div class="xmu-event">
+    <div class="xmu-event-title">
+        {% set groupName = {'xmu-solo':'Solo', 'xmu-team':'Team'}[(activeContest.teamCategories|first).externalid|default('')]|default('') %}
+        <h1>{% include 'xmu/partials/contest_name.html.twig' with {contest:activeContest} only %}{% if groupName %} <small>{{ groupName }}</small>{% endif %}</h1>
+        {% if activeContest.starttime %}
+            <span class="xmu-dates">{{ activeContest.starttime|printtime('Y-m-d H:i') }} – {{ activeContest.endtime|printtime(activeContest.starttime|printtime('Y-m-d') == activeContest.endtime|printtime('Y-m-d') ? 'H:i' : 'Y-m-d H:i') }}</span>
+        {% endif %}
+    </div>
+<nav class="xmu-contest-nav d-flex align-items-center" aria-label="Contest">
+    <div class="nav nav-tabs xmu-tabs align-items-center me-auto">
+        {% set submitting = route in ['team_submit', 'xmu_after_form'] %}
+        {% for key, label in {upsolve:'Problems', records:'Submissions', board:'Standings'} %}
+            {% if (key != 'board' or not teamView or enable_ranking) and (key != 'records' or not member or matching) %}
+                {% set url = {upsolve:problemsUrl, records:member ? recordsUrl : path('login',loginParams|merge({section:'records'})), board:boardUrl}[key] %}
+                {% set selected = not submitting and section == key %}
+                <a class="nav-link{{ selected ? ' active' }}" data-label="{{ label }}" href="{{ url }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if teamView and (jury or (matching and identity and identity.canSubmit and activeContest.allowSubmit and (not finished or training))) %}
+            <a class="nav-link xmu-submit-nav{{ submitting ? ' active' }}{{ started or jury ? '' : ' disabled' }}"
+               {% if submitting %}aria-current="page" href="#submit_problem_problem"
+               {% elseif started or jury %}href="{{ training ? path('xmu_after_form', {cid:cid}) : path('team_submit', {cid:cid, teamId:member.teamid|default(0)}) }}" aria-haspopup="dialog" data-ajax-modal data-ajax-modal-after="initSubmitModal"
+               {% else %}aria-disabled="true"{% endif %}>Submit</a>
+        {% elseif teamView and matching and identity and identity.needsProfile %}
+            <a class="nav-link xmu-submit-nav" href="{{ path('xmu_profile') }}" data-ajax-modal aria-haspopup="dialog">完善资料</a>
+        {% endif %}
+    </div>
+    {% if teamView and not training %}
+        <div class="xmu-actions d-flex align-items-center gap-1 py-1 ms-1">
+            {% for item in [
+                ['team_languages', show_languages_to_teams, 'fa-language', 'Languages'],
+                ['team_print', have_printing, 'fa-print', 'Print'],
+                ['team_docs', doc_links is not empty, 'fa-file-alt', 'Docs']
+            ] %}
+                {% if item[1] %}
+                    <a class="btn btn-sm btn-outline-secondary border-0{{ route == item[0] ? ' active' }}" href="{{ path(item[0]) }}" aria-label="{{ item[3] }}">
+                        <i class="fas {{ item[2] }}" aria-hidden="true"></i><span class="d-none d-lg-inline"> {{ item[3] }}</span>
+                    </a>
+                {% endif %}
+            {% endfor %}
+            <button id="notify_enable" type="button" class="btn btn-sm btn-outline-secondary border-0 d-none" aria-label="Enable Notifications">
+                <i class="fas fa-bell fa-fw"></i>
+            </button>
+            <button id="notify_disable" type="button" class="btn btn-sm btn-outline-secondary border-0 d-none" aria-label="Disable Notifications">
+                <i class="fas fa-bell-slash fa-fw"></i>
+            </button>
+        </div>
+    {% endif %}
+    {% if not training %}
+        {% include 'partials/menu_countdown.html.twig' with {contest:activeContest} %}
+    {% endif %}
+</nav>
+</div>
+{% endif %}
+</header>
+{% if inContest and not training %}{% include 'partials/scoreboard_progress_bar.html.twig' with {margin:0, contest:activeContest} %}{% endif %}

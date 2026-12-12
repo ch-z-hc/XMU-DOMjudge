@@ -1,0 +1,234 @@
+/* 只调整公开榜和参赛者的 ICPC 榜，保留原生表头定位和刷新行为。 */
+.xmu-contest-heading, .scoreboard.xmu-board {
+    --line: var(--xmu-line);
+    --rule: #b6c4d3;
+    --ink: var(--xmu-ink);
+    --muted: var(--xmu-muted);
+    --blue: var(--xmu-link);
+    --first: #187441;
+    --solved: #caeace;
+    --wrong: #f5d1d2;
+    --pending: #fff0b5;
+    --upsolved: #e8e4fa;
+    width: 100%;
+    max-width: var(--xmu-width);
+    margin-inline: auto;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.xmu-contest-heading, .xmu-contest-heading .row, .xmu-legend, .xmu-legend > span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+body:has(.xmu-contest-heading) > [data-progress-bar], .xmu-contest-heading [data-progress-bar] {
+    height: 4px !important;
+    border-radius: 0;
+    --bs-progress-bar-bg: #176ac0;
+}
+.xmu-contest-heading [data-progress-bar] { flex: 0 0 100%; order: 1; }
+.xmu-contest-heading { justify-content: space-between; gap: 12px; padding: 4px 0 12px; }
+.xmu-contest-heading + br { display: none; }
+.xmu-contest-heading .card-header { background: none; border: 0; padding: 0; font-size: 21px; }
+.xmu-contest-heading .row { margin: 0; gap: 4px 18px; }
+.xmu-contest-heading .row > div { padding: 0; width: auto; }
+.xmu-contest-heading #contesttimer, .xmu-contest-heading .xmu-freeze {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+.xmu-contest-heading .xmu-freeze { color: #704d05; font-size: 13px; }
+.xmu-contest-heading .xmu-freeze i { font-size: 11px; }
+.xmu-legend { gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.xmu-legend > span { gap: 6px; }
+.xmu-legend > span::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgb(0 0 0 / 13%);
+}
+.xmu-legend .xmu-first::before, .xmu-board .score_correct.score_first { background: var(--first); color: white; }
+.xmu-legend .xmu-solved::before, .xmu-board .score_correct { background: var(--solved); color: #123d24; }
+.xmu-legend .xmu-wrong::before, .xmu-board .score_incorrect { background: var(--wrong); color: #812226; }
+.xmu-legend .xmu-pending::before, .xmu-board .score_pending { background: var(--pending); color: #664800; }
+.xmu-board .score_upsolved { background: var(--upsolved); color: #5940a3; }
+
+.scoreboard.xmu-board {
+    --row-height: 46px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 0;
+}
+.xmu-board #scorerank { width: 5%; }
+.xmu-board #scoreteamname { width: 16%; }
+.xmu-board #scoresolv, .xmu-board #scoretotal { width: 6%; }
+.xmu-board :is(#scoremedal, #scoreflags, #scorelogos, #scoreflagsmobile, #scorelogosmobile) { width: 34px; }
+.xmu-board :is(#scorehearts, #scoreheartmobile) { width: 28px; }
+.scoreboard.xmu-board .scoreprob { width: auto; }
+.scoreboard.xmu-board tr { height: auto; border: none; }
+.scoreboard.xmu-board :is(td, th) {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: inherit;
+    font-size: 14px;
+    background-color: transparent;
+    text-align: center;
+    vertical-align: middle;
+}
+.scoreboard.xmu-board .scoreheader th {
+    height: 42px;
+    background: var(--xmu-head);
+    color: var(--xmu-muted);
+    border-top: 1px solid var(--rule);
+    border-bottom-color: var(--rule);
+    box-shadow: none;
+    font-variant: normal;
+    text-transform: capitalize;
+    font-weight: 600;
+    font-size: 14px;
+}
+.scoreboard.xmu-board :is(.scoreheader th.xmu-name-col, td.scoretn) { text-align: left; padding-inline: 10px; }
+.xmu-board:has(#scorehearts) .scoreheader th.xmu-name-col { padding-left: 38px; }
+.scoreboard.xmu-board td.heart { padding: 0; }
+.xmu-board .heart.far { color: #868e96; }
+.xmu-board .heart.fas, .xmu-board .heart.far:hover { color: #c53452; }
+.xmu-board tr:has(.heart.fas), .xmu-board tr:has(.heart.fas) + .xmu-mobile-results {
+    background-color: #fff6ef !important;
+}
+.xmu-board .xmu-problem-label {
+    font-size: 16px;
+    text-transform: none;
+}
+.scoreboard.xmu-board a { color: inherit; padding: 0; }
+.scoreboard.xmu-board td.scoretn { font-weight: 600; }
+.xmu-board .scoretn .forceWidth { max-width: 100% !important; text-overflow: ellipsis; }
+.xmu-board .scoretn .toolong::after { display: none; }
+.xmu-board .scoretn a[href]:hover, .xmu-board th a:hover .xmu-problem-label { color: var(--blue); text-decoration: underline; }
+.scoreboard.xmu-board .rank { font-weight: 500; }
+.scoreboard.xmu-board td.scorenc { font-size: 17px; font-weight: 700; }
+.scoreboard.xmu-board .scorett { font-weight: 400; }
+.xmu-board.desktop-scoreboard tr[data-team-id] > td { height: var(--row-height); }
+.xmu-board.desktop-scoreboard tr[data-team-id]:hover { background-color: var(--xmu-hover); }
+.scoreboard.xmu-board tr.scorethisisme[data-team-id], .xmu-board tr.scorethisisme + .xmu-mobile-results { background-color: #edf4ff; }
+.xmu-board tr.scorethisisme > td:first-child, .xmu-board tr.scorethisisme + tr.xmu-mobile-results > td:first-child {
+    box-shadow: inset 3px 0 var(--blue);
+}
+.scoreboard.xmu-board tr.scorethisisme :is(.rank,.scoretn,.scorenc),
+.scoreboard.xmu-board tr.scorethisisme + tr.xmu-mobile-results .rank { color: var(--blue); }
+.xmu-board.desktop-scoreboard :is(th.xmu-penalty-col, td.scorett, th.xmu-summary-key) {
+    border-right: 1px solid var(--rule);
+}
+.xmu-board.desktop-scoreboard :is(.score_cell, .xmu-summary td:not(.scoresummary)):not(:last-child) {
+    border-right: 1px solid var(--line);
+}
+.xmu-board.desktop-scoreboard .scoreheader th[data-problem-external-id]:not(:last-child) {
+    box-shadow: inset -1px 0 var(--line);
+}
+.scoreboard.xmu-board td.score_cell { min-width: 0; padding: 0; }
+.xmu-board td.score_cell > a { height: 100%; }
+.xmu-board td.score_cell > a > div, .xmu-board td.score_cell > .score_upsolved {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: calc(var(--row-height) - 1px);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 19px;
+    overflow-wrap: anywhere;
+}
+.xmu-board td.score_cell > a > div > span { font-size: 12px; line-height: 15px; }
+.xmu-board td.score_cell > a > :is(.score_incorrect, .score_pending) { font-size: 0; line-height: 0; }
+.xmu-board td.score_cell > a > .score_incorrect > span { font-size: 13px; font-weight: 600; }
+.xmu-board td.score_cell .score_pending::before { content: "?"; font-size: 16px; line-height: 19px; }
+.xmu-board :is([data-submissions-url], [data-xmu-attempts], [data-xmu-code]):hover { filter: brightness(.95); }
+.xmu-board [data-xmu-code]:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.xmu-board .xmu-grid a[data-xmu-code]:hover { text-decoration: underline; }
+.xmu-board [data-xmu-code] > .score_upsolved:hover, .xmu-board [data-xmu-code] > .score_correct:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+}
+.scoreboard.xmu-board .xmu-summary > * {
+    background: #f9fafc;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 13px;
+    font-variant: normal;
+    padding: 6px 0;
+}
+.xmu-board .xmu-summary span { display: block; line-height: 19px; }
+.scoreboard.xmu-board .xmu-summary .xmu-summary-key { padding-right: 14px; text-align: right; font-weight: 500; }
+.xmu-board .xmu-summary .scorenc { font-size: 18px; color: var(--ink); }
+.xmu-board .xmu-summary .submcorrect { color: #155b31; }
+.xmu-board .xmu-summary .submreject { color: #8f282b; }
+.xmu-board .xmu-summary .xmu-zero { color: #697b8f; }
+.xmu-board .xmu-summary .submpend { color: #86590a; }
+.xmu-board .scoreheader th a[href] { color: var(--xmu-link); }
+
+@media (min-width: 768px) and (max-height: 840px) {
+    .scoreboard.xmu-board { --row-height: 41px; }
+    .xmu-board .xmu-summary span { line-height: 18px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .xmu-board #scorerank { width: 44px; }
+    .xmu-board #scoresolv { width: 54px; }
+    .xmu-board #scoretotal { width: 59px; }
+    .scoreboard.xmu-board :is(.scoreheader th.xmu-name-col, td.scoretn) { padding-inline: 4px; }
+    .scoreboard.xmu-board .scoreheader th { font-size: 12px; }
+    .xmu-board td.score_cell > a > div > span,
+    .xmu-board td.score_cell > a > .score_incorrect > span { font-size: 10px; }
+    .scoreboard.xmu-board .xmu-summary > * { font-size: 11px; }
+}
+@media (max-width: 767.98px) {
+    .xmu-contest-heading { padding: 0 0 12px; gap: 8px; }
+    .xmu-contest-heading .card-header { font-size: 16px; flex-grow: 1; }
+    .xmu-contest-heading .row { justify-content: space-between; column-gap: 6px; }
+    .xmu-contest-heading :is(#contesttimer, .xmu-freeze), .xmu-legend { font-size: 12px; }
+    .xmu-legend { gap: 5px 12px; }
+    .xmu-legend > span { gap: 4px; }
+    .xmu-legend > span::before { width: 10px; height: 10px; }
+    .xmu-board #scorerankmobile { width: 46px; }
+    .xmu-board #scoresolvmobile { width: 48px; }
+    .xmu-board #scoreteamnamemobile { width: auto; }
+    .scoreboard.xmu-board .scoreheader th { height: 35px; font-size: 12px; }
+    .scoreboard.xmu-board :is(.scoreheader th.xmu-name-col, td.scoretn) { padding-inline: 0; }
+    .xmu-board:has(#scoreheartmobile) .scoreheader th.xmu-name-col { padding-left: 28px; }
+    .xmu-board tr[data-team-id] > td:not([rowspan]) { height: 32px; border: 0; }
+    .xmu-board .scorett { font-size: 12px; }
+    .scoreboard.xmu-board .xmu-mobile-results td { vertical-align: top; }
+    .xmu-board .xmu-mobile-results .rank { margin: 0 !important; transform: translateY(-50%); }
+    .xmu-board tr:has(.fa-medal) + .xmu-mobile-results .rank { transform: none; }
+    .xmu-board .xmu-mobile-results td { padding-bottom: 8px; }
+    .xmu-grid {
+        display: grid;
+        grid-template-columns: repeat(clamp(1, var(--problem-count), 10), minmax(0, 1fr));
+        gap: 1px;
+        padding: 1px;
+    }
+    .xmu-grid > :not(.xmu-attempts) {
+        display: block;
+        text-align: center;
+        font-size: 12px;
+        line-height: 28px;
+        font-weight: 600;
+        padding: 0;
+        border-radius: 0;
+        border: 0;
+        outline: 1px solid var(--line);
+    }
+    .xmu-grid .score_neutral { background: #fff; color: var(--xmu-muted); }
+    .xmu-grid button:is([aria-expanded="true"], :focus-visible) { outline: 2px solid var(--blue); z-index: 1; }
+    .xmu-attempts {
+        grid-column: 1 / -1;
+        order: 1;
+        text-align: left;
+        font-size: 12px;
+        line-height: 26px;
+        color: var(--ink);
+    }
+}

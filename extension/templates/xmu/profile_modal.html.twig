@@ -1,0 +1,8 @@
+{% extends "partials/modal.html.twig" %}
+{% set size = 'md' %}
+
+{% block title %}{{ team.effectiveName }} <small class="text-muted">{{ state.category == 'xmu-team' ? 'Team' : 'Solo' }}</small>{% endblock %}
+{% block content %}
+    {% include 'xmu/partials/profile_body.html.twig' %}
+{% endblock %}
+{% block closeButtonText %}关闭{% endblock %}

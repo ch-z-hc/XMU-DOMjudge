@@ -1,0 +1,190 @@
+<?php declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Entity\{Contest, User};
+use App\Service\{DOMJudgeService, ScoreboardService, XmuPractice};
+use Doctrine\DBAL\Connection;
+use DomainException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\{Request, Response};
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+final class XmuPracticeController extends AbstractController
+{
+    public function __construct(
+        private readonly XmuPractice $practice,
+        private readonly ScoreboardService $boards,
+        private readonly Connection $db,
+    ) {}
+
+    private function teamId(Contest $contest, Request $request): ?int
+    {
+        $state = $request->attributes->get('xmu');
+        $user = $this->getUser();
+        if (!$state || !$user instanceof User || !$user->getEnabled() || !$user->getTeam()?->getEnabled()
+            || $user->getTeam()->getCategory() !== $contest->getTeamCategories()->first()) {
+            return null;
+        }
+        return $user->getTeamId();
+    }
+
+    #[Route('/public/practice', name: 'xmu_after', methods: ['GET'])]
+    public function archive(): Response
+    {
+        return $this->redirectToRoute('xmu_contests');
+    }
+
+    #[Route('/public/practice/{cid<\d+>}/problem/{pid<\d+>}', name: 'xmu_after_statement', methods: ['GET'])]
+    public function statement(int $cid, int $pid): Response
+    {
+        $cp = $this->practice->problems($this->practice->contest($cid))[$pid] ?? null;
+        if (!$cp || !$cp->getProblem()->getProblemstatementType()) {
+            throw $this->createNotFoundException();
+        }
+        return $cp->getProblem()->getProblemStatementStreamedResponse();
+    }
+
+    #[Route('/public/practice/{cid<\d+>}/{tab<upsolve|board|records>}', name: 'xmu_after_view', methods: ['GET'])]
+    public function view(Request $request, int $cid, string $tab = 'upsolve'): Response
+    {
+        $contest = $this->practice->contest($cid);
+        $teamId = $this->teamId($contest, $request);
+        $problems = $this->practice->problems($contest);
+        $pid = $request->query->getInt('pid');
+        if ($pid && !isset($problems[$pid])) {
+            throw $this->createNotFoundException();
+        }
+        $data = [
+            'tab' => $tab, 'event' => $contest, 'problems' => $problems, 'teamId' => $teamId,
+            'current_contest' => $contest, 'submission_languages' => $this->practice->submissionLanguages($problems),
+            'state' => $request->attributes->get('xmu'),
+        ];
+        if ($tab === 'board' || ($tab === 'records' && $teamId)) {
+            $data += $this->boards->getScoreboardTwigData(null, null, '', false, false, false, $contest);
+            unset($data['refresh']);
+            $data += ['jury' => false, 'public' => false, 'xmuArchive' => true, 'myTeamId' => $teamId];
+        }
+        if ($tab === 'board' && $teamId && !empty($data['state']['canSubmit']) && $contest->getAllowSubmit()) {
+            foreach ($this->practice->acceptedByProblem($problems, $teamId) as $problemId => $submissions) {
+                foreach ($submissions as $id => $entry) {
+                    $data['xmuCodes'][$entry['teamid']][$problemId][(int)$entry['practice']] ??= $id;
+                }
+            }
+        }
+        if ($tab === 'records') {
+            if ($teamId) {
+                $data += $this->practice->submissionData($contest, $teamId);
+                $data['team'] = $this->getUser()->getTeam();
+                $data['limitToTeams'] = [$data['team']];
+                if ($request->isXmlHttpRequest()) {
+                    return $this->render('xmu/partials/practice_records.html.twig', $data);
+                }
+                $data['refresh'] = ['after' => 30, 'ajax' => true, 'url' => $this->generateUrl(
+                    'xmu_after_view', ['cid' => $cid, 'tab' => 'records']
+                )];
+            }
+        } elseif ($tab === 'upsolve') {
+            if ($pid && $teamId && !empty($data['state']['canSubmit']) && $contest->getAllowSubmit() && $problems[$pid]->getAllowJudge()) {
+                return $this->redirectToRoute('xmu_after_form', ['cid' => $cid, 'pid' => $pid]);
+            }
+            $data += $this->practice->problemData($contest);
+        }
+        return $this->render('xmu/practice.html.twig', $data);
+    }
+
+    #[IsGranted('ROLE_TEAM')]
+    #[Route('/team/practice/{cid<\d+>}/{pid<\d+>}/code/{submitId<\d+>}', name: 'xmu_after_code', methods: ['GET'])]
+    public function code(Request $request, int $cid, int $pid, int $submitId): Response
+    {
+        $contest = $this->practice->contest($cid);
+        $teamId = $this->teamId($contest, $request);
+        $state = $request->attributes->get('xmu');
+        if (!$teamId || empty($state['canSubmit']) || !$contest->getAllowSubmit()) {
+            throw $this->createAccessDeniedException();
+        }
+        $cp = $this->practice->problems($contest)[$pid] ?? null;
+        $submissions = $cp ? ($this->practice->acceptedByProblem([$cp], $teamId)[$pid] ?? []) : [];
+        $selected = $submissions[$submitId] ?? throw $this->createNotFoundException();
+        $files = $this->db->fetchAllAssociative(
+            'SELECT filename, sourcecode FROM submission_file WHERE submitid = ? ORDER BY ranknumber', [$submitId]
+        );
+        if (!$files) {
+            throw $this->createNotFoundException();
+        }
+        $response = $this->render('xmu/contest_code.html.twig', [
+            'event' => $contest, 'tab' => 'board', 'cp' => $cp, 'selected' => $selected,
+            'versions' => array_filter($submissions, static fn($s) => $s['teamid'] === $selected['teamid']),
+            'files' => $files,
+        ]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        return $response;
+    }
+
+    #[IsGranted('ROLE_TEAM')]
+    #[Route('/team/contest/{cid<\d+>}/submission/{submitId<\d+>}/source', name: 'xmu_team_source', methods: ['GET'])]
+    public function source(Request $request, DOMJudgeService $dj, int $cid, int $submitId): Response
+    {
+        // 待判或待审核时只读本人的源文件，不把隐藏的判定传给模板。
+        $user = $this->getUser();
+        if (!$user instanceof User || !$user->getTeam()) {
+            throw $this->createNotFoundException();
+        }
+        $current = $dj->getCurrentContest($user->getTeamId());
+        $live = $current && $current->getCid() === $cid && $current->getFreezeData()->started()
+            && !$current->getFreezeData()->stopped();
+        $contest = $live ? $current : $this->practice->contest($cid);
+        $teamId = $this->teamId($contest, $request);
+        if (!$teamId) {
+            throw $this->createNotFoundException();
+        }
+        $data = $this->practice->submissionData($contest, $teamId, $submitId, sourceOnly: true);
+        if (!$live) {
+            $data += ['event' => $contest, 'tab' => 'records'];
+        }
+        return $this->render($request->isXmlHttpRequest() ? 'team/submission_modal.html.twig' : 'team/submission.html.twig', $data);
+    }
+
+    #[IsGranted('ROLE_TEAM')]
+    #[Route('/team/practice/{cid<\d+>}/submission/{submitId<\d+>}', name: 'xmu_after_submission', methods: ['GET'])]
+    public function submission(Request $request, int $cid, int $submitId): Response
+    {
+        $contest = $this->practice->contest($cid);
+        $teamId = $this->teamId($contest, $request);
+        if (!$teamId) {
+            throw $this->createNotFoundException();
+        }
+        $data = $this->practice->submissionData($contest, $teamId, $submitId);
+        return $this->render($request->isXmlHttpRequest() ? 'team/submission_modal.html.twig' : 'team/submission.html.twig',
+            $data + ['event' => $contest, 'tab' => 'records']);
+    }
+
+    #[IsGranted('ROLE_TEAM')]
+    #[Route('/team/practice/{cid<\d+>}/{pid<\d+>}/upsolve', name: 'xmu_after_submit', methods: ['POST'])]
+    public function submit(Request $request, int $cid, int $pid): Response
+    {
+        $contest = $this->practice->contest($cid);
+        $teamId = $this->teamId($contest, $request);
+        $state = $request->attributes->get('xmu');
+        $user = $this->getUser();
+        $cp = $this->practice->problems($contest)[$pid] ?? null;
+        $post = $request->request;
+        if (!$cp || !$teamId || empty($state['canSubmit']) || !$user instanceof User ||
+            !$this->isCsrfTokenValid("practice_upsolve_{$cid}_{$pid}_{$teamId}_{$state['userId']}", $post->get('_token'))) {
+            throw $this->createAccessDeniedException('请确认登录账号并重新打开提交窗口。');
+        }
+        try {
+            $message = $this->practice->withLockedContest($contest, function () use ($request, $post, $user, $cp) {
+                $id = $this->practice->upsolve($cp, $user, (string)$post->get('language'),
+                    $request->files->get('file'), (string)$post->get('code'), trim((string)$post->get('entry')));
+                return "补题提交 #$id 已进入评测队列。";
+            });
+            $this->addFlash('success', $message);
+            return $this->redirectToRoute('xmu_after_view', ['cid' => $cid, 'tab' => 'records']);
+        } catch (DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
+            return $this->redirectToRoute('xmu_after_form', ['cid' => $cid, 'pid' => $pid]);
+        }
+    }
+}

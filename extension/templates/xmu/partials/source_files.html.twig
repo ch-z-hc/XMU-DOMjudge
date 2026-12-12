@@ -1,0 +1,26 @@
+<section class="xmu-source mt-3" aria-label="源代码">
+    <div class="xmu-source-tools d-flex align-items-center flex-wrap gap-2">
+        {% if files|length == 1 %}
+            <strong class="font-monospace text-break me-auto">{{ (files|first).filename }}</strong>
+        {% else %}
+            <select class="form-select form-select-sm w-auto me-auto font-monospace" aria-label="选择源文件" data-source-file>
+                {% for file in files %}
+                    <option value="{{ loop.index0 }}">{{ file.filename }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-source>
+            <i class="far fa-copy" aria-hidden="true"></i> <span aria-live="polite">复制</span>
+        </button>
+        {% if downloadId is defined %}
+            {% set downloadLabel = files|length > 1 ? '下载 ZIP' : '下载' %}
+            <a class="btn btn-sm btn-outline-secondary" aria-label="{{ downloadLabel }}"
+               href="{{ path('team_submission_download', {submitId:downloadId}) }}">
+                <i class="fas fa-download" aria-hidden="true"></i><span class="d-none d-sm-inline"> {{ downloadLabel }}</span>
+            </a>
+        {% endif %}
+    </div>
+    {% for file in files %}
+        <pre tabindex="0" aria-label="{{ file.filename }}" {% if not loop.first %}hidden{% endif %}><code>{{ file.sourcecode }}</code></pre>
+    {% endfor %}
+</section>

@@ -1,0 +1,99 @@
+{% set archived = xmuArchive|default(false) %}
+<div class="xmu-problemset">
+    {% if contest and not contest.freezeData.started %}
+        <p class="text-center text-secondary">
+            {% if contest.starttime %}{{ contest.starttime|printtime('Y-m-d H:i:s') }} 开赛{% else %}开赛时间待定{% endif %}
+        </p>
+    {% else %}
+        {% if contest and show_contest_problemset and contest.contestProblemsetType %}
+            <div class="text-end mb-2">
+                <a href="{{ path(contest_problemset_path, {cid:contest.cid}) }}">
+                    <i class="{{ contest.contestProblemsetType|fileTypeIcon }}" aria-hidden="true"></i> Problem booklet
+                </a>
+            </div>
+        {% endif %}
+        {% if problems is not empty %}
+            {% set showSubmit = show_submit_button|default(false) and contest.allowSubmit
+                and (not archived or problems|filter(cp => cp.allowJudge)|length > 0) %}
+            <table class="xmu-problem-table" aria-label="Problems">
+                <thead>
+                    <tr>
+                        <th scope="col" class="xmu-pid">ID</th>
+                        <th scope="col" class="xmu-title">Title</th>
+                        {% if showLimits %}
+                            <th scope="col" class="d-none d-md-table-cell xmu-limit">Time limit</th>
+                            <th scope="col" class="d-none d-md-table-cell xmu-limit">Memory limit</th>
+                        {% endif %}
+                        <th scope="col" class="xmu-files">Files</th>
+                        {% if showSubmit %}<th scope="col" class="xmu-submit">Action</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for problem in problems %}
+                        {% set id = problem.probid %}
+                        {% set item = problem.problem %}
+                        {% set params = archived ? {cid:contest.cid, pid:id} : {cid:contest.cid, probId:id} %}
+                        {% set hasSamples = not item.interactiveProblem and samples[id]|default(0) > 0 %}
+                        {% if showLimits %}
+                            {% set time %}<span{% if timeFactorDiffers %} title="Time limit varies by language"{% endif %}>{{ item.timelimit }} s</span>{% endset %}
+                            {% set memory = ((item.memlimit|default(defaultMemoryLimit)) * 1024)|printSize %}
+                        {% endif %}
+                        <tr>
+                            <th scope="row">{{ problem.shortname }}</th>
+                            <td class="xmu-title">
+                                {% if item.problemstatementType %}
+                                    <a href="{{ path(problem_statement_path, params) }}" target="_blank" rel="noopener">{{ item.name }}</a>
+                                {% else %}
+                                    {{ item.name }}
+                                {% endif %}
+                                {% if item.typesAsString != 'pass-fail' %}
+                                    <small class="text-secondary">{{ item.typesAsString }}</small>
+                                {% endif %}
+                                {% if stats.problems[id] is defined %}
+                                    {% include 'xmu/partials/contest_problem_stats.html.twig' %}
+                                {% endif %}
+                                {% if showLimits %}
+                                    <div class="d-md-none text-secondary small">
+                                        <span class="text-nowrap">{{ time }}</span> · <span class="text-nowrap">{{ memory }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if not archived and team|default(null) and clarifications[id]|default([]) %}
+                                    {% set unread = clarifications[id]|filter(c => team.unreadClarifications.contains(c))|length %}
+                                    <a class="d-block small" data-ajax-modal href="{{ path('team_clarification_by_prob', params) }}">
+                                        Clarifications <span class="badge {{ unread ? 'text-bg-danger' : 'text-bg-secondary' }}">{{ clarifications[id]|length }}</span>
+                                    </a>
+                                {% endif %}
+                            </td>
+                            {% if showLimits %}
+                                <td class="d-none d-md-table-cell">{{ time }}</td>
+                                <td class="d-none d-md-table-cell">{{ memory }}</td>
+                            {% endif %}
+                            <td>
+                                {% if hasSamples %}
+                                    <a class="d-block" href="{{ path(problem_sample_zip_path, params) }}">Samples</a>
+                                {% endif %}
+                                {% for file in item.attachments %}
+                                    <a class="d-block" href="{{ path(problem_attachment_path, params|merge({attachmentId:file.attachmentid})) }}">
+                                        <i class="{{ file.type|fileTypeIcon }}" aria-hidden="true"></i> {{ file.name }}
+                                    </a>
+                                {% else %}
+                                    {% if not hasSamples %}—{% endif %}
+                                {% endfor %}
+                            </td>
+                            {% if showSubmit %}
+                                <td>
+                                    {% if not archived or problem.allowJudge %}
+                                        <a class="xmu-submit-link" aria-label="Submit {{ problem.shortname }}" aria-haspopup="dialog"
+                                           data-ajax-modal data-ajax-modal-after="initSubmitModal"
+                                           href="{{ archived ? path('xmu_after_form', params)
+                                               : path('team_submit', {problem:id, cid:contest.cid, teamId:app.user.team.teamid}) }}">Submit</a>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+</div>

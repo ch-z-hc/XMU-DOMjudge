@@ -1,0 +1,4 @@
+{%- set name = contest.name|default('XMU Judge') -%}
+{%- set group = (contest.teamCategories|default([])|first).externalid|default('') -%}
+{%- set suffix = {'xmu-solo': ' · Solo', 'xmu-team': ' · Team'}[group]|default('') -%}
+{{- suffix and name ends with suffix ? name|slice(0, -(suffix|length)) : name -}}

@@ -1,0 +1,4 @@
+# 在默认模板之前查找 XMU 导航，保留 DOMjudge 自带的文件。
+twig:
+    paths:
+        '%kernel.project_dir%/templates/xmu': ~

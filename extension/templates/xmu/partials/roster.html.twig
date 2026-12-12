@@ -1,0 +1,19 @@
+{% if team.category.externalid|default('') == 'xmu-team' %}
+    {% for member in xmu_roster(team.teamid) %}
+        <tr>
+            <th scope="row" class="text-nowrap">{{ member.seat == 1 ? '队长' : '队员' }}</th>
+            <td class="text-break">
+                {% if static|default(false) %}
+                    {{ member.nickname }}
+                {% else %}
+                    <a href="{{ path('public_team', {teamId: member.teamid}) }}">{{ member.nickname }}</a>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <th scope="row" class="text-nowrap">成员</th>
+            <td>—</td>
+        </tr>
+    {% endfor %}
+{% endif %}

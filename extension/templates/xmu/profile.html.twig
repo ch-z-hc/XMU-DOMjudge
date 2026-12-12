@@ -1,0 +1,8 @@
+{% extends 'team/base.html.twig' %}
+{% block title %}{{ team.effectiveName }} - {{ parent() }}{% endblock %}
+{% block content %}
+    <div class="xmu-profile">
+        <h1 class="h4 mb-3">{{ team.effectiveName }} <small class="text-muted">{{ state.category == 'xmu-team' ? 'Team' : 'Solo' }}</small></h1>
+        {% include 'xmu/partials/profile_body.html.twig' %}
+    </div>
+{% endblock %}

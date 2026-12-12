@@ -1,0 +1,29 @@
+{% extends tab == 'records' and teamId ? 'team/index.html.twig' : (is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig') %}
+{% block title %}{% include 'xmu/partials/contest_name.html.twig' with {contest:event} only %}{% endblock %}
+
+{% block content %}
+{% set canSend = teamId and state.canSubmit|default(false) %}
+{% if tab == 'board' %}
+    <div data-ajax-refresh-target class="mt-3">
+        {% include 'partials/scoreboard.html.twig' %}
+    </div>
+{% elseif tab == 'records' and teamId %}
+    {% include 'partials/messages.html.twig' %}
+    <div data-ajax-refresh-target data-ajax-refresh-after="pinScoreheader">
+        {% include 'xmu/partials/practice_records.html.twig' %}
+    </div>
+{% elseif tab == 'upsolve' %}
+    <main class="xmu-problems">
+        {% include 'xmu/partials/archived_problems.html.twig' %}
+    </main>
+{% elseif not state %}
+    <p class="text-center my-4"><a href="{{ path('login', {resume:event.cid, section:tab}) }}">登录</a> 后查看本场记录。</p>
+{% else %}
+    <p class="text-center my-4">请用{{ (event.teamCategories|first).externalid == 'xmu-team' ? '队伍账号' : '个人账号' }}登录后查看提交记录。</p>
+{% endif %}
+{% endblock %}
+
+{% block extrafooter %}
+    {{ parent() }}
+    {% if tab in ['board', 'records'] %}<script>pinScoreheader();</script>{% endif %}
+{% endblock %}

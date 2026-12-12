@@ -1,0 +1,126 @@
+# XMU Judge 迁移
+
+迁移包适用于全新、专用的 [DOMjudge 9.0.2](https://www.domjudge.org/download) 实例，也可用于更新已安装 XMU 扩展的同版本专用实例。包内有 XMU 扩展、题库、初始化脚本和积分测试，不含预览账号密码、管理员密钥、提交代码或历史比赛。
+
+**题包和 `fixtures/problems.json` 包含隐藏测试和答案。** 请放在网站公开目录之外，仅供出题人和管理员使用。
+
+## 安装或更新扩展
+
+**先备份目标数据库和 DOMserver 目录。** 新实例请按[官方 DOMserver 文档](https://www.domjudge.org/docs/manual/9.0/install-domserver.html)安装并初始化默认角色和语言。已有其他比赛且只需题库时，请直接看[单独导入试题](#单独导入试题)。
+
+解压迁移包，进入 `XMU-DOMjudge` 目录。请确认 Web 端 PHP 的 GD 扩展支持 JPEG、PNG 和 WebP，`upload_max_filesize` 至少为 5 MB，`post_max_size` 和 Web 服务器的请求体上限应大于 5 MB。用有建表和更新配置权限的数据库账号执行以下脚本，请使用实际的数据库用户名和库名。
+
+```bash
+mariadb -u xmu_admin -p domjudge < scripts/rating.sql
+mariadb -u xmu_admin -p domjudge < scripts/flags.sql
+mariadb -u xmu_admin -p domjudge < scripts/members.sql
+mariadb -u xmu_admin -p domjudge < scripts/practice.sql
+mariadb -u xmu_admin -p domjudge < scripts/display.sql
+```
+
+新表 `xmu_rated_contest` 只记录赛前选定的比赛及选定时间，通过外键关联 `contest` 表。删除比赛时对应记录一并删除。已经开赛的比赛不会补计积分。
+
+`xmu_team_image` 按 `teamid` 保存 96 × 72 的 PNG 缩略图。比赛榜单、赛季积分榜和资料页共用同一张图片。未上传时显示本地默认头像。登录后点击顶栏姓名或队名，在「榜单图片」中更换图片或恢复默认。旧版的国家代码不再读取，已有学校资料保留在后台。
+
+`members.sql` 创建两张表。`xmu_person` 按登录账号保存学号、学院、姓名和性别，学号唯一并保留前导零。`xmu_roster` 将个人账号绑定到参赛队伍，席位 1 是队长，席位 2 和 3 是队员。旧版升级时也要执行该脚本，数据库账号需要 ALTER 权限。脚本把登录账号的唯一索引改为账号与队伍的联合唯一索引，保留原有名单。删除登录账号会同时移除其资料与所有队伍绑定。请限制数据库及备份的访问权限。
+
+`display.sql` 会隐藏学校名称和校徽，关闭提交详情中的样例运行反馈，仅在编译失败时提供编译日志。题面样例不受影响。首次安装或从旧版升级时执行一次即可。之后如需保留自定义显示设置，跳过此脚本。
+
+**Submissions** 中本人或本队提交的源码预览、复制和下载共用 DOMjudge 的 `allow_team_submission_download` 设置，包括历史提交和待判提交。`display.sql` 在该项尚未配置时将其开启，保留管理员已有的选择。可在 Jury 中关闭。
+
+再用有部署目录写权限的维护账号、DOMserver 对应的 PHP CLI 和 Composer 2 安装扩展。将下列路径替换为实际路径。脚本会复制扩展、更新 Composer 类映射并清理 Symfony 缓存。
+
+```bash
+WEBAPP=/opt/domjudge/domserver/webapp
+ARCHIVE=/opt/src/domjudge-9.0.2.tar.gz
+bash scripts/extension.sh "$WEBAPP" "$ARCHIVE"
+php tests/rating.php
+php tests/images.php "$WEBAPP"
+```
+
+导航扩展通过 `config/packages/xmu_navigation.yaml` 加载公开页和参赛页的菜单，原生菜单文件保留。升级脚本仅清理与已发布版本内容一致的旧扩展文件。登录后可点击顶栏的姓名或队名查看资料，在 **Contests** 选择比赛或打开 **Rating**。点击比赛名进入 **Problems**，通过 **Submissions** 和 **Standings** 查看本场提交与榜单。
+
+安装时，`scripts/branding.php` 从原版 9.0.2 模板生成 `templates/xmu/` 下的 XMU Judge 模板，保留上游模板。顶栏和登录页使用像素白鹭 `images/xmu-egret.svg`，标签页使用单独绘制的 `images/xmu-egret-small.svg`。安装脚本会替换 `public/favicon.ico`，供独立题面等页面使用。若部署在子路径，浏览器仍会从域名根目录请求 `/favicon.ico`。Jury 首页的校名和校徽组合取自[厦门大学官网](https://www.xmu.edu.cn/images/logo2.png)。
+
+**已有 XMU 专用实例请跳过初始化。** 升级后，已启用的 Team 登录账号恢复提交权限。上线前请核对 **Jury → Users** 中的队伍账号，收回不用的登录权限。曾经共享过的密码应当重新设置。没有登录账号的队伍可在队伍详情中点击 **add user** 补建。原有名单、提交和成绩保留。
+
+## 初始化新实例
+
+仅在全新专用实例上执行。初始化脚本会设置全局罚时、源文件大小和内存限制，并停用 DOMjudge 自带的 Demo contest。以下两种方式任选一种。
+
+**只导入参赛类型和题库，稍后在后台建赛**
+
+```bash
+php fixtures/seed.php --webapp "$WEBAPP"
+```
+
+**导入题库并用全部 10 道题创建一场积分赛**
+
+```bash
+php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:00' --rated
+```
+
+使用 `--rated` 时必须同时指定 `--type` 和 `--start`，不能与 `--preview` 共用。请按北京时间填写未来的开赛时间。团队赛用 `--type=team`，个人赛用 `--type=solo`。普通训练赛省略 `--rated`。
+
+默认赛长 5 小时，最后 1 小时封榜，比赛结束时解冻。只有最终通过的题目才计罚时。首次通过前，每次计罚的错误提交增加 20 分钟，编译错误不计罚时。
+
+## 创建账号与开赛
+
+1. 在 **Jury → Teams** 中为每名选手创建 Solo，为每支队伍创建 Team。分别选择 “Create new user”，保存后在 **Jury → Users** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
+2. 在队伍详情中点击「管理团队成员」，或从 Jury 首页打开「团队成员与个人资料」（`/jury/xmu-members`）。从个人账号中指定 1 名队长和最多 2 名队员。同一人可以同时加入多支队伍，每队只能占一个席位。
+3. 个人赛用 Solo 账号登录，首次提交前填写学号、学院、姓名和性别。姓名、学院和性别对游客公开，学号仅本人和管理员可见。升级后，已有资料也按此范围展示。网站仅检查资料是否完整及学号是否唯一，未对接校方学籍系统。
+4. 团队赛用 Team 账号登录。点顶栏队名或团队榜单中的队名查看名单，显示队内角色和比赛昵称。更改名单不改变登录权限。要限定队长操作，请只向队长发放队伍密码，换队长时更新密码。
+5. 更换账号需先退出，再用另一个账号登录。检查个人账号和队伍账号各自只能提交到同组比赛，且不能打开对方的私有提交。原生 DOMjudge 提交 API 也使用对应账号，`team_id` 如有填写，必须与当前账号的参赛者外部 ID 一致。
+
+## 比赛设置
+
+- 在 **Jury → Contests** 中创建比赛，选择 Solo 或 Team，再配置本场题目。同类型账号自动获得参赛资格。原生比赛 JSON 导入不支持指定这一类型，请用后台表单建赛。
+- 「计入赛季积分」默认不勾选。可在开赛前勾选或取消并保存。开赛时间必须晚于指定为积分赛的时间。到达开赛时间后，后台表单会锁定此选项，也不能再将开赛时间改到未来。
+- 按[官方 Judgehost 文档](https://www.domjudge.org/docs/manual/9.0/install-judgehost.html)单独部署评测机，确认 G++ 与 PyPy 3 可用。正式开赛前，请验证两种账号的参赛权限，以及提交、评测、重判、封榜和解冻流程。官方评测机尚未在目标服务器上验证。
+
+## 赛后训练
+
+安装或更新扩展前，请先执行 `scripts/practice.sql`。该脚本只创建用于标记补题提交的 `xmu_upsolve` 表，保留已有表和数据。
+
+公开比赛结束并解冻后，从 `/public/contests` 的 **Solo contests** 或 **Team contests** 中进入原比赛。旧书签 `/public/practice` 和 `/public?contests=1` 会跳转至比赛列表。超过停用时间后仍可练习，取消公开或禁用比赛会关闭入口。
+
+在 **Problems** 查看题面，用 **Submit** 提交补题。比赛须允许提交，题目和语言须允许提交并开启评测。**Standings** 将补题通过的题格标紫，赛时通过的题格保留原色。赛后任务使用低优先级的原生评测队列，由独立的 Judgehost 执行。赛后提交不产生比赛气球，不写入正式赛事事件流，也不影响赛时过题数、罚时或 Rating。
+
+在 **Standings** 中点击其他选手或队伍已通过的题格，可查看赛时或补题通过的源码。同一题格有多份通过记录时，点击提交号切换。只有保存了源文件的有效通过提交可供查看。
+
+只有与比赛同组且有提交权限的账号才能查看对手源码。关闭 `show_teams_submissions` 后，榜单不再提供对手的源码链接，已有链接也无法打开。
+
+上线前，用已结束并解冻的练习赛确认补题通过后原排名不变。分别用 Solo 和 Team 账号进入同组比赛，从 **Standings** 查看对手的通过代码并切换提交号。再用访客和跨组账号打开同一链接，确认无法查看源码。
+
+分别从 **Submissions** 的题格和提交行打开详情，确认同一题的多次提交按时间倒序排列，退出并用另一个账号登录后只能查看当前账号的记录。Judgehost 未连接时，新提交只会等待评测。
+
+## 赛季积分
+
+个人榜和团队榜分别位于 `/public/rating/solo` 和 `/public/rating/team`。两组独立排名，每个自然年为一个赛季。跨年比赛计入开赛年份，以北京时间为准。
+
+积分规则的 LaTeX 公式已用 KaTeX 预渲染，样式和数学字体随扩展安装。修改公式时，在装有 `katex@0.19.1` 的开发环境运行 `node scripts/render-rating.cjs`，再更新扩展即可。服务器无需安装 Node.js。
+
+只统计赛前指定且仍启用的公开 ICPC 积分赛。比赛结束并解冻后才计分，未封榜的比赛在结束后即可计分。普通训练和赛后补题不计入正式榜。
+
+### 单场得分
+
+公开榜上分值大于 0 的题目为有效题。每题只算一道，隐藏题和零分题不算。若解出有效题的选手不足 4 人或队伍不足 4 支，整场不计入赛季。
+
+单场得分为解题分与名次分之和，最多 100 分。未解出有效题得 0 分。
+
+- **解题分** = 80 × 解题数 ÷ D。比较本场最高解题数与有效题数的三分之一，取较大值作为 D，不取整。
+- **名次分** = 20 × (N − R) ÷ (N − 1)。N 为解出有效题的选手或队伍数。只保留这些选手或队伍，按本场 ICPC 名次重新编号。R 取并列者所占名次的平均值。
+
+### 赛季排名
+
+按开赛时间取本组最近 8 场有效积分赛。每人或每队取其中得分最高的 6 场求平均。全组不足 6 场时，按全组实际场数求平均。
+
+赛时提交过有效题但未通过，得 0 分，计为参赛。被裁判忽略的提交不算。缺席也按 0 分计算，平均分的分母不变。
+
+排名按未舍入的积分计算，同分并列，并列后跳过相应名次。
+
+## 单独导入试题
+
+在原生后台逐个导入 `problem-packages/xmu-A.zip` 至 `xmu-J.zip`。如果已经运行初始化脚本，不需要重复导入。单独导题不会启用参赛类型限制或赛季积分榜。
+
+题库共 10 道训练题，含 14 组样例和 77 组隐藏测试。HTML 题面保留 LaTeX 源码并内嵌 MathML。正式比赛使用前仍需验题。
