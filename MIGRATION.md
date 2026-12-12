@@ -2,7 +2,18 @@
 
 迁移包适用于全新、专用的 [DOMjudge 9.0.2](https://www.domjudge.org/download) 实例，也可用于更新已安装 XMU 扩展的同版本专用实例。包内有 XMU 扩展、题库、初始化脚本和积分测试，不含预览账号密码、管理员密钥、提交代码或历史比赛。
 
-**题包和 `fixtures/problems.json` 包含隐藏测试和答案。** 请放在网站公开目录之外，仅供出题人和管理员使用。
+仓库自带的 10 道题用于演示，`fixtures/problems.json` 和题包中的全部测试及答案均已公开。正式比赛请另备题目和数据，将题包、备份和密钥存放在网站公开目录之外。
+
+## 打包迁移
+
+在仓库根目录用 Bash 运行以下命令，从当前提交生成 `XMU-DOMjudge-transfer.zip`。如果已经拿到迁移包，直接从下一节开始。
+
+```bash
+git archive --format=zip --prefix=XMU-DOMjudge/ -o XMU-DOMjudge-transfer.zip HEAD \
+  MIGRATION.md extension fixtures problem-packages tests \
+  scripts/extension.sh scripts/branding.php scripts/render-rating.cjs \
+  scripts/rating.sql scripts/flags.sql scripts/display.sql scripts/members.sql scripts/practice.sql
+```
 
 ## 安装或更新扩展
 
@@ -123,4 +134,4 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 在原生后台逐个导入 `problem-packages/xmu-A.zip` 至 `xmu-J.zip`。如果已经运行初始化脚本，不需要重复导入。单独导题不会启用参赛类型限制或赛季积分榜。
 
-题库共 10 道训练题，含 14 组样例和 77 组隐藏测试。HTML 题面保留 LaTeX 源码并内嵌 MathML。正式比赛使用前仍需验题。
+题库共 10 道示例题，含 14 组样例和 77 组评测数据。HTML 题面保留 LaTeX 源码并内嵌 MathML。
