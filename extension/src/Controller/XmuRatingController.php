@@ -30,9 +30,10 @@ final class XmuRatingController extends AbstractController
         $years = [(int)$now->format('Y') => true];
         $db = $em->getConnection();
         $declared = $db->fetchAllKeyValue('SELECT cid, declared_at FROM xmu_rated_contest');
-        $contests = $em->createQueryBuilder()
+        $contests = !$declared ? [] : $em->createQueryBuilder()
             ->select('c', 'category')->from(Contest::class, 'c')->join('c.team_categories', 'category')
             ->where('c.enabled = true AND c.public = true AND c.openToAllTeams = false')
+            ->andWhere('c.cid IN (:declared)')->setParameter('declared', array_keys($declared))
             ->andWhere('c.endtime <= :now AND c.activatetime <= :now')
             ->setParameter('now', $now->getTimestamp())->orderBy('c.starttime', 'DESC')
             ->addOrderBy('c.cid', 'DESC')->getQuery()->getResult();

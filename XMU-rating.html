@@ -16,6 +16,12 @@ input:disabled{background:#f1f3f5}.error{color:#b02a37}.error:empty,.fields:empt
 .tablewrap{overflow:auto;border-top:1px solid #c5cfda;max-height:310px;border-bottom:1px solid #c5cfda}table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 td,th{padding:6px 12px;border-bottom:1px solid #e5e8eb}th{position:sticky;top:0;background:#f4f6f9;font-weight:550;font-size:14px}td:nth-child(2),th:nth-child(2){text-align:left}
 .me{background:#edf4ff;color:#063872;font-weight:600}td:last-child{font-weight:600}
+.tablewrap td:nth-child(2){white-space:normal;overflow-wrap:anywhere;min-width:4em}
+.pager:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:14px}
+.pager span{margin-right:auto;color:#53657a;font-variant-numeric:tabular-nums}
+.pager button{min-height:40px;padding-inline:10px}
+.pager button:disabled{background:#f4f6f9;color:#697789;cursor:default}
+button:focus-visible,summary:focus-visible,.tablewrap:focus-visible{outline:2px solid #146cc6;outline-offset:2px}
 .score{background:#f0f7ff;border-left:3px solid #154e8f;padding:12px 14px;font-variant-numeric:tabular-nums;margin:12px 0}.score b{color:#084c9e}
 .bar{height:7px;margin-top:10px;background:#dce3eb;display:flex;border-radius:2px;overflow:hidden}.bar i:first-child{background:#146cc6}.bar i:last-child{background:#09936d}.dot:before{content:"";display:inline-block;width:9px;height:9px;margin-right:.35rem;background:#146cc6;border-radius:1px}.dot.rank:before{background:#09936d}
 .fields{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:14px}.fields input{width:100%;color:#192c43;min-width:0}.fields input.keep{border-color:#198754;background:#effaf4}.fields label span{font-size:13px}
@@ -94,6 +100,7 @@ main>section+section{border-top:1px solid #dce3eb;padding-top:24px}
 }
 @media(max-width:700px){main,header>div{padding:0 14px}.fields{grid-template-columns:repeat(4,minmax(0,1fr))}.fields label{min-width:0}.fields input{padding-inline:4px}.controls{gap:10px}h1{font-size:22px}td,th{padding:6px 9px}.controls input{width:100%;min-width:0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.controls>label:first-child{grid-column:1/-1}.controls>label{min-width:0}.controls>label:only-child{max-width:15rem}.controls select,input,textarea{font-size:16px}header strong{font-size:16px}.score{font-size:14px}header>div small{font-size:12px}}
 @media(max-width:540px){.tablewrap tr>:nth-child(5),.tablewrap tr>:nth-child(6){display:none}td,th{padding:6px 4px;font-size:13px}}
+@media(max-width:480px){.pager span{flex-basis:100%}.pager button{flex:1;min-height:44px;padding-inline:4px}}
 </style><style id="rating-math">/*! KaTeX 0.19.1
 The MIT License (MIT)
 
@@ -142,7 +149,11 @@ SOFTWARE.
 <div id="stage" hidden>
 <div class="line muted"><span id="info"></span><span id="situation"></span></div>
 <div class="score" aria-live="polite"><div class="line"><span id="calc"></span><b id="result"></b></div><div class="bar" aria-hidden="true"><i id="bs"></i><i id="br"></i></div></div>
-<div class="tablewrap" id="wrap"><table aria-label="本场试算排名"><thead><tr><th>名次</th><th id="player">队伍</th><th>解题数</th><th>罚时</th><th class="dot">解题分</th><th class="dot rank">名次分</th><th>单场积分</th></tr></thead><tbody id="board"></tbody></table></div>
+<nav class="pager" id="pages" aria-label="试算排名分页" hidden>
+<span id="range" role="status"></span>
+<button id="prevPage">上一页</button><button id="myPage">我的排名</button><button id="nextPage">下一页</button>
+</nav>
+<div class="tablewrap" id="wrap" tabindex="0" role="region" aria-label="本场试算排名"><table aria-label="本场试算排名"><thead><tr><th>名次</th><th id="player">队伍</th><th>解题数</th><th>罚时</th><th class="dot">解题分</th><th class="dot rank">名次分</th><th>单场积分</th></tr></thead><tbody id="board"></tbody></table></div>
 </div>
 <details class="xmu-rules"><summary>单场积分规则</summary>
 <section class="xmu-rule">
@@ -195,6 +206,30 @@ SOFTWARE.
 </main>
 <script>
 const $=id=>document.getElementById(id)
+const pageSize=100
+let standings=[], currentPage=0, myPage=0
+function showPage(page){
+ currentPage=page
+ const start=page*pageSize, end=Math.min(start+pageSize,standings.length)
+ $('pages').hidden=standings.length<=pageSize
+ $('prevPage').disabled=start===0
+ $('nextPage').disabled=end===standings.length
+ $('myPage').disabled=page===myPage
+ $('range').textContent=(start+1)+'–'+end+' / '+standings.length
+ const rows=document.createDocumentFragment()
+ for(let i=start;i<end;i++){
+  const t=standings[i], row=document.createElement('tr')
+  if(t.mine)row.className='me'
+  for(const value of [t.rank,t.name,t.s,t.p,...t.points])row.insertCell().textContent=value
+  rows.append(row)
+ }
+ $('board').replaceChildren(rows)
+ const wrap=$('wrap'),row=wrap.querySelector('.me')
+ wrap.scrollTop=row?wrap.scrollTop+row.getBoundingClientRect().top-wrap.getBoundingClientRect().top-wrap.clientHeight/2:0
+}
+$('prevPage').onclick=()=>showPage(currentPage-1)
+$('nextPage').onclick=()=>showPage(currentPage+1)
+$('myPage').onclick=()=>showPage(myPage)
 function reset(){
  for(const id of ['problems','solves','penalty','opponents'])$(id).value=''
  update()
@@ -204,6 +239,7 @@ function update(){
  $('mine').textContent=team?'本队解题数':'我的解题数'
  $('player').textContent=label
  $('stage').hidden=true
+ standings=[]
  $('board').replaceChildren()
  $('result').textContent=$('mistake').textContent=''
  const m=$('problems').valueAsNumber, s=$('solves').valueAsNumber
@@ -219,7 +255,7 @@ function update(){
  }
  if(s>m)return error('解题数不能超过有效题数。')
  if(![m,s,p].every(Number.isFinite))return
- const mine={name:team?'我的队伍':'我',s,p},group=[mine]
+ const mine={name:team?'我的队伍':'我',s,p,mine:true},group=[mine]
  const lines=$('opponents').value.split('\n')
  for(const [i,line] of lines.entries()){
   if(!line.trim())continue
@@ -236,7 +272,7 @@ function update(){
  $('info').textContent='共 '+m+' 题 · 最高解出 '+best+' 题'
  $('situation').textContent=n+' '+unit+'至少解出一题'
  const fmt=v=>rankable?v.toFixed(2):'—'
- const rows=document.createDocumentFragment()
+ // 并列名次按全场计算，翻页只影响渲染的行。
  for(let first=0;first<group.length;){
   const t=group[first]
   let end=first+1
@@ -245,27 +281,24 @@ function update(){
   const base=80*t.s/denom
   const bonus=rankable&&t.s?20*(n-rank-tied/2)/(n-1):0
   const total=base+bonus
+  const points=[fmt(base),fmt(bonus),fmt(total)]
   for(let i=first;i<end;i++){
-   const row=document.createElement('tr')
+   group[i].rank=rank
+   group[i].points=points
    if(group[i]===mine){
-    row.className='me'
-    Object.assign(mine,{rank,tied,base,bonus,total})
+    myPage=Math.floor(i/pageSize)
+    Object.assign(mine,{tied,base,bonus,total})
    }
-   for(const value of [rank,group[i].name,t.s,t.p,fmt(base),fmt(bonus),fmt(total)]){
-    row.insertCell().textContent=value
-   }
-   rows.append(row)
   }
   first=end
  }
- $('board').append(rows)
+ standings=group
  $('calc').textContent=rankable?'解题分 '+fmt(mine.base)+' · 名次分 '+fmt(mine.bonus):'至少需要 4 '+unit+'解出题目。'
  $('result').textContent=rankable?((mine.tied?'并列':'')+'第 '+mine.rank+' 名 · '+fmt(mine.total)+' 分'):'本场不计分'
  $('bs').style.width=(rankable?mine.base:0)+'%'
  $('br').style.width=(rankable?mine.bonus:0)+'%'
  $('stage').hidden=false
- const wrap=$('wrap'),row=wrap.querySelector('.me')
- wrap.scrollTop+=row.getBoundingClientRect().top-wrap.getBoundingClientRect().top-wrap.clientHeight/2
+ showPage(myPage)
 }
 function setup(){
  $('rounds').value=''

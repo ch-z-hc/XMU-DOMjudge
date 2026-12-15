@@ -29,6 +29,9 @@
     </ul>
     {% set single = stages|length == 1 %}
     {% set xmuImages = ratings ? xmu_images(ratings|map(row => row.id)) : {} %}
+    {% if not ratings %}
+        <p class="text-body-secondary my-4">本赛季还没有符合计分条件的{{ type == 'solo' ? '个人赛' : '团队赛' }}。</p>
+    {% else %}
     <div class="table-responsive mt-3">
         <table class="table xmu-ranking align-middle text-end text-nowrap{{ stages|length > 1 ? ' xmu-multi' }}">
             {% if single %}
@@ -80,8 +83,8 @@
                     {% endif %}
                 </tr>
                 <tr class="collapse" id="detail-{{ row.id }}">
-                    <td colspan="{{ single ? 7 : 5 + stages|length }}" class="table-light d-none d-lg-table-cell">
-                        <table class="table table-sm text-end mb-0">
+                    <td colspan="{{ single ? 7 : 5 + stages|length }}" class="table-light">
+                        <table class="table table-sm text-end mb-0 xmu-stage-detail" aria-label="{{ row.name }} 的单场成绩">
                             <thead><tr>
                                 <th class="text-start">比赛</th><th>名次</th><th>解题数</th><th>罚时</th>
                                 <th>解题分</th><th>名次分</th><th>单场积分</th><th>计入均分</th>
@@ -89,54 +92,32 @@
                             <tbody>
                             {% for stage in stages %}
                                 {% set item = row.scores[stage.cid] %}
-                                <tr>
+                                <tr{% if not item.participated %} class="xmu-absent"{% endif %}>
                                     <td class="text-start text-wrap text-break">
                                         <a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}">{{ stage.name }}</a> <span class="small text-muted">{{ stage.date }}</span>
                                     </td>
-                                    <td>{{ item.solved ? item.rank : '—' }}
+                                    <td data-label="名次">{{ item.solved ? item.rank : '—' }}
                                         {% if item.solved and item.avgRank != item.rank %}
                                             <div class="small text-muted">按第 {{ item.avgRank }} 名计分</div>
                                         {% endif %}
                                     </td>
-                                    <td>{{ item.solved }} / {{ stage.problems }}</td>
-                                    <td>{{ item.participated ? item.penalty : '—' }}</td>
-                                    <td>{{ item.solvePoints|number_format(2) }}</td><td>{{ item.rankPoints|number_format(2) }}</td>
-                                    <td>{{ item.score|number_format(2) }}</td>
-                                    <td>{{ not item.participated ? '缺席' : (item.selected ? '是' : '否') }}</td>
+                                    <td data-label="解出">{{ item.solved }} / {{ stage.problems }}</td>
+                                    <td data-label="罚时">{{ item.participated ? item.penalty : '—' }}</td>
+                                    <td data-label="解题分">{{ item.solvePoints|number_format(2) }}</td>
+                                    <td data-label="名次分">{{ item.rankPoints|number_format(2) }}</td>
+                                    <td>{{ item.participated ? item.score|number_format(2) : '缺席' }}</td>
+                                    <td>{{ not item.participated ? '—' : (item.selected ? '计入' : '未计入') }}</td>
                                 </tr>
                             {% endfor %}
                             </tbody>
                         </table>
-                    </td>
-                    <td colspan="3" class="d-lg-none table-light">
-                        <div class="text-start text-wrap xmu-stage-detail">
-                            {% for stage in stages %}
-                                {% set item = row.scores[stage.cid] %}
-                                <div class="py-2{{ loop.first ? '' : ' border-top' }}">
-                                    {% if not single %}
-                                        <div class="d-flex justify-content-between gap-2">
-                                            <a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}">{{ stage.name }} · {{ stage.date }}</a>
-                                            <strong class="text-nowrap">{{ item.participated ? item.score|number_format(2) ~ ' 分' : '缺席' }}</strong>
-                                        </div>
-                                    {% endif %}
-                                    {% if item.participated %}
-                                        <div>{{ item.solved ? '第 ' ~ item.rank ~ ' 名 · ' : '' }}解出 {{ item.solved }} / {{ stage.problems }} 题 · 罚时 {{ item.penalty }}</div>
-                                        <div class="d-flex flex-wrap justify-content-between column-gap-1">
-                                            <span>解题分 {{ item.solvePoints|number_format(2) }} · 名次分 {{ item.rankPoints|number_format(2) }}</span>
-                                            {% if not single %}<span>{{ item.selected ? '计入均分' : '未计入均分' }}</span>{% endif %}
-                                        </div>
-                                    {% elseif single %}
-                                        <div>缺席</div>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
                     </td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
+    {% endif %}
     <details class="xmu-rules mb-4">
         <summary>积分规则</summary>
         <section class="xmu-rule">
