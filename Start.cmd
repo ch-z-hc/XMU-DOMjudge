@@ -2,7 +2,7 @@
 setlocal
 chcp 65001 >nul
 pushd "%~dp0" || exit /b 1
-echo XMU DOMjudge
+echo XMU Judge
 wsl.exe -d Ubuntu-24.04 --exec /bin/bash ./scripts/start.sh
 if errorlevel 1 goto failed
 popd

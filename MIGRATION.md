@@ -6,10 +6,10 @@
 
 ## 打包迁移
 
-在仓库根目录用 Bash 运行以下命令，从当前提交生成 `XMU-DOMjudge-transfer.zip`。如果已经拿到迁移包，直接从下一节开始。
+在仓库根目录用 Bash 运行以下命令，从当前提交生成 `XMU-Judge-transfer.zip`。如果已经拿到迁移包，直接从下一节开始。
 
 ```bash
-git archive --format=zip --prefix=XMU-DOMjudge/ -o XMU-DOMjudge-transfer.zip HEAD \
+git archive --format=zip --prefix=XMU-Judge/ -o XMU-Judge-transfer.zip HEAD \
   MIGRATION.md extension fixtures problem-packages tests \
   scripts/extension.sh scripts/branding.php scripts/render-rating.cjs \
   scripts/rating.sql scripts/flags.sql scripts/display.sql scripts/members.sql scripts/practice.sql
@@ -19,7 +19,7 @@ git archive --format=zip --prefix=XMU-DOMjudge/ -o XMU-DOMjudge-transfer.zip HEA
 
 **先备份目标数据库和 DOMserver 目录。** 新实例请按[官方 DOMserver 文档](https://www.domjudge.org/docs/manual/9.0/install-domserver.html)安装并初始化默认角色和语言。已有其他比赛且只需题库时，请直接看[单独导入试题](#单独导入试题)。
 
-解压迁移包，进入 `XMU-DOMjudge` 目录。请确认 Web 端 PHP 的 GD 扩展支持 JPEG、PNG 和 WebP，`upload_max_filesize` 至少为 5 MB，`post_max_size` 和 Web 服务器的请求体上限应大于 5 MB。用有建表和更新配置权限的数据库账号执行以下脚本，请使用实际的数据库用户名和库名。
+解压迁移包，进入 `XMU-Judge` 目录。请确认 Web 端 PHP 的 GD 扩展支持 JPEG、PNG 和 WebP，`upload_max_filesize` 至少为 5 MB，`post_max_size` 和 Web 服务器的请求体上限应大于 5 MB。用有建表和更新配置权限的数据库账号执行以下脚本，请使用实际的数据库用户名和库名。
 
 ```bash
 mariadb -u xmu_admin -p domjudge < scripts/rating.sql
