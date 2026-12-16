@@ -40,7 +40,7 @@ final class XmuParticipationExtension extends AbstractTypeExtension
                 $team = $user->getTeam();
                 $field = $event->getForm()->get('team');
                 if (!in_array($team?->getCategory()?->getExternalid(), self::CATEGORIES, true)) {
-                    $field->addError(new FormError('请为这个账号选择一名个人选手（Solo）或一支队伍（Team）。'));
+                    $field->addError(new FormError('请为这个账号选择一名个人选手（Individual）或一支队伍（Team）。'));
                     return;
                 }
                 foreach ($team->getUsers() as $other) {
@@ -61,9 +61,9 @@ final class XmuParticipationExtension extends AbstractTypeExtension
                 ->setParameter('types', self::CATEGORIES)
                 ->orderBy('category.externalid'),
             'required' => true,
-            'placeholder' => '请选择 Solo 或 Team',
-            'invalid_message' => '请在 Solo 和 Team 中选择一项。',
-            'constraints' => [new NotNull(message: '请选择 Solo 或 Team。')],
+            'placeholder' => '请选择 Individual 或 Team',
+            'invalid_message' => '请在 Individual 和 Team 中选择一项。',
+            'constraints' => [new NotNull(message: '请选择 Individual 或 Team。')],
         ];
 
         if ($options['data_class'] === Team::class) {

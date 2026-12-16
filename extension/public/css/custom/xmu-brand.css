@@ -1,193 +1,158 @@
-/* 沿用 DOMjudge 的字体和 Bootstrap 控件。 */
-:root {
-    --xmu-blue: #0c2e70;
-    --xmu-link: #154e8f;
-    --xmu-ink: #192c43;
-    --xmu-muted: #53657a;
-    --xmu-head: #f4f6f9;
-    --xmu-line: #dce3eb;
-    --xmu-hover: #f6f9fc;
-    --xmu-width: 1160px;
-    --xmu-gutter: clamp(.875rem, 2.6vw, 2rem);
+/* 字体：非中文使用 Maple Mono，中文使用 苹方（PingFang SC）。保留图标字体与 KaTeX 数学字体。 */
+@font-face {
+    font-family: 'XMU Maple Mono';
+    src: url('../../fonts/maple-mono-400.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-21FF, U+2200-22FF, U+2500-257F;
 }
-
-.navbar-light .xmu-brand, .xmu-wordmark, .xmu-footer strong {
-    color: var(--xmu-blue);
-}
-.navbar-brand:has(.xmu-brand) { padding-block: .25rem; }
-.xmu-brand {
-    display: flex;
-    align-items: center;
-    gap: .4em;
+@font-face {
+    font-family: 'XMU Maple Mono';
+    src: url('../../fonts/maple-mono-500.woff2') format('woff2');
     font-weight: 500;
-    letter-spacing: -.025em;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-21FF, U+2200-22FF, U+2500-257F;
+}
+@font-face {
+    font-family: 'XMU Maple Mono';
+    src: url('../../fonts/maple-mono-600.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-21FF, U+2200-22FF, U+2500-257F;
+}
+@font-face {
+    font-family: 'XMU Maple Mono';
+    src: url('../../fonts/maple-mono-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-024F, U+0259, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-21FF, U+2200-22FF, U+2500-257F;
+}
+:root {
+    --xmu-font: 'XMU Maple Mono', 'PingFang SC', '苹方-简', -apple-system, 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+    --bs-font-sans-serif: var(--xmu-font);
+    --bs-font-monospace: var(--xmu-font);
+    --bs-body-font-family: var(--xmu-font);
+}
+body,
+h1, h2, h3, h4, h5, h6,
+input, button, select, textarea,
+code, pre, kbd, samp,
+.ui.header,
+.ui.button,
+.ui.input input,
+.ui.menu,
+.ui.form input:not([type]),
+.ui.form input[type=date],
+.ui.form input[type=datetime-local],
+.ui.form input[type=email],
+.ui.form input[type=file],
+.ui.form input[type=number],
+.ui.form input[type=password],
+.ui.form input[type=search],
+.ui.form input[type=tel],
+.ui.form input[type=text],
+.ui.form input[type=time],
+.ui.form input[type=url],
+.ui.form textarea,
+.ui.dropdown,
+.ui.table,
+.font-content,
+.markdown-edit,
+.scoreboard,
+.navbar,
+.btn {
+    font-family: var(--xmu-font);
+}
+
+/* Minimal non-visual structural helpers only — UI comes natively from Semantic UI (LOJ) or Bootstrap + style_domjudge.css (DOMjudge). */
+.xmu-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
     white-space: nowrap;
-    line-height: 1.2;
 }
-.xmu-brand img { image-rendering: pixelated; }
-.xmu-brand strong { font-weight: 750; letter-spacing: -.02em; }
-
+.xmu-brand img { display: block; width: 24px; height: 24px; }
 .xmu-wordmark {
-    display: block;
-    width: fit-content;
-    max-width: 100%;
-    margin: 0 auto .875rem;
-    font-size: 1.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: 1.5rem;
     text-decoration: none;
+    margin-bottom: 1.25rem;
 }
-.xmu-wordmark:hover { color: var(--xmu-blue); }
-.xmu-wordmark img { width: 64px; height: 64px; }
+.xmu-wordmark img { width: 42px; height: 42px; }
 
-body:has(#loginform .xmu-wordmark) {
-    min-height: 100vh;
-    min-height: 100svh;
-    background-color: #fff;
-}
-main:has(#loginform) { max-width: 100%; }
-#loginform .main-login { width: min(20rem, 100vw - 3rem); }
-#loginform .xmu-wordmark { margin-bottom: 2rem; }
-#loginform .form-label { color: var(--xmu-ink); font-size: .9375rem; margin-bottom: .4rem; }
-#loginform .login-content .form-control { border-radius: .3rem; min-height: 2.75rem; }
-#loginform .form-control:focus {
-    border-color: #6483b6;
-    box-shadow: 0 0 0 .18rem rgb(12 46 112 / 10%);
-}
-#loginform button.btn-primary {
-    background: var(--xmu-blue);
-    border-color: var(--xmu-blue);
-    font-size: 1rem;
-    min-height: 2.75rem;
-    border-radius: .3rem;
-    margin-top: 1rem;
-}
-#loginform button.btn-primary:hover { background: #082255; }
-#loginform #dj_version a { color: inherit; }
-#loginform #dj_version a:hover { text-decoration: underline; }
 body:has(> .xmu-footer) {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    min-height: 100dvh;
-    padding-bottom: 0;
 }
 .xmu-footer {
     margin-top: auto;
-    padding: 1.5rem .75rem 1rem;
+    padding: 1.25rem 1rem;
     text-align: center;
-    color: #5f6979;
-    font-size: .75rem;
-    line-height: 1.6;
+    color: #6c757d;
+    font-size: .8rem;
 }
-.xmu-footer a { color: inherit; text-decoration: none; }
-.xmu-footer strong { font-weight: 600; }
-.xmu-footer a:is(:hover, :focus-visible) { text-decoration: underline; }
-.submissions-table .langid { font-variant: normal; white-space: nowrap; }
+.xmu-footer a { color: inherit; }
+
 .xmu-team-image { width: 2rem; height: 1.5rem; object-fit: contain; }
 .mobile-scoreboard .xmu-team-image { width: 1.5rem; height: 1.125rem; }
 .xmu-preview {
     flex-shrink: 0;
-    width: 4rem;
-    height: 3rem;
+    width: 3rem;
+    height: 2.25rem;
     display: grid;
     place-items: center;
-    background: var(--bs-body-bg);
-    border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius);
     overflow: hidden;
 }
-.xmu-preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.xmu-profile-table > tbody > tr > * {
-    padding: .75rem 0;
-    color: var(--xmu-ink);
-    border-color: var(--xmu-line);
-    font-size: .9375rem;
+.xmu-preview img { width: 100%; height: 100%; object-fit: contain; }
+.xmu-balloon-dot {
+    display: inline-block;
+    width: .6rem;
+    height: .6rem;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .2);
+    vertical-align: middle;
 }
-.xmu-profile-table > tbody > tr:last-child > * { border: 0; }
-.xmu-profile-table th:first-child { width: 6rem; font-weight: 500; color: var(--xmu-muted); }
-.xmu-profile-table a { color: var(--xmu-link); }
-.xmu-profile-table a:hover { text-decoration: underline; }
-.xmu-profile-table .btn-outline-secondary { color: var(--xmu-muted); border-color: #bccada; }
-.xmu-profile-table .btn-outline-secondary:hover { color: var(--xmu-ink); background: var(--xmu-head); }
-[data-xmu-person] { border-bottom: 1px solid var(--xmu-line); padding-bottom: 1.125rem; }
-[data-xmu-person] .form-label { font-size: .875rem; }
-[data-xmu-person] .row { --bs-gutter-y: .875rem; }
-.xmu-profile { max-width: 32rem; margin: 2rem auto; }
-.xmu-profile h1, .xmu-members h1 { font-size: 1.4375rem; font-weight: 600; overflow-wrap: anywhere; margin-bottom: 1rem; }
-.xmu-profile h1 small { font-size: .9375rem; color: var(--xmu-muted); margin-left: .4rem; font-weight: 400; }
-.xmu-members { max-width: var(--xmu-width); margin: 1rem auto; color: var(--xmu-ink); }
-.xmu-members h2, .xmu-members legend { font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
-.xmu-members .table { font-size: .9375rem; }
-.xmu-members thead th { background: var(--xmu-head); color: var(--xmu-muted); }
-.xmu-members th, .xmu-members td { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.xmu-members fieldset { border-block: 1px solid var(--xmu-line); padding-block: 1.125rem; }
-.xmu-members .form-label { font-size: .9375rem; }
-.xmu-members .form-select { min-width: 0; }
-.xmu-members .col { min-width: 0; }
-@media (max-width: 767.98px) {
-    .xmu-members .table, .xmu-members tbody { display: block; }
-    .xmu-members thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
-    .xmu-members tbody tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding-block: .75rem;
-        gap: .5rem 1rem;
-        border-top: 1px solid var(--xmu-line);
-    }
-    .xmu-members .table [data-label] { border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; box-shadow: none; }
-    .xmu-members [data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; color: var(--xmu-muted); font-weight: 400; }
-    .xmu-members [data-label]:last-child { grid-column: 1 / -1; }
+
+/* Exact ybtoj (SYZOJ) shell compatibility alongside DOMjudge's Bootstrap base */
+body:has(> .xmu-loj-header) {
+    padding-top: 49px;
+    padding-bottom: 0;
+    background: #ffffff;
 }
-[data-xmu-image] label:focus-within { box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .25); }
-body:has(> .xmu-navigation) :is(.btn-primary, .xmu-account .btn-info:not([href*="logout"]), form[name="submit_problem"] .btn-success),
-.xmu-members .btn-primary {
-    --bs-btn-bg: var(--xmu-blue);
-    --bs-btn-border-color: var(--xmu-blue);
-    --bs-btn-color: #fff;
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: #082255;
-    --bs-btn-hover-border-color: #082255;
-    --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: #082255;
-    --bs-btn-active-border-color: #082255;
-    background: var(--bs-btn-bg);
+body:has(> .xmu-loj-header) .xmu-loj-menu {
+    position: fixed;
+    height: 49px;
 }
-body:has(> .xmu-navigation) :is(.btn-primary, .xmu-account .btn-info:not([href*="logout"]), form[name="submit_problem"] .btn-success):is(:hover,:focus-visible,:active),
-.xmu-members .btn-primary:is(:hover,:focus-visible,:active) {
-    background: var(--bs-btn-hover-bg);
+body:has(> .xmu-loj-header) .ui.main.container {
+    margin-top: 28px;
+    margin-bottom: 15px;
 }
-body:has(> .xmu-navigation) .btn-secondary {
-    --bs-btn-color: var(--xmu-muted);
-    --bs-btn-bg: #fff;
-    --bs-btn-border-color: #c5cfda;
-    --bs-btn-hover-color: var(--xmu-ink);
-    --bs-btn-hover-bg: var(--xmu-head);
-    --bs-btn-hover-border-color: #a6b4c5;
+/* Neutralize Bootstrap 5 .row bleed into Semantic UI .ui.grid > .row on LOJ pages */
+body:has(> .xmu-loj-header) .ui.grid > .row {
+    margin-left: 0;
+    margin-right: 0;
 }
-body:has(> .xmu-navigation) :is(.btn, .form-control, .form-select) { border-radius: .3rem; }
-body:has(> .xmu-navigation) .modal-content {
-    --bs-modal-border-width: 0;
-    --bs-modal-border-radius: .5rem;
-    --bs-modal-header-padding: 1rem 1.25rem;
-    --bs-modal-padding: 1.25rem;
-    box-shadow: 0 .875rem 3.5rem #102a4526;
-    font-size: .9375rem;
+body:has(> .xmu-loj-header) .ui.grid > .row > :not(.column) {
+    width: auto;
 }
-body:has(> .xmu-navigation) .modal-header { border-bottom: 1px solid var(--xmu-line); }
-body:has(> .xmu-navigation) .modal-title { font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
-body:has(> .xmu-navigation) .modal-title small { font-size: .875rem; font-weight: 400; margin-left: .4rem; }
-body:has(> .xmu-navigation) .modal-footer { padding: .625rem 1rem; border-top: 1px solid var(--xmu-line); }
-body:has(> .xmu-navigation) .modal-footer .btn { min-width: 5rem; font-size: .9375rem; }
-body:has(> .xmu-navigation) .modal-backdrop { --bs-backdrop-bg: #0b1c34; --bs-backdrop-opacity: .38; }
-body:has(> .xmu-navigation) :is(.form-select, .form-control):focus {
-    border-color: #7291bd;
-    box-shadow: 0 0 0 .18rem rgb(12 46 112 / 10%);
+body:has(> .xmu-loj-header) .xmu-tags-hidden .show_tag_controled {
+    display: none;
 }
-@media (max-width: 575.98px) {
-    .xmu-profile-table th:first-child { width: 5.25rem; }
-    .xmu-members .table { font-size: .875rem; }
-    body:has(> .xmu-navigation) .modal-content {
-        --bs-modal-padding: .875rem;
-        --bs-modal-header-padding: .875rem;
-    }
-    body:has(> .xmu-navigation) .modal-footer { padding: .5rem .625rem; }
+body:has(> .xmu-loj-header) .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
+body:has(> .xmu-loj-header) .modal.show { display: block; }
+body:has(> .xmu-loj-header) .modal-dialog { margin-top: 4rem; }
+body:has(> .xmu-loj-header) .modal-content { background: #ffffff; }

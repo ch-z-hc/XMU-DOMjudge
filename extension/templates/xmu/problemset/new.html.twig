@@ -1,0 +1,40 @@
+{% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}导入题目 - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+{% block content %}
+<main class="ui main container">
+  <div class="padding">
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="ui {{ label == 'success' ? 'positive' : 'error' }} message" style="margin-bottom: 1rem;">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endfor %}
+
+    <div style="margin-bottom: 30px;">
+      <h1 style="margin-bottom: 10px;">导入题目</h1>
+      上传标准 DOMjudge <code>.zip</code> 题包（pass-fail，≤ 8 MB），导入后将保存在题库中。
+      <a href="{{ path('xmu_manage_example') }}">下载 Example ZIP</a>
+    </div>
+
+    {{ form_start(importForm, {action: path('xmu_problemset_new', {mode: 'zip'}), attr: {class: 'ui form'}}) }}
+      <input type="hidden" name="create_mode" value="zip">
+      <div class="field">
+        <label>题目压缩包（ZIP 格式）</label>
+        {{ form_widget(importForm.archive, {attr:{accept:'.zip,application/zip'}}) }}
+      </div>
+      <div style="text-align: center; margin-top: 15px;">
+        <button type="submit" name="{{ importForm.upload.vars.full_name }}" id="{{ importForm.upload.vars.id }}" class="ui labeled submit icon button">
+          <i class="icon edit"></i> 提交
+        </button>
+      </div>
+      {% do importForm.upload.setRendered() %}
+    {{ form_end(importForm) }}
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

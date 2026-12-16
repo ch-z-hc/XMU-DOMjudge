@@ -1,0 +1,71 @@
+<?php declare(strict_types=1);
+
+namespace App\EventListener;
+
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Event\{ControllerEvent, ResponseEvent};
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
+final class XmuLogin
+{
+    public function __construct(
+        private readonly UrlGeneratorInterface $urls,
+        private readonly AuthorizationCheckerInterface $auth,
+    ) {}
+
+    // 从比赛进入登录页时，表单与已有会话使用同一条站内路径。
+    // 直接访问受限页面时不给表单指定目标，保留 Symfony 保存的原始地址。
+    #[AsEventListener]
+    public function target(ControllerEvent $event): void
+    {
+        $request = $event->getRequest();
+        if (!$event->isMainRequest() || $request->attributes->get('_route') !== 'login' || !$request->isMethod('GET')) {
+            return;
+        }
+
+        $query = $request->query;
+        $section = $query->get('section');
+        if (($pid = $query->getInt('problem')) > 0) {
+            $target = $this->urls->generate('xmu_problemset_show', ['pid' => $pid, '_fragment' => 'submit_code']);
+        } elseif (($cid = $query->getInt('resume')) > 0) {
+            $target = $this->urls->generate('xmu_after_view', [
+                'cid' => $cid, 'tab' => in_array($section, ['upsolve', 'records'], true) ? $section : 'board',
+            ]);
+        } elseif (($cid = $query->getInt('live')) > 0) {
+            $route = ['records' => 'team_index', 'board' => 'team_scoreboard'][$section] ?? 'team_problems';
+            $target = $this->urls->generate($route, ['cid' => $cid]);
+        } elseif ($query->get('contests')) {
+            $target = $this->urls->generate('xmu_contests');
+        } else {
+            return;
+        }
+        $request->attributes->set('xmu_login_target', $target);
+    }
+
+    #[AsEventListener(priority: -1024)]
+    public function response(ResponseEvent $event): void
+    {
+        if (!$event->isMainRequest()) {
+            return;
+        }
+        $request = $event->getRequest();
+        $response = $event->getResponse();
+        $route = (string)$request->attributes->get('_route');
+        if ($route === 'login' && $request->isMethod('GET') && $response instanceof RedirectResponse
+            && $response->getTargetUrl() === $this->urls->generate('root')
+            && $this->auth->isGranted('ROLE_TEAM') && !$this->auth->isGranted('ROLE_JURY')) {
+            $target = $request->attributes->get('xmu_login_target') ?? $this->urls->generate('xmu_contests');
+            $response->setTargetUrl($target);
+        }
+
+        // 后退和前进会复用旧的登录表单、用户菜单及 CSRF 令牌，普通的 must-revalidate 不能阻止历史回放。
+        if ($route === 'login' || $route === 'logout' ||
+            (str_starts_with((string)$response->headers->get('Content-Type'), 'text/html') &&
+            (str_starts_with($route, 'public_') || str_starts_with($route, 'team_') || str_starts_with($route, 'xmu_')))) {
+            $response->setPrivate();
+            $response->headers->addCacheControlDirective('no-store');
+        }
+    }
+}

@@ -2,9 +2,10 @@
 
 namespace App\Controller;
 
-use App\Entity\{Contest, User};
-use App\Service\{DOMJudgeService, ScoreboardService, XmuPractice};
+use App\Entity\{Clarification, Contest, User};
+use App\Service\{ConfigurationService, DOMJudgeService, ScoreboardService, XmuPractice};
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use DomainException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request, Response};
@@ -17,6 +18,8 @@ final class XmuPracticeController extends AbstractController
         private readonly XmuPractice $practice,
         private readonly ScoreboardService $boards,
         private readonly Connection $db,
+        private readonly EntityManagerInterface $em,
+        private readonly ConfigurationService $config,
     ) {}
 
     private function teamId(Contest $contest, Request $request): ?int
@@ -37,13 +40,24 @@ final class XmuPracticeController extends AbstractController
     }
 
     #[Route('/public/practice/{cid<\d+>}/problem/{pid<\d+>}', name: 'xmu_after_statement', methods: ['GET'])]
-    public function statement(int $cid, int $pid): Response
+    public function statement(Request $request, int $cid, int $pid): Response
     {
-        $cp = $this->practice->problems($this->practice->contest($cid))[$pid] ?? null;
+        $contest = $this->practice->contest($cid);
+        $problems = $this->practice->problems($contest);
+        $cp = $problems[$pid] ?? null;
         if (!$cp || !$cp->getProblem()->getProblemstatementType()) {
             throw $this->createNotFoundException();
         }
-        return $cp->getProblem()->getProblemStatementStreamedResponse();
+        if ($request->query->getBoolean('raw')) {
+            return $cp->getProblem()->getProblemStatementStreamedResponse();
+        }
+
+        return $this->render('xmu/statement.html.twig', [
+            'cp' => $cp,
+            'statement' => XmuProblemViewController::prepareStatement($cp->getProblem()),
+            'rawUrl' => $this->generateUrl('xmu_after_statement', ['cid' => $cid, 'pid' => $pid, 'raw' => 1]),
+            'listUrl' => $this->generateUrl('xmu_after_view', ['cid' => $cid]),
+        ]);
     }
 
     #[Route('/public/practice/{cid<\d+>}/{tab<upsolve|board|records>}', name: 'xmu_after_view', methods: ['GET'])]
@@ -66,6 +80,9 @@ final class XmuPracticeController extends AbstractController
             unset($data['refresh']);
             $data += ['jury' => false, 'public' => false, 'xmuArchive' => true, 'myTeamId' => $teamId];
         }
+        if ($tab === 'board' && $data['showTeamSubmissions'] && $data['scoreboard']) {
+            $data['resolution'] = $this->practice->resolution($contest, $data['scoreboard']);
+        }
         if ($tab === 'board' && $teamId && !empty($data['state']['canSubmit']) && $contest->getAllowSubmit()) {
             foreach ($this->practice->acceptedByProblem($problems, $teamId) as $problemId => $submissions) {
                 foreach ($submissions as $id => $entry) {
@@ -76,8 +93,35 @@ final class XmuPracticeController extends AbstractController
         if ($tab === 'records') {
             if ($teamId) {
                 $data += $this->practice->submissionData($contest, $teamId);
-                $data['team'] = $this->getUser()->getTeam();
-                $data['limitToTeams'] = [$data['team']];
+                $team = $this->getUser()->getTeam();
+                $data['team'] = $team;
+                $data['limitToTeams'] = [$team];
+                $data['clarifications'] = $this->em->createQueryBuilder()
+                    ->from(Clarification::class, 'c')
+                    ->leftJoin('c.problem', 'p')
+                    ->select('c', 'p')
+                    ->andWhere('c.contest = :contest')
+                    ->andWhere('c.sender IS NULL')
+                    ->andWhere('c.recipient = :team OR c.recipient IS NULL')
+                    ->setParameter('contest', $contest)
+                    ->setParameter('team', $team)
+                    ->addOrderBy('c.submittime', 'DESC')
+                    ->addOrderBy('c.clarid', 'DESC')
+                    ->getQuery()
+                    ->getResult();
+                $data['clarificationRequests'] = $this->em->createQueryBuilder()
+                    ->from(Clarification::class, 'c')
+                    ->leftJoin('c.problem', 'p')
+                    ->select('c', 'p')
+                    ->andWhere('c.contest = :contest')
+                    ->andWhere('c.sender = :team')
+                    ->setParameter('contest', $contest)
+                    ->setParameter('team', $team)
+                    ->addOrderBy('c.submittime', 'DESC')
+                    ->addOrderBy('c.clarid', 'DESC')
+                    ->getQuery()
+                    ->getResult();
+                $data['categories'] = $this->config->get('clar_categories');
                 if ($request->isXmlHttpRequest()) {
                     return $this->render('xmu/partials/practice_records.html.twig', $data);
                 }
@@ -175,13 +219,10 @@ final class XmuPracticeController extends AbstractController
             throw $this->createAccessDeniedException('请确认登录账号并重新打开提交窗口。');
         }
         try {
-            $message = $this->practice->withLockedContest($contest, function () use ($request, $post, $user, $cp) {
-                $id = $this->practice->upsolve($cp, $user, (string)$post->get('language'),
-                    $request->files->get('file'), (string)$post->get('code'), trim((string)$post->get('entry')));
-                return "补题提交 #$id 已进入评测队列。";
-            });
-            $this->addFlash('success', $message);
-            return $this->redirectToRoute('xmu_after_view', ['cid' => $cid, 'tab' => 'records']);
+            $sid = $this->practice->withLockedContest($contest, fn() =>
+                $this->practice->upsolve($cp, $user, (string)$post->get('language'),
+                    $request->files->get('file'), (string)$post->get('code'), trim((string)$post->get('entry'))));
+            return $this->redirectToRoute('xmu_problemset_submission', ['pid' => $pid, 'submitId' => $sid]);
         } catch (DomainException $e) {
             $this->addFlash('danger', $e->getMessage());
             return $this->redirectToRoute('xmu_after_form', ['cid' => $cid, 'pid' => $pid]);

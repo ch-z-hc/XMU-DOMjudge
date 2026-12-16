@@ -1,36 +1,64 @@
 {% extends is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}{{ year }} 赛季积分榜 · {{ type|capitalize }} - XMU Judge{% endblock %}
+{% block title %}{{ year }} 赛季积分榜 · {{ xmu_divisions['xmu-' ~ type] }} - XMU Judge{% endblock %}
 {% block extrahead %}
     {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
     <link rel="stylesheet" href="{{ asset('css/xmu-rating/katex.min.css') }}">
 {% endblock %}
 {% block content %}
 {% import 'xmu/partials/rating_math.html.twig' as math %}
 {% set selectedContest = app.request.query.getInt('contest') %}
-<main class="xmu-rating">
-    <div class="xmu-event-title">
-        <h1>{{ year }} 赛季积分榜</h1>
-        {% if years|length > 1 %}
-            <form method="get" class="d-flex align-items-center gap-2">
+<main class="ui main container xmu-rating">
+  <div class="padding">
+    <div class="ui grid" style="margin-bottom: 10px;">
+      <div class="row">
+        <div class="sixteen wide column">
+          <div class="xmu-rating-nav">
+            <div class="ui mini buttons" aria-label="组别">
+              {% for mode in ['solo','team'] %}
+                <a class="ui{{ type == mode ? ' primary' : '' }} button" {% if type == mode %}aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ xmu_divisions['xmu-' ~ mode] }}</a>
+              {% endfor %}
+            </div>
+            {% if years|length > 1 %}
+              <form method="get" style="display:inline-block;margin-left:10px;">
                 {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
-                <select class="form-select form-select-sm w-auto" name="year" aria-label="赛季" onchange="this.form.submit()">
-                    {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}</option>{% endfor %}
+                <select class="ui dropdown" name="year" aria-label="赛季" onchange="this.form.submit()">
+                  {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
                 </select>
-                <noscript><button class="btn btn-primary btn-sm">查看</button></noscript>
-            </form>
-        {% endif %}
+              </form>
+            {% else %}
+              <span class="ui label" style="margin-left: 10px;">{{ year }} 赛季</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     </div>
-    <ul class="nav nav-tabs xmu-tabs" aria-label="组别">
-        {% for mode in ['solo','team'] %}
-            <li class="nav-item">
-                <a class="nav-link{{ type == mode ? ' active' }}" data-label="{{ mode|capitalize }}" {% if type == mode %}aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ mode|capitalize }}</a>
-            </li>
-        {% endfor %}
-    </ul>
+
+    <details class="xmu-rules" style="margin-bottom: 15px;">
+      <summary style="cursor: pointer; color: #666;">查看 {{ year }} 赛季积分规则</summary>
+      <div class="ui segment font-content" style="margin-top: 8px;">
+        <p>按开赛年份（北京时间）划分赛季。个人赛与团队赛分别排名，同分并列。</p>
+        <p>取本赛季同组最近 8 场有效积分赛中最好的 6 场求平均。缺席记 0 分，不足 6 场时按实际场数计算。</p>
+        <h4 class="ui header">单场积分</h4>
+        <p>单场积分为解题分与名次分之和，满分 100 分。未解出有效题记 0 分。</p>
+        <div class="xmu-formulas">
+          <div>
+            {{ math.solvePoints() }}
+            <p>{{ math.problems() }} 为有效题数，{{ math.best() }} 为全场最高解题数，{{ math.solved() }} 为{{ type == 'solo' ? '本人' : '本队' }}解题数。<br>只计公开榜上分值大于 0 的题目。</p>
+          </div>
+          <div>
+            {{ math.rankPoints() }}
+            <p>{{ math.count() }} 为赛时解出有效题的{{ type == 'solo' ? '选手人数' : '队伍数' }}，{{ math.rank() }} 为{{ type == 'solo' ? '本人' : '本队' }}在其中的 ICPC 名次。<br>并列时取所占名次的平均值。</p>
+          </div>
+        </div>
+        <p>公开比赛须在赛前指定为积分赛，且至少有 4 {{ type == 'solo' ? '名选手' : '支队伍' }}在赛时解出有效题。<br>比赛结束并解冻后结算，赛后补题不计分。</p>
+      </div>
+    </details>
+
     {% set single = stages|length == 1 %}
     {% set xmuImages = ratings ? xmu_images(ratings|map(row => row.id)) : {} %}
     {% if not ratings %}
-        <p class="text-body-secondary my-4">本赛季还没有符合计分条件的{{ type == 'solo' ? '个人赛' : '团队赛' }}。</p>
+        <p class="text-center text-body-secondary my-4">本赛季还没有符合计分条件的{{ type == 'solo' ? '个人赛' : '团队赛' }}。</p>
     {% else %}
     <div class="table-responsive mt-3">
         <table class="table xmu-ranking align-middle text-end text-nowrap{{ stages|length > 1 ? ' xmu-multi' }}">
@@ -83,7 +111,7 @@
                     {% endif %}
                 </tr>
                 <tr class="collapse" id="detail-{{ row.id }}">
-                    <td colspan="{{ single ? 7 : 5 + stages|length }}" class="table-light">
+                    <td colspan="{{ single ? 7 : 5 + stages|length }}" class="table-light p-1">
                         <table class="table table-sm text-end mb-0 xmu-stage-detail" aria-label="{{ row.name }} 的单场成绩">
                             <thead><tr>
                                 <th class="text-start">比赛</th><th>名次</th><th>解题数</th><th>罚时</th>
@@ -118,42 +146,7 @@
         </table>
     </div>
     {% endif %}
-    <details class="xmu-rules mb-4">
-        <summary>积分规则</summary>
-        <section class="xmu-rule">
-            <h2>计分条件</h2>
-            <div>
-                <p>仅限赛前指定的公开积分赛，<span>结束并解冻后结算。</span></p>
-                <p>赛时至少有 <strong>4 {{ type == 'solo' ? '名选手' : '支队伍' }}</strong>解出有效题。<span>补题不计分。</span></p>
-            </div>
-        </section>
-        <section class="xmu-rule">
-            <h2>单场积分</h2>
-            <div>
-                <p>解题分与名次分之和，满分 <strong>100 分</strong>。<span>一题未解记 0 分。</span></p>
-                <div class="xmu-formulas">
-                    <div>
-                        {{ math.solvePoints() }}
-                        <p>{{ math.problems() }} 有效题数（公开榜上分值为正的题目）</p>
-                        <p>{{ math.best() }} 本场最高解题数</p>
-                        <p>{{ math.solved() }} {{ type == 'solo' ? '你的解题数' : '本队解题数' }}</p>
-                    </div>
-                    <div>
-                        {{ math.rankPoints() }}
-                        <p>{{ math.count() }} 赛时解出有效题的{{ type == 'solo' ? '选手数' : '队伍数' }}</p>
-                        <p>{{ math.rank() }} <span>{{ type == 'solo' ? '你' : '本队' }}在其中的 ICPC 名次<br>并列时取所占名次的平均值</span></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section class="xmu-rule">
-            <h2>赛季积分</h2>
-            <div>
-                <p>按开赛年份（北京时间）划分赛季，<span>个人与团队分榜。</span></p>
-                <p>本组<strong>最近 8 场</strong>有效积分赛，<span>取<strong>得分最高的 6 场</strong>求平均。</span></p>
-                <p>不足 6 场按实际场数计算。<span>缺席记 0 分，同分并列。</span></p>
-            </div>
-        </section>
-    </details>
+  </div>
 </main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
 {% endblock %}

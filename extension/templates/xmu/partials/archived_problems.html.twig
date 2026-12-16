@@ -1,7 +1,18 @@
+{% if not canSend|default(false) %}
+  <div class="container mt-3 text-center">
+    {% if not app.user %}
+      <a href="{{ path('login', {resume:event.cid, section:'upsolve'}) }}">登录后补题</a>
+    {% elseif teamId and state.needsProfile|default(false) %}
+      <a href="{{ path('xmu_profile') }}" data-ajax-modal aria-haspopup="dialog">完善资料后补题</a>
+    {% else %}
+      请使用{{ (event.teamCategories|first).externalid == 'xmu-team' ? '队伍' : '个人' }}账号补题。
+    {% endif %}
+  </div>
+{% endif %}
 {% include 'xmu/partials/contest_problems.html.twig' with {
     contest: event,
     xmuArchive: true,
-    show_submit_button: canSend,
+    show_submit_button: canSend|default(false),
     show_contest_problemset: true,
     contest_problemset_path: 'xmu_after_problemset',
     problem_statement_path: 'xmu_after_statement',

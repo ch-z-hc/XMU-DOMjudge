@@ -1,0 +1,24 @@
+{% if tcRows|length > 0 %}
+  <p>评测方式：{{ problem.isInteractiveProblem() ? '交互' : '文本比较' }}</p>
+  <table class="ui celled unstackable table">
+    <tbody>
+      <tr>
+        <td style="background-color: #F9FAFB;" colspan="2">
+          <h4 style="margin-bottom: 3px;">单个子任务</h4>
+          <span style="font-weight: normal;">共 {{ tcRows|length }} 个测试点</span>
+        </td>
+      </tr>
+      {% for tc in tcRows %}
+        <tr class="center aligned">
+          {% for part in ['in','out'] %}
+            <td style="width: 50%;">
+              <a download href="{{ path('xmu_problemset_testdata_download_file', {pid:problem.probid, rank:tc.ranknumber, part:part}) }}">{{ tc[part ~ '_name'] }}</a>
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <h4 style="text-align: center;">无测试数据</h4>
+{% endif %}

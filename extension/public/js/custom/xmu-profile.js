@@ -52,7 +52,8 @@
             error.textContent = '请先选择图片。';
             return;
         }
-        const buttons = form.querySelectorAll('button');
+        const buttons = new Set(form.querySelectorAll('button'));
+        if (event.submitter) buttons.add(event.submitter);
         buttons.forEach(button => button.disabled = true);
         try {
             const result = await fetch(form.action, {

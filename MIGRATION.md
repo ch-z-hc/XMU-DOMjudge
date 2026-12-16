@@ -6,14 +6,7 @@
 
 ## 打包迁移
 
-在仓库根目录用 Bash 运行以下命令，从当前提交生成 `XMU-Judge-transfer.zip`。如果已经拿到迁移包，直接从下一节开始。
-
-```bash
-git archive --format=zip --prefix=XMU-Judge/ -o XMU-Judge-transfer.zip HEAD \
-  MIGRATION.md extension fixtures problem-packages tests \
-  scripts/extension.sh scripts/branding.php scripts/render-rating.cjs \
-  scripts/rating.sql scripts/flags.sql scripts/display.sql scripts/members.sql scripts/practice.sql
-```
+从源码生成迁移包时，在仓库根目录运行 `python3 scripts/package.py`，Windows 可使用 `py -3 scripts/package.py`。脚本读取当前工作区并校验必需文件，默认生成 `XMU-Judge-transfer.zip`。如文件已存在，请另指定输出名，例如 `python3 scripts/package.py transfer-2.zip`。
 
 ## 安装或更新扩展
 
@@ -26,8 +19,12 @@ mariadb -u xmu_admin -p domjudge < scripts/rating.sql
 mariadb -u xmu_admin -p domjudge < scripts/flags.sql
 mariadb -u xmu_admin -p domjudge < scripts/members.sql
 mariadb -u xmu_admin -p domjudge < scripts/practice.sql
+mariadb -u xmu_admin -p domjudge < scripts/authors.sql
+mariadb -u xmu_admin -p domjudge < scripts/divisions.sql
 mariadb -u xmu_admin -p domjudge < scripts/display.sql
 ```
+
+`divisions.sql` 将旧版个人组及系统预设的个人训练赛后缀更新为 Individual。组别 ID `xmu-solo`、个人积分榜地址和 `--type=solo` 参数保持不变。自定义比赛名称不变。
 
 新表 `xmu_rated_contest` 只记录赛前选定的比赛及选定时间，通过外键关联 `contest` 表。删除比赛时对应记录一并删除。已经开赛的比赛不会补计积分。
 
@@ -35,7 +32,11 @@ mariadb -u xmu_admin -p domjudge < scripts/display.sql
 
 `members.sql` 创建两张表。`xmu_person` 按登录账号保存学号、学院、姓名和性别，学号唯一并保留前导零。`xmu_roster` 将个人账号绑定到参赛队伍，席位 1 是队长，席位 2 和 3 是队员。旧版升级时也要执行该脚本，数据库账号需要 ALTER 权限。脚本把登录账号的唯一索引改为账号与队伍的联合唯一索引，保留原有名单。删除登录账号会同时移除其资料与所有队伍绑定。请限制数据库及备份的访问权限。
 
-`display.sql` 会隐藏学校名称和校徽，关闭提交详情中的样例运行反馈，仅在编译失败时提供编译日志。题面样例不受影响。首次安装或从旧版升级时执行一次即可。之后如需保留自定义显示设置，跳过此脚本。
+`authors.sql` 建立 `xmu_contest_author` 和 `xmu_problem_author`，记录个人账号创建的比赛、首次发布时间和私有题归属。个人账号在「题库 → 添加题目」中导入题目，在「比赛 → 添加比赛」选题。上传限制为 8 MB。反向代理和 PHP 的请求体限制应为 multipart 表单预留空间。
+
+题库中的公开题在所有关联的启用比赛结束并解冻后，访客可下载全部测试输入和答案，包括非样例数据。题库提交详情按原有账号权限显示源码、运行结果和逐点预览。正式比赛请使用独立的未公开数据。
+
+`display.sql` 会隐藏学校名称和校徽，关闭 DOMjudge 原生赛时提交详情中的样例运行反馈，仅在编译失败时提供编译日志。题面样例不受影响。首次安装或从旧版升级时执行一次即可。之后如需保留自定义显示设置，跳过此脚本。
 
 **Submissions** 中本人或本队提交的源码预览、复制和下载共用 DOMjudge 的 `allow_team_submission_download` 设置，包括历史提交和待判提交。`display.sql` 在该项尚未配置时将其开启，保留管理员已有的选择。可在 Jury 中关闭。
 
@@ -49,9 +50,9 @@ php tests/rating.php
 php tests/images.php "$WEBAPP"
 ```
 
-导航扩展通过 `config/packages/xmu_navigation.yaml` 加载公开页和参赛页的菜单，原生菜单文件保留。升级脚本仅清理与已发布版本内容一致的旧扩展文件。登录后可点击顶栏的姓名或队名查看资料，在 **Contests** 选择比赛或打开 **Rating**。点击比赛名进入 **Problems**，通过 **Submissions** 和 **Standings** 查看本场提交与榜单。
+导航扩展通过 `config/packages/xmu_navigation.yaml` 加载公开页和参赛页的菜单，原生菜单文件保留。升级脚本仅清理与已发布版本内容一致的旧扩展文件。登录后可点击顶栏的姓名或队名查看资料，在「比赛」选择比赛或打开「积分榜」。点击比赛名进入 **Problemset**，通过 **Home** 和 **Scoreboard** 查看赛时提交与榜单。
 
-安装时，`scripts/branding.php` 从原版 9.0.2 模板生成 `templates/xmu/` 下的 XMU Judge 模板，保留上游模板。顶栏和登录页使用像素白鹭 `images/xmu-egret.svg`，标签页使用单独绘制的 `images/xmu-egret-small.svg`。安装脚本会替换 `public/favicon.ico`，供独立题面等页面使用。若部署在子路径，浏览器仍会从域名根目录请求 `/favicon.ico`。Jury 首页的校名和校徽组合取自[厦门大学官网](https://www.xmu.edu.cn/images/logo2.png)。
+安装时，`scripts/branding.php` 从原版 9.0.2 模板生成 `templates/xmu/` 下的 XMU Judge 模板，保留上游模板。标签页图标使用 `images/xmu-egret-small.svg`。安装脚本会替换 `public/favicon.ico`，供独立题面等页面使用。若部署在子路径，浏览器仍会从域名根目录请求 `/favicon.ico`。Jury 首页的校名和校徽组合取自[厦门大学官网](https://www.xmu.edu.cn/images/logo2.png)。
 
 **已有 XMU 专用实例请跳过初始化。** 升级后，已启用的 Team 登录账号恢复提交权限。上线前请核对 **Jury → Users** 中的队伍账号，收回不用的登录权限。曾经共享过的密码应当重新设置。没有登录账号的队伍可在队伍详情中点击 **add user** 补建。原有名单、提交和成绩保留。
 
@@ -77,31 +78,33 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 ## 创建账号与开赛
 
-1. 在 **Jury → Teams** 中为每名选手创建 Solo，为每支队伍创建 Team。分别选择 “Create new user”，保存后在 **Jury → Users** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
+1. 在 **Jury → Teams** 中为每名选手创建 Individual，为每支队伍创建 Team。分别选择 “Create new user”，保存后在 **Jury → Users** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
 2. 在队伍详情中点击「管理团队成员」，或从 Jury 首页打开「团队成员与个人资料」（`/jury/xmu-members`）。从个人账号中指定 1 名队长和最多 2 名队员。同一人可以同时加入多支队伍，每队只能占一个席位。
-3. 个人赛用 Solo 账号登录，首次提交前填写学号、学院、姓名和性别。姓名、学院和性别对游客公开，学号仅本人和管理员可见。升级后，已有资料也按此范围展示。网站仅检查资料是否完整及学号是否唯一，未对接校方学籍系统。
+3. 个人赛用 Individual 账号登录，首次提交前填写学号、学院、姓名和性别。姓名、学院和性别对游客公开，学号仅本人和管理员可见。升级后，已有资料也按此范围展示。网站仅检查资料是否完整及学号是否唯一，未对接校方学籍系统。
 4. 团队赛用 Team 账号登录。点顶栏队名或团队榜单中的队名查看名单，显示队内角色和比赛昵称。更改名单不改变登录权限。要限定队长操作，请只向队长发放队伍密码，换队长时更新密码。
 5. 更换账号需先退出，再用另一个账号登录。检查个人账号和队伍账号各自只能提交到同组比赛，且不能打开对方的私有提交。原生 DOMjudge 提交 API 也使用对应账号，`team_id` 如有填写，必须与当前账号的参赛者外部 ID 一致。
 
 ## 比赛设置
 
-- 在 **Jury → Contests** 中创建比赛，选择 Solo 或 Team，再配置本场题目。同类型账号自动获得参赛资格。原生比赛 JSON 导入不支持指定这一类型，请用后台表单建赛。
+- 在 **Jury → Contests** 中创建比赛，选择 Individual 或 Team，再配置本场题目。同类型账号自动获得参赛资格。原生比赛 JSON 导入不支持指定这一类型，请用后台表单建赛。
 - 「计入赛季积分」默认不勾选。可在开赛前勾选或取消并保存。开赛时间必须晚于指定为积分赛的时间。到达开赛时间后，后台表单会锁定此选项，也不能再将开赛时间改到未来。
 - 按[官方 Judgehost 文档](https://www.domjudge.org/docs/manual/9.0/install-judgehost.html)单独部署评测机，确认 G++ 与 PyPy 3 可用。正式开赛前，请验证两种账号的参赛权限，以及提交、评测、重判、封榜和解冻流程。官方评测机尚未在目标服务器上验证。
+
+如果测试机上已有 Python Playwright 和 Chromium，可在有归档示例题的实例上运行 `python3 tests/preview.py http://127.0.0.1:3188`。把地址换成目标入口。脚本以访客身份检查导航、筛选、搜索和题号查询，不写入测试提交。
 
 ## 赛后训练
 
 安装或更新扩展前，请先执行 `scripts/practice.sql`。该脚本只创建用于标记补题提交的 `xmu_upsolve` 表，保留已有表和数据。
 
-公开比赛结束并解冻后，从 `/public/contests` 的 **Solo contests** 或 **Team contests** 中进入原比赛。旧书签 `/public/practice` 和 `/public?contests=1` 会跳转至比赛列表。超过停用时间后仍可练习，取消公开或禁用比赛会关闭入口。
+公开比赛结束并解冻后，从 `/public/contests` 按 Individual 或 Team 筛选后进入原比赛。旧书签 `/public/practice` 和 `/public?contests=1` 会跳转至比赛列表。超过停用时间后仍可练习，取消公开或禁用比赛会关闭入口。
 
-在 **Problems** 查看题面，用 **Submit** 提交补题。比赛须允许提交，题目和语言须允许提交并开启评测。**Standings** 将补题通过的题格标紫，赛时通过的题格保留原色。赛后任务使用低优先级的原生评测队列，由独立的 Judgehost 执行。赛后提交不产生比赛气球，不写入正式赛事事件流，也不影响赛时过题数、罚时或 Rating。
+在 **Problemset** 查看题面，用 **Submit** 提交补题。比赛须允许提交，题目和语言须允许提交并开启评测。补题成功后直接打开提交详情。**Home** 中单独提供本场补题记录入口，赛时榜单不显示补题标记。赛后任务使用低优先级的原生评测队列，由独立的 Judgehost 执行。赛后提交不产生比赛气球，不写入正式赛事事件流，也不影响赛时过题数、罚时或 Rating。
 
-在 **Standings** 中点击其他选手或队伍已通过的题格，可查看赛时或补题通过的源码。同一题格有多份通过记录时，点击提交号切换。只有保存了源文件的有效通过提交可供查看。
+在 **Scoreboard** 中点击其他选手或队伍已通过的题格，可查看赛时通过的源码。同一题格有多份通过记录时，点击提交号切换。只有保存了源文件的有效通过提交可供查看。
 
 只有与比赛同组且有提交权限的账号才能查看对手源码。关闭 `show_teams_submissions` 后，榜单不再提供对手的源码链接，已有链接也无法打开。
 
-上线前，用已结束并解冻的练习赛确认补题通过后原排名不变。分别用 Solo 和 Team 账号进入同组比赛，从 **Standings** 查看对手的通过代码并切换提交号。再用访客和跨组账号打开同一链接，确认无法查看源码。
+上线前，用已结束并解冻的练习赛确认补题通过后原排名不变。分别用 Individual 和 Team 账号进入同组比赛，从 **Scoreboard** 查看对手的通过代码并切换提交号。再用访客和跨组账号打开同一链接，确认无法查看源码。
 
 分别从 **Submissions** 的题格和提交行打开详情，确认同一题的多次提交按时间倒序排列，退出并用另一个账号登录后只能查看当前账号的记录。Judgehost 未连接时，新提交只会等待评测。
 
@@ -134,4 +137,4 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 在原生后台逐个导入 `problem-packages/xmu-A.zip` 至 `xmu-J.zip`。如果已经运行初始化脚本，不需要重复导入。单独导题不会启用参赛类型限制或赛季积分榜。
 
-题库共 10 道示例题，含 14 组样例和 77 组评测数据。HTML 题面保留 LaTeX 源码并内嵌 MathML。
+题库共 10 道示例题，含 14 组样例和 77 组非样例测试。HTML 题面保留 LaTeX 源码并内嵌 MathML。

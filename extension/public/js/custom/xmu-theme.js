@@ -1,0 +1,514 @@
+/* XMU Judge 轻量交互增强：UTC+8 实时时钟、比赛筛选搜索、题面样例一键复制、办赛表单快捷时长与文件回显。 */
+(() => {
+    document.addEventListener('click', event => {
+        const preset = event.target.closest('[data-xmu-duration]');
+        if (!preset) return;
+        const form = preset.closest('form');
+        const input = form?.querySelector('#contest_duration');
+        if (!input) return;
+        input.value = preset.dataset.xmuDuration;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        form.querySelectorAll('[data-xmu-duration]').forEach(btn => {
+            btn.classList.toggle('is-selected', btn === preset);
+        });
+    });
+
+    // LOJ 风格出题表单：支持「分栏编写（题目描述/输入格式/输出格式/数据范围与提示）」与「整篇 Markdown」切换，提交时自动拼装为 statement。
+    document.addEventListener('click', event => {
+        const modeBtn = event.target.closest('[data-loj-stmt-mode]');
+        if (!modeBtn) return;
+        const form = modeBtn.closest('form');
+        const mode = modeBtn.dataset.lojStmtMode;
+        if (!form) return;
+        form.dataset.stmtMode = mode;
+        form.querySelectorAll('[data-loj-stmt-mode]').forEach(btn => {
+            btn.classList.toggle('active', btn === modeBtn);
+            btn.classList.toggle('is-active', btn === modeBtn);
+            btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
+        });
+        const splitBox = form.querySelector('[data-loj-stmt-split]');
+        const rawBox = form.querySelector('[data-loj-stmt-raw]');
+        const rawField = form.querySelector('textarea[name="statement"]');
+        if (splitBox && rawBox && rawField) {
+            const isRaw = mode === 'raw';
+            if (isRaw && !rawField.value.trim()) {
+                rawField.value = composeLojStatement(form);
+            }
+            splitBox.hidden = isRaw;
+            rawBox.hidden = !isRaw;
+            rawField.required = isRaw;
+            const desc = splitBox.querySelector('[data-loj-part="description"]');
+            if (desc) desc.required = !isRaw;
+        }
+    });
+
+    function composeLojStatement(form) {
+        const get = key => (form.querySelector(`[data-loj-part="${key}"]`)?.value || '').trim();
+        const sections = [];
+        const desc = get('description');
+        const inp = get('input');
+        const out = get('output');
+        const hint = get('hint');
+        if (desc) sections.push(desc);
+        if (inp) sections.push(`## 输入格式\n\n${inp}`);
+        if (out) sections.push(`## 输出格式\n\n${out}`);
+        if (hint) sections.push(`## 数据范围与提示\n\n${hint}`);
+        return sections.join('\n\n');
+    }
+
+    document.addEventListener('submit', event => {
+        const form = event.target.closest('form[data-loj-problem-form]');
+        if (!form || form.dataset.stmtMode === 'raw') return;
+        const rawField = form.querySelector('textarea[name="statement"]');
+        if (rawField) {
+            rawField.value = composeLojStatement(form);
+        }
+    });
+
+    // 比赛管理页「在线出题 / 导入题包」面板切换。
+    document.addEventListener('click', event => {
+        const tabBtn = event.target.closest('[data-xmu-panel-tab]');
+        if (!tabBtn) return;
+        const root = tabBtn.closest('[data-xmu-tabs-root]');
+        if (!root) return;
+        const target = tabBtn.dataset.xmuPanelTab;
+        root.querySelectorAll('[data-xmu-panel-tab]').forEach(btn => {
+            const active = btn === tabBtn;
+            btn.classList.toggle('active', active);
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        root.querySelectorAll('[data-xmu-panel]').forEach(panel => {
+            panel.hidden = panel.dataset.xmuPanel !== target;
+        });
+    });
+
+    // 在线出题：动态增删测试点行，并同步 Sample 复选框下标。
+    const reindexCases = list => {
+        const rows = [...list.querySelectorAll('[data-xmu-case-row]')];
+        rows.forEach((row, idx) => {
+            const label = row.querySelector('.xmu-case-index');
+            if (label) label.textContent = `#${idx + 1}`;
+            const cb = row.querySelector('input[name="case_sample[]"]');
+            if (cb) cb.value = String(idx);
+            const del = row.querySelector('[data-xmu-remove-case]');
+            if (del) del.hidden = rows.length <= 1;
+        });
+    };
+
+    document.addEventListener('click', event => {
+        const addBtn = event.target.closest('[data-xmu-add-case]');
+        if (addBtn) {
+            const form = addBtn.closest('form');
+            const list = form?.querySelector('[data-xmu-cases-list]');
+            const first = list?.querySelector('[data-xmu-case-row]');
+            if (!list || !first) return;
+            const clone = first.cloneNode(true);
+            clone.querySelectorAll('textarea').forEach(t => { t.value = ''; });
+            const cb = clone.querySelector('input[name="case_sample[]"]');
+            if (cb) cb.checked = false;
+            list.append(clone);
+            reindexCases(list);
+            clone.querySelector('textarea')?.focus();
+            return;
+        }
+        const rmBtn = event.target.closest('[data-xmu-remove-case]');
+        if (rmBtn) {
+            const row = rmBtn.closest('[data-xmu-case-row]');
+            const list = row?.closest('[data-xmu-cases-list]');
+            if (!row || !list) return;
+            if (list.querySelectorAll('[data-xmu-case-row]').length > 1) {
+                row.remove();
+                reindexCases(list);
+            }
+        }
+    });
+
+    document.addEventListener('change', event => {
+        const input = event.target.closest('[data-xmu-dropzone] input[type="file"]');
+        if (!input) return;
+        const zone = input.closest('[data-xmu-dropzone]');
+        const label = zone.querySelector('[data-xmu-drop-label]');
+        const meta = zone.querySelector('[data-xmu-drop-meta]');
+        const file = input.files?.[0];
+        if (file) {
+            const mb = (file.size / (1024 * 1024)).toFixed(2);
+            zone.classList.add('has-file');
+            if (label) label.textContent = file.name;
+            if (meta) meta.textContent = `${mb} MB`;
+        } else {
+            zone.classList.remove('has-file');
+            if (label) label.textContent = '选择或拖拽 .zip 题包';
+            if (meta) meta.textContent = '单个压缩包 ≤ 8 MB';
+        }
+    });
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+        document.addEventListener(evtName, event => {
+            const zone = event.target.closest?.('[data-xmu-dropzone]');
+            if (zone) zone.classList.add('is-dragover');
+        });
+    });
+    ['dragleave', 'drop'].forEach(evtName => {
+        document.addEventListener(evtName, event => {
+            const zone = event.target.closest?.('[data-xmu-dropzone]');
+            if (zone) zone.classList.remove('is-dragover');
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // 初始化 YbtOJ 原版 Semantic UI 下拉组件（恢复被 Bootstrap 5 在 DOMContentLoaded 覆盖的 $.fn.dropdown）。
+        if (window.jQuery && typeof window.__suiDropdown === 'function') {
+            window.jQuery.fn.dropdown = window.__suiDropdown;
+            window.jQuery('#search_problems').dropdown({ fullTextSearch: true });
+            if (window.initProblemOrder) document.querySelectorAll('#search_problems').forEach(initProblemOrder);
+            window.jQuery('.xmu-account .ui.dropdown, .xmu-new-problem .ui.dropdown').dropdown({action: 'hide'});
+            window.jQuery('#select_category').dropdown();
+            window.jQuery('#add_problem_dropdown').dropdown();
+        }
+
+        // UTC+8 实时时钟。
+        const clockEl = document.querySelector('[data-xmu-clock]');
+        if (clockEl) {
+            let serverTime = Number(clockEl.dataset.xmuClock) * 1000;
+            let origin = performance.getEntriesByType('navigation')[0]?.responseStart || performance.now();
+            const fmtDate = new Intl.DateTimeFormat('zh-CN', {
+                timeZone: 'Asia/Shanghai',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            });
+            const fmtTime = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Shanghai',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+            });
+            const tick = () => {
+                const now = new Date(serverTime + performance.now() - origin);
+                clockEl.textContent = `${fmtDate.format(now)} ${fmtTime.format(now)}`;
+            };
+            tick();
+            window.setInterval(tick, 1000);
+            async function refreshClock() {
+                if (document.hidden || !navigator.onLine) return;
+                try {
+                    const response = await fetch(clockEl.dataset.timeUrl, {method: 'HEAD', cache: 'no-store'});
+                    const date = Date.parse(response.headers.get('Date'));
+                    if (response.ok && Number.isFinite(date)) {
+                        serverTime = date;
+                        origin = performance.now();
+                        tick();
+                    }
+                } catch { /* 断网时沿用上次同步的时间。 */ }
+            }
+            document.addEventListener('visibilitychange', refreshClock);
+            window.addEventListener('online', refreshClock);
+        }
+
+        function addCopyButton(heading, pre) {
+            const inner = document.createElement('div');
+            inner.className = 'xmu-sample-th-inner';
+            const title = document.createElement('span');
+            title.textContent = heading.textContent.trim();
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'xmu-sample-copy-btn';
+            btn.textContent = '复制';
+            btn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(pre.textContent);
+                    btn.classList.add('is-copied');
+                    btn.textContent = '已复制';
+                } catch {
+                    window.getSelection().selectAllChildren(pre);
+                    let copied = false;
+                    try { copied = document.execCommand('copy'); } catch { /* 保留选区供手动复制。 */ }
+                    if (copied) window.getSelection().removeAllRanges();
+                    btn.textContent = copied ? '已复制' : '已选中，请复制';
+                }
+                window.setTimeout(() => {
+                    btn.classList.remove('is-copied');
+                    btn.textContent = '复制';
+                }, 1600);
+            });
+            inner.append(title, btn);
+            heading.replaceChildren(inner);
+        }
+
+        // YbtOJ 题目详情页：按顶层 <h2> 拆分为原版多卡片结构，并按 ybtoj utility.js 将样例表格转为 <h4> + ui existing segment。
+        const splitContainer = document.querySelector('[data-xmu-ybtoj-split]');
+        const hostRow = splitContainer?.closest('[data-xmu-ybtoj-section-host]');
+        if (splitContainer && hostRow && hostRow.parentNode) {
+            const convertYbtOjBlocks = root => {
+                // 把双列样例表格转为 ybtoj 原版的 <h4>样例输入 N</h4> + <div class="ui existing segment"><pre><code>...</code></pre></div>
+                root.querySelectorAll('table').forEach(table => {
+                    const headers = [...table.querySelectorAll('thead tr:first-child th')];
+                    const cells = [...table.querySelectorAll('tbody tr:first-child td')];
+                    const isSampleTable = headers.length > 0 && headers.length === cells.length
+                        && cells.every(td => td.querySelector('pre'))
+                        && headers.some(th => /样例|sample/i.test(th.textContent || ''));
+                    if (isSampleTable) {
+                        const frag = document.createDocumentFragment();
+                        headers.forEach((th, idx) => {
+                            const h4 = document.createElement('h4');
+                            h4.textContent = (th.textContent || '').trim();
+                            const seg = document.createElement('div');
+                            seg.className = 'ui existing segment';
+                            const pre = document.createElement('pre');
+                            pre.style.marginTop = '0';
+                            pre.style.marginBottom = '0';
+                            const code = document.createElement('code');
+                            code.textContent = (cells[idx].querySelector('pre')?.textContent || '').replace(/\n$/, '');
+                            pre.appendChild(code);
+                            seg.appendChild(pre);
+                            addCopyButton(h4, pre);
+                            frag.append(h4, seg);
+                        });
+                        table.replaceWith(frag);
+                    } else {
+                        table.classList.add('ui', 'structured', 'celled', 'table');
+                    }
+                });
+                // 其余独立 <pre> 也按 ybtoj utility.js 套上 ui existing segment
+                root.querySelectorAll('pre').forEach(pre => {
+                    if (pre.closest('.ui.existing.segment')) return;
+                    const seg = document.createElement('div');
+                    seg.className = 'ui existing segment';
+                    pre.style.marginTop = '0';
+                    pre.style.marginBottom = '0';
+                    pre.parentNode.insertBefore(seg, pre);
+                    seg.appendChild(pre);
+                });
+                root.querySelectorAll('blockquote').forEach(bq => {
+                    const msg = document.createElement('div');
+                    msg.className = 'ui message';
+                    while (bq.firstChild) msg.appendChild(bq.firstChild);
+                    bq.replaceWith(msg);
+                });
+            };
+
+            let source = splitContainer;
+            if (source.children.length === 1 && ['MAIN', 'ARTICLE', 'SECTION', 'DIV'].includes(source.firstElementChild.tagName)) {
+                source = source.firstElementChild;
+            }
+            const directChildren = [...source.childNodes];
+            const hasH2 = directChildren.some(n => n.nodeType === 1 && n.tagName === 'H2');
+            if (hasH2) {
+                const sections = [];
+                let current = { title: '题目描述', nodes: [] };
+                directChildren.forEach(node => {
+                    if (node.nodeType === 1 && node.tagName === 'H2') {
+                        if (current.nodes.some(n => n.nodeType === 1 || (n.textContent && n.textContent.trim()))) {
+                            sections.push(current);
+                        }
+                        current = { title: node.textContent.trim(), nodes: [] };
+                    } else {
+                        current.nodes.push(node);
+                    }
+                });
+                if (current.nodes.some(n => n.nodeType === 1 || (n.textContent && n.textContent.trim()))) {
+                    sections.push(current);
+                }
+                if (sections.length > 0) {
+                    const frag = document.createDocumentFragment();
+                    sections.forEach(sec => {
+                        const row = document.createElement('div');
+                        row.className = 'row';
+                        const col = document.createElement('div');
+                        col.className = 'column';
+                        const h4 = document.createElement('h4');
+                        h4.className = 'ui top attached block header';
+                        h4.textContent = sec.title;
+                        const seg = document.createElement('div');
+                        seg.className = 'ui bottom attached segment font-content';
+                        const body = document.createElement('div');
+                        body.className = 'xmu-statement-body';
+                        sec.nodes.forEach(n => body.appendChild(n));
+                        convertYbtOjBlocks(body);
+                        seg.appendChild(body);
+                        col.append(h4, seg);
+                        row.appendChild(col);
+                        frag.appendChild(row);
+                    });
+                    hostRow.replaceWith(frag);
+                }
+            } else {
+                convertYbtOjBlocks(source);
+            }
+        }
+
+        if (typeof window.xmuRenderMath === 'function') {
+            document.querySelectorAll('.xmu-statement-body').forEach(el => window.xmuRenderMath(el));
+        }
+
+        // 题面样例表格：每个含 <pre> 的样例列添加简洁的「复制」按钮。
+        document.querySelectorAll('[data-xmu-statement] table').forEach(table => {
+            const headers = [...table.querySelectorAll('thead tr:first-child th')];
+            const cells = [...table.querySelectorAll('tbody tr:first-child td')];
+            if (!headers.length || headers.length !== cells.length) return;
+            headers.forEach((th, idx) => {
+                const pre = cells[idx]?.querySelector('pre');
+                if (pre) addCopyButton(th, pre);
+            });
+        });
+
+        // 比赛列表：分组筛选（All / Individual / Team）与实时过滤（兼容 ybtoj 单表和分节两种布局）。
+        const contestRoot = document.querySelector('.xmu-contests');
+        if (contestRoot) {
+            const filterBtns = [...contestRoot.querySelectorAll('[data-xmu-filter]')];
+            const filterLabel = contestRoot.querySelector('[data-xmu-filter-label]');
+            const searchInput = contestRoot.querySelector('[data-xmu-search]');
+            const sections = [...contestRoot.querySelectorAll('section[data-xmu-division]')];
+            const allRows = [...contestRoot.querySelectorAll('[data-xmu-contest-row]')];
+            const emptyState = contestRoot.querySelector('[data-xmu-empty]');
+            let activeFilter = 'all';
+
+            const updateFilter = () => {
+                const query = (searchInput?.value || '').trim().toLowerCase();
+                let visibleTotal = 0;
+
+                if (sections.length > 0) {
+                    sections.forEach(section => {
+                        const group = section.dataset.xmuDivision;
+                        const groupMatch = activeFilter === 'all' || activeFilter === group;
+                        const rows = [...section.querySelectorAll('[data-xmu-contest-row]')];
+                        let sectionVisible = 0;
+
+                        rows.forEach(row => {
+                            const haystack = (row.dataset.xmuSearchText || '').toLowerCase();
+                            const show = groupMatch && (!query || haystack.includes(query));
+                            row.hidden = !show;
+                            if (show) sectionVisible++;
+                        });
+
+                        const showSection = groupMatch && (sectionVisible > 0 || (!query && rows.length === 0));
+                        section.hidden = !showSection;
+                        visibleTotal += sectionVisible;
+                    });
+                } else {
+                    allRows.forEach(row => {
+                        const group = row.dataset.xmuDivision || '';
+                        const groupMatch = activeFilter === 'all' || activeFilter === group;
+                        const haystack = (row.dataset.xmuSearchText || '').toLowerCase();
+                        const show = groupMatch && (!query || haystack.includes(query));
+                        row.hidden = !show;
+                        if (show) visibleTotal++;
+                    });
+                }
+
+                if (emptyState) {
+                    emptyState.hidden = visibleTotal > 0 || (!query && activeFilter === 'all');
+                }
+            };
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.preventDefault();
+                    activeFilter = btn.dataset.xmuFilter || 'all';
+                    if (filterLabel && btn.dataset.xmuFilterText) {
+                        filterLabel.textContent = btn.dataset.xmuFilterText;
+                    }
+                    filterBtns.forEach(b => {
+                        const active = b === btn;
+                        b.classList.toggle('active', active);
+                        b.classList.toggle('is-active', active);
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                    updateFilter();
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', updateFilter);
+                document.addEventListener('keydown', e => {
+                    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                        const tag = document.activeElement?.tagName;
+                        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) {
+                            return;
+                        }
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchInput.select();
+                    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+                        searchInput.value = '';
+                        updateFilter();
+                        searchInput.blur();
+                    }
+                });
+            }
+        }
+
+        // 支持 /team/p/new#zip 直接打开「导入题目」标签页。
+        if (window.location.hash === '#zip') {
+            const zipTab = document.querySelector('[data-xmu-panel-tab="zip"]');
+            if (zipTab) zipTab.click();
+        }
+
+        // 题库列表（YbtOJ/SYZOJ 模式）：显示/隐藏分类标签开关、全部/我的筛选与实时搜索。
+        const probRoot = document.querySelector('.xmu-problemset-page');
+        if (probRoot) {
+            const tagToggle = probRoot.querySelector('[data-xmu-show-tags]');
+            if (tagToggle) {
+                const stored = window.localStorage.getItem('xmu_show_tag');
+                const showTags = stored !== '0';
+                tagToggle.checked = showTags;
+                probRoot.classList.toggle('xmu-tags-hidden', !showTags);
+                tagToggle.addEventListener('change', () => {
+                    const checked = tagToggle.checked;
+                    window.localStorage.setItem('xmu_show_tag', checked ? '1' : '0');
+                    probRoot.classList.toggle('xmu-tags-hidden', !checked);
+                });
+            }
+            const fBtns = [...probRoot.querySelectorAll('[data-xmu-prob-filter]')];
+            const search = probRoot.querySelector('[data-xmu-prob-search]');
+            const rows = [...probRoot.querySelectorAll('[data-xmu-prob-row]')];
+            const empty = probRoot.querySelector('[data-xmu-prob-empty]');
+            let mode = 'all';
+
+            const apply = () => {
+                const q = (search?.value || '').trim().toLowerCase();
+                let vis = 0;
+                rows.forEach(row => {
+                    const mineOk = mode !== 'mine' || row.dataset.xmuMine === '1';
+                    const textOk = !q || (row.dataset.xmuSearchText || '').toLowerCase().includes(q);
+                    const show = mineOk && textOk;
+                    row.hidden = !show;
+                    if (show) vis++;
+                });
+                if (empty) empty.hidden = vis > 0 || rows.length === 0;
+            };
+
+            fBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    mode = btn.dataset.xmuProbFilter || 'all';
+                    fBtns.forEach(b => {
+                        const a = b === btn;
+                        b.classList.toggle('active', a);
+                        b.classList.toggle('is-active', a);
+                        b.setAttribute('aria-pressed', a ? 'true' : 'false');
+                    });
+                    apply();
+                });
+            });
+
+            if (search) {
+                search.addEventListener('input', apply);
+                document.addEventListener('keydown', e => {
+                    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                        const tag = document.activeElement?.tagName;
+                        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+                        e.preventDefault();
+                        search.focus();
+                        search.select();
+                    } else if (e.key === 'Escape' && document.activeElement === search) {
+                        search.value = '';
+                        apply();
+                        search.blur();
+                    }
+                });
+            }
+        }
+    });
+})();

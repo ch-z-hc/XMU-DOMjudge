@@ -1,0 +1,104 @@
+{% extends 'xmu/manage/base.html.twig' %}
+{% block title %}编辑题目 - {{ entry.shortname }}. {{ problem.name }} - XMU Judge{% endblock %}
+{% block content %}
+<main class="ui main container" style="margin-top: 15px;">
+  <div class="padding">
+    <form class="ui form" method="post" action="{{ path('xmu_manage_problem_edit', {id:contest.cid, pid:problem.probid}) }}" enctype="multipart/form-data">
+      <input type="hidden" name="_token" value="{{ csrf_token('contest-edit-' ~ contest.cid ~ '-' ~ problem.probid) }}">
+
+      <div class="ui top attached tabular menu">
+        <a class="item active">编辑</a>
+        <a class="item" href="{{ path('xmu_manage_preview', {id:contest.cid, pid:problem.probid}) }}">预览</a>
+        <div class="right menu">
+          <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon"></i> 返回题目列表</a>
+        </div>
+      </div>
+
+      <div class="ui bottom attached tab segment active">
+        <div class="fields">
+          <div class="three wide field">
+            <label for="ep-id">题号</label>
+            <input id="ep-id" name="shortname" type="text" value="{{ entry.shortname }}" maxlength="16" pattern="[A-Za-z0-9_-]{1,16}" required>
+          </div>
+          <div class="eleven wide field">
+            <label for="ep-name">题目名称</label>
+            <input class="font-content" id="ep-name" name="name" type="text" value="{{ problem.name }}" maxlength="120" required>
+          </div>
+          <div class="two wide field">
+            <label for="ep-color">气球颜色</label>
+            <input id="ep-color" name="color" type="color" value="{{ entry.color|default('#3589dc') }}" style="height: 38px; padding: 4px;">
+          </div>
+        </div>
+
+        <div class="two fields" style="margin-top: 15px;">
+          <div class="field">
+            <label for="ep-tl">时间限制 (s)</label>
+            <input id="ep-tl" name="timelimit" type="number" value="{{ problem.timelimit + 0 }}" min="0.01" max="60" step="any" required>
+          </div>
+          <div class="field">
+            <label for="ep-ml">内存限制 (MB)</label>
+            <input id="ep-ml" name="memlimit" type="number" value="{{ memLimitMb }}" min="1" max="2048" step="1" required>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 15px;">
+          <label for="ep-file">替换题面文件（当前：{{ rawType ? rawType|upper : '无' }}，支持 .pdf / .html / .txt）</label>
+          <input id="ep-file" name="statement_file" type="file" accept=".pdf,.html,.txt">
+        </div>
+
+        <details class="field" style="margin-top: 15px;"{% if editableText is not null %} open{% endif %}>
+          <summary style="cursor: pointer; font-weight: bold;">在线重写题面正文（Markdown / 纯文本）</summary>
+          <div style="margin-top: 10px;">
+            <input type="hidden" name="statement_format" value="{{ rawType == 'txt' ? 'txt' : 'markdown' }}">
+            <div class="field">
+              <div class="ui checkbox">
+                <input type="checkbox" name="update_statement" value="1"{% if editableText is not null %} checked{% endif %}>
+                <label>保存时覆盖原题面</label>
+              </div>
+            </div>
+            <textarea class="markdown-edit" name="statement_text" rows="10" placeholder="输入新的 Markdown / 纯文本题面…">{{ editableText ?? '' }}</textarea>
+          </div>
+        </details>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button type="submit" class="ui labeled submit icon blue button"><i class="icon edit"></i> 提交</button>
+          <a href="{{ path('xmu_manage_show', {id:contest.cid}) }}" class="ui labeled icon button"><i class="angle left icon"></i> 返回</a>
+        </div>
+      </div>
+    </form>
+
+    <div style="margin-top: 25px;">
+      <h4 class="ui top attached block header">测试点信息（{{ tcRows|length }}）</h4>
+      <div class="ui bottom attached segment">
+        {% if tcRows|length > 0 %}
+          <table class="ui very basic center aligned table">
+            <thead>
+              <tr>
+                <th class="one wide">#</th>
+                <th class="two wide">类型</th>
+                <th>输入大小</th>
+                <th>输出大小</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for tc in tcRows %}
+              <tr>
+                <td><b>{{ tc.ranknumber }}</b></td>
+                <td><span class="ui tiny {{ tc.sample ? 'blue' : '' }} label">{{ tc.sample ? '样例' : '测试点' }}</span></td>
+                <td>{{ tc.in_size|default(0)|printSize }}</td>
+                <td>{{ tc.out_size|default(0)|printSize }}</td>
+                <td>{{ tc.description|default('—') }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p style="text-align: center; color: #999; margin: 1rem 0;">暂无测试点。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

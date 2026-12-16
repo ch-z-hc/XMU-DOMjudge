@@ -1,3 +1,33 @@
+// 浏览器可直接恢复整页快照，跳过服务器。只记录登录状态的变化，不保存账号或会话信息。
+let xmuPageState;
+window.addEventListener('pageshow', event => {
+    const account = document.querySelector('.xmu-navigation .xmu-account');
+    if (!account && !document.getElementById('loginform')) return;
+    const key = 'xmu.loginState';
+    const state = account?.querySelector('a[href*="/logout"]') ? 'in:' : 'out:';
+    try {
+        const current = localStorage.getItem(key);
+        if (!event.persisted) {
+            xmuPageState = current?.startsWith(state) ? current : state + Date.now();
+            if (current !== xmuPageState) localStorage.setItem(key, xmuPageState);
+            return;
+        }
+        if (current && current === xmuPageState) {
+            document.body.style.visibility = '';
+            return;
+        }
+    } catch {
+        if (!event.persisted) return;
+    }
+    // 用 GET 重新验证，避免重发上一页的表单。
+    location.replace(location.pathname + location.search);
+});
+window.addEventListener('pagehide', event => {
+    if (event.persisted && document.querySelector('.xmu-navigation, #loginform')) {
+        document.body.style.visibility = 'hidden';
+    }
+});
+
 document.addEventListener('click', async event => {
     const link = event.target.closest('.modal [data-xmu-version]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -34,14 +64,20 @@ document.addEventListener('click', async event => {
     if (!button) return;
     const content = button.closest('.xmu-source').querySelector('pre:not([hidden]) code');
     const label = button.querySelector('span');
+    let copied = false;
     try {
         await navigator.clipboard.writeText(content.textContent);
-        label.textContent = '已复制';
+        copied = true;
     } catch {
-        window.getSelection().selectAllChildren(content);
-        label.textContent = '已选中，请手动复制';
+        // 校园网 HTTP 下 Clipboard API 可能不可用。
+        window.getSelection()?.selectAllChildren(content);
+        try { copied = document.execCommand('copy'); } catch { /* 保留选区供手动复制。 */ }
+        if (copied) window.getSelection()?.removeAllRanges();
     }
-    setTimeout(() => { label.textContent = '复制'; }, 2200);
+    label.textContent = copied ? '已复制' : '已选中，请复制';
+    window.setTimeout(() => {
+        label.textContent = button.closest('.xmu-submission-detail') ? '复制代码' : '复制';
+    }, 1800);
 });
 
 // 公开榜的提交记录由 DOMjudge 异步插入，接口使用语言 ID。
@@ -69,6 +105,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     formatPublicLanguages(document.querySelector('#submission-list-item')?.closest('[data-submissions-url]'));
 });
+// 服务器确认入队后才离开当前页面。网络错误时不自动重试，避免重复提交。
+async function xmuPostSubmission(form, send, message) {
+    if (send.disabled) return;
+    message('');
+    send.disabled = true;
+    send.dataset.xmuSending = '1';
+    send.classList.add('loading');
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), 45000);
+    let accepted = false;
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'},
+            body: new FormData(form), signal: timeout.signal
+        });
+        if (response.status === 413) {
+            message('上传内容超过服务器限制，请缩小文件后重试。');
+            return;
+        }
+        if (response.redirected || response.status === 401) {
+            message('登录已过期。请先复制代码，再重新登录。');
+            return;
+        }
+        if (response.status === 403 && !response.headers.get('content-type')?.includes('json')) {
+            message('当前账号无法提交，请先复制代码，再检查登录状态和参赛组别。');
+            return;
+        }
+        const data = await response.json();
+        if (response.ok && data.url) {
+            accepted = true;
+            location.assign(data.url);
+        } else {
+            message(data.error || '提交未成功，请检查登录状态和提交设置。');
+        }
+    } catch {
+        message('未能确认提交结果。请在新标签页查看提交记录，确认后再重试。');
+    } finally {
+        clearTimeout(timer);
+        if (!accepted) {
+            send.disabled = false;
+            delete send.dataset.xmuSending;
+            send.classList.remove('loading');
+        }
+    }
+}
+
+window.addEventListener('pageshow', () => {
+    for (const send of document.querySelectorAll('[data-xmu-sending]')) {
+        send.disabled = false;
+        delete send.dataset.xmuSending;
+        send.classList.remove('loading');
+    }
+});
+
 // DOMjudge 从同一个文件控件读取源码并生成提交确认。切换到粘贴时暂存原文件。
 const practiceDrafts = new WeakMap();
 function syncPracticeSource(event) {
@@ -108,6 +198,41 @@ function syncPracticeSource(event) {
 }
 document.addEventListener('input', syncPracticeSource);
 document.addEventListener('change', syncPracticeSource);
+
+function practiceMessage(form, text) {
+    const notice = form.querySelector('[data-xmu-submit-error]');
+    notice.hidden = !text;
+    notice.textContent = text;
+    if (text) notice.scrollIntoView({block: 'nearest'});
+}
+
+// 原生确认框会读取第一个文件。先确认粘贴的代码已转换为源文件，再执行确认流程。
+document.addEventListener('submit', event => {
+    const form = event.target;
+    const fieldset = form.querySelector('.xmu-practice-source[data-xmu-limit]');
+    if (!fieldset) return;
+    const files = Array.from(form.querySelector('#submit_problem_code').files);
+    const limit = Number(fieldset.dataset.xmuLimit);
+    let error = '';
+    if (!files.length || files.some(file => !file.size)) {
+        error = '请选择语言，并粘贴代码或上传非空源文件。';
+    } else if (files.reduce((total, file) => total + file.size, 0) > limit * 1024) {
+        error = '源代码超过 ' + limit + ' KiB，请缩小后再提交。';
+    }
+    practiceMessage(form, error);
+    if (error) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+}, true);
+
+// 在 body 上的 DOMjudge 确认框之后处理，尊重取消操作。赛时提交仍完全由原生表单处理。
+document.addEventListener('submit', event => {
+    const form = event.target;
+    if (event.defaultPrevented || !form.querySelector('[data-xmu-submit-error]')) return;
+    event.preventDefault();
+    xmuPostSubmission(form, form.querySelector('button[type=submit]'), text => practiceMessage(form, text));
+});
 
 // Submissions 的题格与下方提交表共用同一批可见记录。局部刷新后再取当前表格。
 document.addEventListener('click', event => {

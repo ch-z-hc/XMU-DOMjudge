@@ -1,0 +1,121 @@
+{% extends teamView ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}提交记录 - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+{% block content %}
+{% set statusMap = {
+    'correct': {cls: 'accepted', label: 'Accepted', icon: 'checkmark'},
+    'wrong-answer': {cls: 'wrong_answer', label: 'Wrong Answer', icon: 'remove'},
+    'timelimit': {cls: 'time_limit_exceeded', label: 'Time Limit Exceeded', icon: 'clock'},
+    'run-error': {cls: 'runtime_error', label: 'Runtime Error', icon: 'bomb'},
+    'compiler-error': {cls: 'compile_error', label: 'Compile Error', icon: 'code'},
+    'output-limit': {cls: 'output_limit_exceeded', label: 'Output Limit Exceeded', icon: 'print'},
+    'no-output': {cls: 'wrong_answer', label: 'No Output', icon: 'remove'},
+    'too-late': {cls: 'skipped', label: 'Too Late', icon: 'ban'}
+} %}
+<main class="ui main container xmu-submission-list">
+  <div class="padding">
+    <form action="{{ path('xmu_submissions') }}" class="ui small form xmu-submission-filters" method="get">
+      {% if form.practice %}
+        <input type="hidden" name="practice" value="{{ form.practice }}">
+        <a href="{{ path('xmu_after_view', {cid:form.practice}) }}">本场补题</a>
+      {% endif %}
+      <label>题目
+        <input name="problem_id" type="text" placeholder="题号" value="{{ form.problem_id }}" aria-invalid="{{ invalidPid ? 'true' : 'false' }}">
+      </label>
+      {% if form.mine %}
+        <input type="hidden" name="mine" value="1">
+      {% else %}
+        <label>提交者
+          <input name="submitter" type="text" value="{{ form.submitter }}">
+        </label>
+      {% endif %}
+      <label>语言
+        <select name="language">
+          <option value="">不限</option>
+          {% for lang in languages %}
+            <option value="{{ lang.langid }}" {{ form.language == lang.langid ? 'selected' }}>{{ lang.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>状态
+        <select name="status">
+          <option value="">不限</option>
+          {% for key, status in statusMap|merge({pending: {label: 'Pending'}}) %}
+            <option value="{{ key }}" {{ form.status == key ? 'selected' }}>{{ status.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="ui small button" type="submit">查询</button>
+      {% if myTeamId %}
+        <a class="ui small blue button" href="{{ path('xmu_submissions', form|merge({mine: form.mine ? null : 1, submitter: null, practice: null})) }}">{{ form.mine ? '全部提交' : '我的提交' }}</a>
+      {% endif %}
+      {% if isFiltered %}<a href="{{ path('xmu_submissions') }}">重置</a>{% endif %}
+    </form>
+    {% if invalidPid %}<p role="alert">题号格式不正确，请输入数字，例如 12 或 #12。</p>{% endif %}
+    {% include 'xmu/partials/judge_notice.html.twig' %}
+
+    {% if items is not empty %}
+      <table class="ui very basic center aligned table">
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>题目</th>
+            <th>状态</th>
+            <th>语言</th>
+            <th>提交者</th>
+            <th>提交时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            {% set st = item.result ? (statusMap[item.result]|default({cls: 'unknown', label: item.result, icon: 'question'})) : {cls: 'waiting', label: 'Pending', icon: 'hourglass half'} %}
+            {% set isMine = isAdmin|default(false) or (myTeamId and myTeamId == item.teamid) %}
+            <tr>
+              <td data-label="编号">
+                {% if isMine %}
+                  <a href="{{ path('xmu_problemset_submission', {pid: item.probid, submitId: item.submitid}) }}"><b>#{{ item.submitid }}</b></a>
+                {% else %}
+                  <b>#{{ item.submitid }}</b>
+                {% endif %}
+              </td>
+              <td data-label="题目">
+                <a href="{{ path('xmu_problemset_show', {pid: item.probid}) }}">#{{ item.probid }}. {{ item.prob_name }}</a>
+              </td>
+              <td data-label="状态">
+                {% if isMine %}
+                  <a href="{{ path('xmu_problemset_submission', {pid: item.probid, submitId: item.submitid}) }}">
+                    <span class="status {{ st.cls }}"><i class="{{ st.icon }} icon"></i> <b>{{ st.label }}</b></span>
+                  </a>
+                {% else %}
+                  <span class="status {{ st.cls }}"><i class="{{ st.icon }} icon"></i> <b>{{ st.label }}</b></span>
+                {% endif %}
+              </td>
+              <td data-label="语言">{{ item.lang_name }}</td>
+              <td data-label="提交者">{{ item.team_name }}</td>
+              <td data-label="提交时间">{{ item.submittime|printtime('Y-m-d H:i:s') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="ui placeholder segment">
+        <div class="ui icon header">
+          <i class="{{ isFiltered ? 'search' : 'file' }} icon" style="margin-bottom: 20px;"></i>
+          {{ isFiltered ? '找不到符合条件的提交' : '暂无提交' }}
+        </div>
+      </div>
+    {% endif %}
+    {% if page > 1 or hasNext %}
+      <nav class="ui center aligned basic segment" aria-label="提交记录分页">
+        {% if page > 1 %}<a class="ui small button" rel="prev" href="{{ path('xmu_submissions', form|merge({page: page - 1})) }}">上一页</a>{% endif %}
+        <span>第 {{ page }} 页</span>
+        {% if hasNext %}<a class="ui small button" rel="next" href="{{ path('xmu_submissions', form|merge({page: page + 1})) }}">下一页</a>{% endif %}
+      </nav>
+    {% endif %}
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

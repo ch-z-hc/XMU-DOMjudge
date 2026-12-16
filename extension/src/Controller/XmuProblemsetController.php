@@ -1,0 +1,1039 @@
+<?php declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Entity\{Contest, Problem, ProblemStatementContent, Team, User};
+use App\Form\Type\ProblemUploadType;
+use App\Service\{DOMJudgeService, XmuPractice, XmuProblemArchive};
+use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\{Request, Response, StreamedResponse};
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use ZipArchive;
+
+final class XmuProblemsetController extends AbstractController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly Connection $db,
+        private readonly XmuPractice $practice,
+        private readonly DOMJudgeService $dj,
+    ) {}
+
+    private function isAdmin(): bool
+    {
+        return $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_JURY');
+    }
+
+    private function soloUid(Request $request): ?int
+    {
+        if ($this->isAdmin()) {
+            $user = $this->getUser();
+            return $user instanceof User ? $user->getUserid() : null;
+        }
+        $state = $request->attributes->get('xmu');
+        if (($state['category'] ?? null) === 'xmu-solo' && !empty($state['userId'])) {
+            return (int)$state['userId'];
+        }
+        return null;
+    }
+
+    private function adminSubmitTeam(User $user): ?Team
+    {
+        return $user->getTeam() ?? $this->em->getRepository(Team::class)->findOneBy(['externalid' => 'domjudge']);
+    }
+
+    private function requireSoloUid(Request $request): int
+    {
+        return $this->soloUid($request) ?? throw $this->createAccessDeniedException('请使用个人账号管理题库题目。');
+    }
+
+    private function problemAccess(Request $request, ?int $onlyPid = null): array
+    {
+        $uid = $this->soloUid($request);
+        $jury = $this->isGranted('ROLE_JURY');
+        $team = $request->attributes->get('xmu') ? $this->dj->getUser()?->getTeam() : null;
+
+        $teamCategory = $team?->getCategory()?->getExternalid();
+        $archive = $this->practice->archive(onlyPid: $onlyPid);
+        $entries = $this->practice->archiveProblems($archive, $onlyPid);
+        $publicMeta = [];
+        foreach ($archive as $cid => $contest) {
+            $cats = $contest->getTeamCategories();
+            $div = $cats->count() === 1 ? $cats->first()->getExternalid() : null;
+            foreach ($entries[$cid] ?? [] as $pid => $shortname) {
+                $matchesUser = $teamCategory !== null && $div === $teamCategory;
+                if (!isset($publicMeta[$pid]) || ($matchesUser && !$publicMeta[$pid]['matched'])) {
+                    $publicMeta[$pid] = [
+                        'contest' => $contest,
+                        'shortname' => $shortname,
+                        'division' => $div,
+                        'matched' => $matchesUser,
+                    ];
+                }
+            }
+        }
+
+        $authored = [];
+        if ($uid !== null) {
+            $sql = 'SELECT probid FROM xmu_problem_author WHERE userid = ?'
+                . ' UNION SELECT cp.probid FROM xmu_contest_author a JOIN contestproblem cp ON cp.cid = a.cid WHERE a.userid = ?';
+            $params = [$uid, $uid];
+            if ($onlyPid !== null) {
+                $sql = "SELECT probid FROM ($sql) owned WHERE probid = ?";
+                $params[] = $onlyPid;
+            }
+            foreach ($this->db->fetchFirstColumn($sql, $params) as $p) {
+                $authored[(int)$p] = true;
+            }
+        }
+
+        $pids = array_keys($publicMeta + $authored);
+        if ($onlyPid !== null) {
+            $pids = $jury || isset($publicMeta[$onlyPid]) || isset($authored[$onlyPid]) ? [$onlyPid] : [];
+        } elseif ($jury) {
+            foreach ($this->db->fetchFirstColumn('SELECT probid FROM problem ORDER BY probid ASC') as $p) {
+                $pids[] = (int)$p;
+            }
+            $pids = array_values(array_unique($pids));
+        }
+        return [$pids, $publicMeta, $authored];
+    }
+
+    /**
+     * 计算所有公开题库题（来自已结束并解冻的公开比赛）与当前作者的私有题。
+     *
+     * @return array<int, array{
+     *     probid: int,
+     *     name: string,
+     *     timelimit: float,
+     *     memlimit: int,
+     *     statementType: ?string,
+     *     public: bool,
+     *     mine: bool,
+     *     sourceContest: ?Contest,
+     *     sourceShortname: ?string,
+     *     sourceDivision: ?string,
+     *     sampleCount: int,
+     *     testCount: int,
+     *     acCount: int,
+     *     subCount: int,
+     *     userStatus: string
+     * }>
+     */
+    private function visibleProblems(Request $request, ?int $onlyPid = null): array
+    {
+        [$pids, $publicMeta, $authored] = $this->problemAccess($request, $onlyPid);
+        $teamId = $request->attributes->get('xmu') ? $this->dj->getUser()?->getTeam()?->getTeamid() : null;
+        if (!$pids) {
+            return [];
+        }
+        sort($pids);
+
+        $ph = implode(',', array_fill(0, count($pids), '?'));
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT p.probid, p.name, p.timelimit, p.memlimit, p.problemstatement_type,
+                    (SELECT COUNT(*) FROM testcase t WHERE t.probid = p.probid AND t.deleted = 0) AS test_cnt,
+                    (SELECT COUNT(*) FROM testcase t WHERE t.probid = p.probid AND t.deleted = 0 AND t.sample = 1) AS sample_cnt
+               FROM problem p
+              WHERE p.probid IN ($ph)
+              ORDER BY p.probid ASC",
+            $pids
+        );
+
+        $subStats = [];
+        foreach ($this->db->fetchAllAssociative(
+            "SELECT s.probid, COUNT(*) AS sub_cnt,
+                    SUM(CASE WHEN j.result = 'correct' THEN 1 ELSE 0 END) AS ac_cnt
+               FROM submission s
+               LEFT JOIN judging j ON j.submitid = s.submitid AND j.valid = 1
+              WHERE s.probid IN ($ph) AND s.valid = 1
+              GROUP BY s.probid",
+            $pids
+        ) as $s) {
+            $subStats[(int)$s['probid']] = [(int)$s['ac_cnt'], (int)$s['sub_cnt']];
+        }
+
+        $myStatus = [];
+        if ($teamId !== null) {
+            foreach ($this->db->fetchAllAssociative(
+                "SELECT s.probid,
+                        MAX(CASE WHEN j.result = 'correct' THEN 1 ELSE 0 END) AS solved,
+                        MAX(CASE WHEN j.result IS NULL OR j.result = '' THEN 1 ELSE 0 END) AS pending
+                   FROM submission s
+                   LEFT JOIN judging j ON j.submitid = s.submitid AND j.valid = 1
+                  WHERE s.probid IN ($ph) AND s.teamid = ? AND s.valid = 1
+                  GROUP BY s.probid",
+                array_merge($pids, [$teamId])
+            ) as $ms) {
+                $myStatus[(int)$ms['probid']] = $ms['solved'] ? 'ac' : ($ms['pending'] ? 'pending' : 'tried');
+            }
+        }
+
+        $result = [];
+        foreach ($rows as $r) {
+            $pid = (int)$r['probid'];
+            $pub = $publicMeta[$pid] ?? null;
+            [$ac, $sub] = $subStats[$pid] ?? [0, 0];
+            $result[$pid] = [
+                'probid' => $pid,
+                'name' => (string)$r['name'],
+                'timelimit' => (float)$r['timelimit'],
+                'memlimit' => (int)($r['memlimit'] ?? 262144),
+                'statementType' => $r['problemstatement_type'] ?: null,
+                'public' => $pub !== null,
+                'mine' => isset($authored[$pid]),
+                'sourceContest' => $pub['contest'] ?? null,
+                'sourceShortname' => $pub['shortname'] ?? null,
+                'sourceDivision' => $pub['division'] ?? null,
+                'sampleCount' => (int)$r['sample_cnt'],
+                'testCount' => (int)$r['test_cnt'],
+                'acCount' => $ac,
+                'subCount' => $sub,
+                'userStatus' => $myStatus[$pid] ?? '',
+            ];
+        }
+        return $result;
+    }
+
+    /** @return array{Problem, bool, bool} [problem, canEdit, canDelete] */
+    private function checkOwnedEditable(Request $request, int $pid, bool $requireEditable = false): array
+    {
+        $uid = $this->soloUid($request);
+        $problem = $this->em->find(Problem::class, $pid);
+        if (!$problem) {
+            throw $this->createNotFoundException();
+        }
+        $isAuthor = false;
+        if ($uid !== null) {
+            $isAuthor = (bool)$this->db->fetchOne('SELECT 1 FROM xmu_problem_author WHERE probid = ? AND userid = ?', [$pid, $uid])
+                || (bool)$this->db->fetchOne(
+                    'SELECT 1 FROM xmu_contest_author a JOIN contestproblem cp ON cp.cid = a.cid WHERE cp.probid = ? AND a.userid = ?',
+                    [$pid, $uid]
+                );
+        }
+        $lockedByContest = (bool)$this->db->fetchOne(
+            'SELECT 1 FROM contestproblem cp
+               JOIN contest c ON c.cid = cp.cid
+               LEFT JOIN xmu_contest_author a ON a.cid = c.cid
+               LEFT JOIN xmu_rated_contest r ON r.cid = c.cid
+              WHERE cp.probid = ? AND (c.enabled = 1 OR c.is_locked = 1 OR a.published_at IS NOT NULL OR r.cid IS NOT NULL)',
+            [$pid]
+        );
+        $hasSubs = (bool)$this->db->fetchOne('SELECT 1 FROM submission WHERE probid = ? LIMIT 1', [$pid]);
+        $boundCount = (int)$this->db->fetchOne('SELECT COUNT(*) FROM contestproblem WHERE probid = ?', [$pid]);
+        if ($this->isAdmin()) {
+            $canEdit = true;
+            $canDelete = !$hasSubs && $boundCount === 0;
+        } else {
+            $canEdit = $isAuthor && !$lockedByContest && !$hasSubs;
+            $canDelete = $canEdit && $boundCount === 0;
+        }
+        if ($requireEditable && !$canEdit) {
+            throw new ConflictHttpException('该题目已绑定到已发布比赛或无编辑权限。');
+        }
+        return [$problem, $canEdit, $canDelete];
+    }
+
+    #[Route('/public/p', name: 'xmu_problemset', methods: ['GET'])]
+    public function index(Request $request): Response
+    {
+        $problems = $this->visibleProblems($request);
+        $uid = $this->soloUid($request);
+        $team = $request->attributes->get('xmu') ? $this->dj->getUser()?->getTeam() : null;
+        $mineCount = count(array_filter($problems, static fn($p) => $p['mine']));
+        return $this->render('xmu/problemset/index.html.twig', [
+            'problems' => $problems,
+            'teamView' => $team !== null,
+            'canAdd' => $uid !== null,
+            'mineCount' => $mineCount,
+            'showStatus' => $team !== null,
+        ]);
+    }
+
+    #[Route('/public/p/{pid<\d+>}', name: 'xmu_problemset_show', methods: ['GET'])]
+    public function show(Request $request, int $pid): Response
+    {
+        $meta = $this->visibleProblems($request, $pid)[$pid] ?? throw $this->createNotFoundException();
+        [$problem, $canEdit, $canDelete] = $this->checkOwnedEditable($request, $pid, false);
+
+        if ($request->query->getBoolean('raw')) {
+            if (!$problem->getProblemstatementType()) {
+                throw $this->createNotFoundException();
+            }
+            $response = $problem->getProblemStatementStreamedResponse();
+            $response->headers->set('Cache-Control', 'private, no-store');
+            return $response;
+        }
+
+        $state = $request->attributes->get('xmu');
+        $user = $this->getUser();
+        $isAdmin = $this->isAdmin();
+        $team = $state && $user instanceof User ? $user->getTeam() : null;
+        $submitTeam = $isAdmin && $user instanceof User ? $this->adminSubmitTeam($user) : $team;
+        $sourceContest = $meta['sourceContest'];
+        $canSubmit = false;
+        $languages = [];
+        $defaultLang = '';
+        if ($sourceContest && $submitTeam && $user instanceof User && $user->getEnabled() && $submitTeam->getEnabled()
+            && $sourceContest->getAllowSubmit()
+            && ($isAdmin || (!empty($state['canSubmit']) && $team?->getCategory()?->getExternalid() === $meta['sourceDivision']))) {
+            $cp = $this->practice->problems($sourceContest)[$pid] ?? null;
+            if ($cp && $cp->getAllowJudge()) {
+                $languages = array_values($this->practice->languages($cp));
+                $canSubmit = $languages !== [];
+            }
+        }
+
+        if ($languages !== []) {
+            $langIds = array_map(static fn($l) => $l->getLangid(), $languages);
+            $lastLang = $this->db->fetchOne(
+                'SELECT langid FROM submission WHERE probid = ? AND teamid = ? AND valid = 1
+                  ORDER BY submittime DESC, submitid DESC LIMIT 1',
+                [$pid, $submitTeam->getTeamid()]
+            );
+            if ($lastLang && in_array($lastLang, $langIds, true)) {
+                $defaultLang = (string)$lastLang;
+            } elseif (in_array('cpp', $langIds, true)) {
+                $defaultLang = 'cpp';
+            } else {
+                $defaultLang = $langIds[0];
+            }
+        }
+
+        $samplesUrl = null;
+        if (!$problem->isInteractiveProblem() && $meta['sampleCount'] > 0) {
+            $samplesUrl = $this->generateUrl('xmu_problemset_samples', ['pid' => $pid]);
+        }
+
+        return $this->render('xmu/problemset/show.html.twig', [
+            'teamView' => $team !== null,
+            'problem' => $problem,
+            'meta' => $meta,
+            'statement' => XmuProblemViewController::prepareStatement($problem),
+            'rawUrl' => $this->generateUrl('xmu_problemset_show', ['pid' => $pid, 'raw' => 1]),
+            'canSubmit' => $canSubmit,
+            'languages' => $languages,
+            'defaultLang' => $defaultLang,
+            'samplesUrl' => $samplesUrl,
+            'publicData' => $this->dataReleased($pid, $meta['public']),
+            'canEdit' => $canEdit,
+            'canDelete' => $canDelete,
+            'needsProfile' => !$isAdmin && $team !== null && !empty($state['needsProfile']),
+            'loggedIn' => $user instanceof User,
+        ]);
+    }
+
+    #[Route('/public/submissions', name: 'xmu_submissions', methods: ['GET'])]
+    public function submissions(Request $request): Response
+    {
+        [$visiblePids] = $this->problemAccess($request);
+        $state = $request->attributes->get('xmu');
+        $user = $this->getUser();
+        $team = $state && $user instanceof User ? $user->getTeam() : null;
+
+        $filterPid = trim((string)$request->query->get('problem_id', ''));
+        $invalidPid = $filterPid !== '' && !preg_match('/^#?[0-9]+$/D', $filterPid);
+        $practiceId = max(0, $request->query->getInt('practice'));
+        $mine = $request->query->getBoolean('mine') || $practiceId > 0;
+        $page = max(1, min(100000000, $request->query->getInt('page', 1)));
+        $pageSize = 50;
+        $filterSubmitter = trim((string)$request->query->get('submitter', ''));
+        $filterLang = trim((string)$request->query->get('language', ''));
+        $filterStatus = trim((string)$request->query->get('status', ''));
+
+        $languages = $this->db->fetchAllAssociative(
+            'SELECT langid, name FROM language WHERE allow_submit = 1 AND allow_judge = 1 ORDER BY name ASC'
+        );
+
+        $items = [];
+        if ($visiblePids && !$invalidPid && (!$mine || $team)) {
+            $where = ['s.valid = 1', 's.probid IN (' . implode(',', array_map('intval', $visiblePids)) . ')'];
+            $params = [];
+            if ($filterPid !== '') {
+                $where[] = 's.probid = ?';
+                $params[] = (int)ltrim($filterPid, '#');
+            }
+            if ($practiceId > 0) {
+                $where[] = 's.cid = ? AND EXISTS (SELECT 1 FROM xmu_upsolve u WHERE u.submitid = s.submitid)';
+                $params[] = $practiceId;
+            }
+            if ($mine) {
+                $where[] = 's.teamid = ?';
+                $params[] = $team->getTeamid();
+            } elseif ($filterSubmitter !== '') {
+                $where[] = '(t.name LIKE ? OR t.display_name LIKE ?)';
+                $like = '%' . $filterSubmitter . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+            if ($filterLang !== '') {
+                $where[] = 's.langid = ?';
+                $params[] = $filterLang;
+            }
+            if ($filterStatus === 'pending') {
+                $where[] = '(j.result IS NULL OR j.result = \'\')';
+            } elseif ($filterStatus !== '') {
+                $where[] = 'j.result = ?';
+                $params[] = $filterStatus;
+            }
+            $sql = 'SELECT s.submitid, s.probid, p.name AS prob_name, s.langid, l.name AS lang_name,
+                           s.submittime, s.teamid, COALESCE(t.display_name, t.name) AS team_name, j.result
+                      FROM submission s
+                      JOIN problem p ON p.probid = s.probid
+                      JOIN language l ON l.langid = s.langid
+                      JOIN team t ON t.teamid = s.teamid
+                      LEFT JOIN judging j ON j.submitid = s.submitid AND j.valid = 1
+                     WHERE ' . implode(' AND ', $where) . '
+                     ORDER BY s.submittime DESC, s.submitid DESC
+                     LIMIT ' . ($pageSize + 1) . ' OFFSET ' . (($page - 1) * $pageSize);
+            $items = $this->db->fetchAllAssociative($sql, $params);
+        }
+
+        return $this->render('xmu/problemset/submissions.html.twig', [
+            'teamView' => $team !== null,
+            'isAdmin' => $this->isAdmin(),
+            'myTeamId' => $team?->getTeamid(),
+            'page' => $page,
+            'hasNext' => count($items) > $pageSize,
+            'invalidPid' => $invalidPid,
+            'items' => array_slice($items, 0, $pageSize),
+            'languages' => $languages,
+            'form' => [
+                'mine' => $mine ? 1 : null,
+                'practice' => $practiceId ?: null,
+                'problem_id' => $filterPid,
+                'submitter' => $filterSubmitter,
+                'language' => $filterLang,
+                'status' => $filterStatus,
+            ],
+            'isFiltered' => $mine || $filterPid !== '' || $filterSubmitter !== '' || $filterLang !== '' || $filterStatus !== '',
+        ]);
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/{pid<\d+>}/submit', name: 'xmu_problemset_submit', methods: ['POST'])]
+    public function submit(Request $request, int $pid): Response
+    {
+        if (!$this->isCsrfTokenValid('problemset-submit-' . $pid, (string)$request->request->get('_token'))) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json(['error' => '登录或表单已过期。请先复制代码，再刷新页面。'], 403);
+            }
+            throw $this->createAccessDeniedException('表单已过期，请刷新页面后重试。');
+        }
+        [, $publicMeta] = $this->problemAccess($request, $pid);
+        $meta = $publicMeta[$pid] ?? throw $this->createNotFoundException();
+        $sourceContest = $meta['contest'];
+        $state = $request->attributes->get('xmu');
+        $user = $this->getUser();
+        $isAdmin = $this->isAdmin();
+        $team = $state && $user instanceof User ? $user->getTeam() : null;
+        $submitTeam = $isAdmin && $user instanceof User ? $this->adminSubmitTeam($user) : $team;
+        if (!$sourceContest || !$submitTeam || !$user instanceof User || !$user->getEnabled() || !$submitTeam->getEnabled()
+            || !$sourceContest->getAllowSubmit()
+            || (!$isAdmin && (empty($state['canSubmit']) || $team?->getCategory()?->getExternalid() !== $meta['division']))) {
+            throw $this->createAccessDeniedException('当前账号无法提交该题，请确认已登录并完善资料。');
+        }
+        $cp = $this->practice->problems($sourceContest)[$pid] ?? null;
+        if (!$cp || !$cp->getAllowJudge()) {
+            throw $this->createNotFoundException('该题目未开放提交。');
+        }
+
+        $langId = trim((string)$request->request->get('language', ''));
+        $code = (string)$request->request->get('code', '');
+        $entry = trim((string)$request->request->get('entry_point', ''));
+        $file = $request->files->get('answer');
+        if (!$file instanceof UploadedFile) {
+            $file = null;
+        }
+
+        try {
+            $sid = $this->practice->withLockedContest(
+                $sourceContest,
+                fn() => $this->practice->upsolve($cp, $user, $langId, $file, $code, $entry, $isAdmin ? $submitTeam : null)
+            );
+            $url = $this->generateUrl('xmu_problemset_submission', ['pid' => $pid, 'submitId' => $sid]);
+            return $request->isXmlHttpRequest() ? $this->json(['url' => $url]) : $this->redirect($url);
+        } catch (DomainException $e) {
+            if ($request->isXmlHttpRequest()) {
+                return $this->json(['error' => $e->getMessage()], 422);
+            }
+            $this->addFlash('danger', $e->getMessage());
+            return $this->show($request, $pid)->setStatusCode(422);
+        }
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/{pid<\d+>}/submission/{submitId<\d+>}', name: 'xmu_problemset_submission', methods: ['GET'])]
+    public function submissionDetail(Request $request, int $pid, int $submitId): Response
+    {
+        [$visible, $publicMeta] = $this->problemAccess($request, $pid);
+        if (!$visible) {
+            throw $this->createNotFoundException();
+        }
+        $state = $request->attributes->get('xmu');
+        $user = $this->getUser();
+        $isAdmin = $this->isAdmin();
+        $team = $state && $user instanceof User ? $user->getTeam() : null;
+        if (!$isAdmin && !$team) {
+            throw $this->createAccessDeniedException();
+        }
+        $poll = $request->query->getBoolean('status_only');
+        $fields = $poll ? 'j.result' : 's.submitid, s.langid, l.name AS lang_name, s.submittime,
+            j.judgingid, j.result, j.output_compile, p.name, s.probid, COALESCE(t.display_name, t.name) AS team_name,
+            IF(u.submitid IS NULL, NULL, s.cid) AS practice_id';
+        $joins = $poll ? '' : ' JOIN team t ON t.teamid = s.teamid JOIN language l ON l.langid = s.langid JOIN problem p ON p.probid = s.probid
+            LEFT JOIN xmu_upsolve u ON u.submitid = s.submitid';
+        $row = $this->db->fetchAssociative(
+            "SELECT $fields FROM submission s $joins
+               LEFT JOIN judging j ON j.submitid = s.submitid AND j.valid = 1
+              WHERE s.submitid = ? AND s.probid = ? AND s.valid = 1" . ($isAdmin ? '' : ' AND s.teamid = ?'),
+            $isAdmin ? [$submitId, $pid] : [$submitId, $pid, $team->getTeamid()]
+        );
+        if (!$row) {
+            throw $this->createNotFoundException();
+        }
+        if ($poll) {
+            return $this->json(['result' => $row['result']])->setPrivate()->setMaxAge(0);
+        }
+        if (isset($row['output_compile']) && is_resource($row['output_compile'])) {
+            $row['output_compile'] = stream_get_contents($row['output_compile']) ?: '';
+        }
+        $files = $this->db->fetchAllAssociative(
+            'SELECT filename, sourcecode FROM submission_file WHERE submitid = ? ORDER BY ranknumber ASC',
+            [$submitId]
+        );
+        foreach ($files as &$f) {
+            if (isset($f['sourcecode']) && is_resource($f['sourcecode'])) {
+                $f['sourcecode'] = stream_get_contents($f['sourcecode']) ?: '';
+            }
+        }
+        unset($f);
+
+        $cases = [];
+        if ($isAdmin || $this->dataReleased($pid, isset($publicMeta[$pid]))) {
+            [$cases] = $this->loadTestcases($pid, (int)$row['judgingid']);
+        }
+        $times = array_filter(array_column($cases, 'runtime'), 'is_numeric');
+        $memory = array_filter(array_column($cases, 'memory'), 'is_numeric');
+        return $this->render('xmu/problemset/submission.html.twig', [
+            'cases' => $cases,
+            'totalMs' => $times ? (int)round(array_sum($times) * 1000) : null,
+            'peakMemory' => $memory ? max($memory) : null,
+            'sourceSize' => array_sum(array_map(static fn($f) => strlen((string)$f['sourcecode']), $files)),
+            'teamView' => true,
+            'submission' => $row,
+            'files' => $files,
+        ]);
+    }
+
+    #[Route('/public/p/{pid<\d+>}/samples.zip', name: 'xmu_problemset_samples', methods: ['GET'])]
+    public function samples(Request $request, int $pid): Response
+    {
+        [$visible] = $this->problemAccess($request, $pid);
+        if (!$visible) {
+            throw $this->createNotFoundException();
+        }
+        $rows = $this->db->fetchAllAssociative(
+            'SELECT t.ranknumber, tc.input, tc.output
+               FROM testcase t JOIN testcase_content tc ON tc.testcaseid = t.testcaseid
+              WHERE t.probid = ? AND t.deleted = 0 AND t.sample = 1 ORDER BY t.ranknumber ASC',
+            [$pid]
+        );
+        if (!$rows) {
+            throw $this->createNotFoundException();
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'xmu-smp-');
+        $zip = new ZipArchive();
+        if (!$tmp || $zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
+            throw $this->createNotFoundException();
+        }
+        $i = 0;
+        foreach ($rows as $row) {
+            ++$i;
+            $zip->addFromString("$i.in", (string)$row['input']);
+            $zip->addFromString("$i.ans", (string)$row['output']);
+        }
+        $zip->close();
+        $bytes = file_get_contents($tmp);
+        unlink($tmp);
+        return new Response($bytes ?: '', 200, [
+            'Content-Type' => 'application/zip',
+            'Content-Disposition' => "attachment; filename=\"problem-$pid-samples.zip\"",
+        ]);
+    }
+
+    /**
+     * 读取测试点列表并生成 YbtOJ 风格的输入/输出文件名和总大小。
+     *
+     * @return array{0: list<array<string, mixed>>, 1: int}
+     */
+    private function loadTestcases(int $pid, ?int $judgingId = null): array
+    {
+        // 只有已授权的提交详情需要逐点输出。单个预览最多读取 4 KiB，下载保留原始字节。
+        $preview = $judgingId !== null;
+        $fields = $preview ? ', r.runresult, r.runtime, LEFT(o.metadata, 4096) AS metadata,
+                    LEFT(tc.input, 4097) AS input_data, LEFT(tc.output, 4097) AS answer_data,
+                    LEFT(o.output_run, 4097) AS user_output, LEFT(o.output_error, 4097) AS stderr,
+                    LEFT(o.team_message, 4097) AS message' : '';
+        $joins = $preview ? 'LEFT JOIN judging_run r ON r.testcaseid = t.testcaseid AND r.judgingid = ?
+                            LEFT JOIN judging_run_output o ON o.runid = r.runid' : '';
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT t.ranknumber, t.sample, OCTET_LENGTH(tc.input) AS in_size, OCTET_LENGTH(tc.output) AS out_size
+                    $fields
+               FROM testcase t JOIN testcase_content tc ON tc.testcaseid = t.testcaseid
+               $joins
+              WHERE t.probid = ? AND t.deleted = 0 ORDER BY t.ranknumber ASC",
+            $preview ? [$judgingId, $pid] : [$pid]
+        );
+        $sampleIdx = 0;
+        $secretIdx = 0;
+        $totalSize = 0;
+        foreach ($rows as &$r) {
+            $isSample = !empty($r['sample']);
+            $base = $isSample ? 'sample' . (++$sampleIdx) : (string)(++$secretIdx);
+            $r['in_name'] = $base . '.in';
+            $r['out_name'] = $base . '.ans';
+            if ($preview) {
+                $r['memory'] = preg_match('/^memory-bytes:\s*(\d+)/m', (string)$r['metadata'], $match)
+                    ? (int)ceil((int)$match[1] / 1024) : null;
+                unset($r['metadata']);
+                foreach (['input_data', 'answer_data', 'user_output', 'stderr', 'message'] as $key) {
+                    if (isset($r[$key]) && strlen($r[$key]) > 4096) {
+                        $r[$key] = mb_strcut($r[$key], 0, 4096, 'UTF-8') . "\n…（仅预览前 4 KiB）";
+                    }
+                }
+            }
+            $totalSize += (int)($r['in_size'] ?? 0) + (int)($r['out_size'] ?? 0);
+        }
+        unset($r);
+        return [$rows, $totalSize];
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/preview-markdown', name: 'xmu_problemset_preview', methods: ['POST'])]
+    public function previewMarkdown(Request $request): Response
+    {
+        $this->requireSoloUid($request);
+        if (!$this->isCsrfTokenValid('problemset-preview', (string)$request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $source = (string)$request->request->get('s', '');
+        return new Response(XmuProblemArchive::renderMarkdownFragment($source), 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+        ]);
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/new', name: 'xmu_problemset_new', methods: ['GET', 'POST'])]
+    public function create(Request $request, XmuProblemArchive $archive): Response
+    {
+        $uid = $this->requireSoloUid($request);
+        $importForm = $this->createForm(ProblemUploadType::class);
+        $importForm->remove('contest');
+        $mode = $request->query->get('mode') === 'zip' ? 'zip' : 'online';
+        $fields = [
+            'title' => '',
+            'description' => '',
+            'input_format' => '',
+            'output_format' => '',
+            'example' => '',
+            'limit_and_hint' => '',
+        ];
+
+        if ($request->isMethod('POST')) {
+            $postMode = (string)$request->request->get('create_mode', '');
+            if ($postMode === 'online') {
+                $mode = 'online';
+                if (!$this->isCsrfTokenValid('problemset-create', (string)$request->request->get('_token'))) {
+                    throw $this->createAccessDeniedException();
+                }
+                $fields = [
+                    'title' => trim((string)($request->request->get('title') ?? $request->request->get('name', ''))),
+                    'description' => (string)$request->request->get('description', ''),
+                    'input_format' => (string)$request->request->get('input_format', ''),
+                    'output_format' => (string)$request->request->get('output_format', ''),
+                    'example' => (string)$request->request->get('example', ''),
+                    'limit_and_hint' => (string)$request->request->get('limit_and_hint', ''),
+                ];
+                try {
+                    $statement = XmuProblemArchive::composeYbtOjMarkdown(
+                        $fields['description'],
+                        $fields['input_format'],
+                        $fields['output_format'],
+                        $fields['example'],
+                        $fields['limit_and_hint'],
+                    );
+                    if ($statement === '') {
+                        $statement = trim((string)$request->request->get('statement', ''));
+                    }
+                    $spec = [
+                        'name' => $fields['title'],
+                        'timelimit' => (string)$request->request->get('timelimit', '1'),
+                        'memlimit' => (string)$request->request->get('memlimit', '256'),
+                        'statement' => $statement,
+                        'cases' => [],
+                        'allowPlaceholderCase' => true,
+                        'skipAutoSampleSection' => true,
+                    ];
+                    $problem = $this->db->transactional(function () use ($uid, $spec, $archive) {
+                        $p = $archive->createOnline(null, $spec, null, $uid);
+                        $this->db->insert('xmu_problem_author', ['probid' => $p->getProbid(), 'userid' => $uid]);
+                        return $p;
+                    });
+                    $this->addFlash('success', "题目 #{$problem->getProbid()} 已创建，可点击「管理」或「测试数据」配置时空限制并上传数据包。");
+                    return $this->redirectToRoute('xmu_problemset_show', ['pid' => $problem->getProbid()]);
+                } catch (DomainException $e) {
+                    $this->addFlash('danger', $e->getMessage());
+                }
+            } else {
+                $mode = 'zip';
+                $importForm->handleRequest($request);
+                if ($importForm->isSubmitted() && $importForm->isValid()) {
+                    try {
+                        $problem = $this->db->transactional(function () use ($uid, $importForm, $archive) {
+                            $p = $archive->import($importForm->get('archive')->getData(), null, null, $uid);
+                            $this->db->insert('xmu_problem_author', ['probid' => $p->getProbid(), 'userid' => $uid]);
+                            return $p;
+                        });
+                        $this->addFlash('success', "题包已导入为题目 #{$problem->getProbid()}。");
+                        return $this->redirectToRoute('xmu_problemset_show', ['pid' => $problem->getProbid()]);
+                    } catch (DomainException $e) {
+                        $this->addFlash('danger', $e->getMessage());
+                    }
+                } else {
+                    $this->addFlash('danger', '请选择有效的 ZIP 题包后重新导入。');
+                }
+            }
+        }
+
+        if ($mode === 'zip') {
+            return $this->render('xmu/problemset/new.html.twig', [
+                'teamView' => true,
+                'importForm' => $importForm->createView(),
+            ]);
+        }
+
+        return $this->render('xmu/problemset/edit.html.twig', [
+            'teamView' => true,
+            'isNew' => true,
+            'problem' => null,
+            'formAction' => $this->generateUrl('xmu_problemset_new'),
+            'csrfIntent' => 'problemset-create',
+            'fields' => $fields,
+        ]);
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/{pid<\d+>}/edit', name: 'xmu_problemset_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, int $pid): Response
+    {
+        $this->requireSoloUid($request);
+        [$problem] = $this->checkOwnedEditable($request, $pid, true);
+        $fields = ['title' => $problem->getName()] + XmuProblemArchive::extractYbtOjSections($problem);
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid("problemset-edit-$pid", (string)$request->request->get('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+            $fields = [
+                'title' => trim((string)($request->request->get('title') ?? $request->request->get('name', ''))),
+                'description' => (string)$request->request->get('description', ''),
+                'input_format' => (string)$request->request->get('input_format', ''),
+                'output_format' => (string)$request->request->get('output_format', ''),
+                'example' => (string)$request->request->get('example', ''),
+                'limit_and_hint' => (string)$request->request->get('limit_and_hint', ''),
+            ];
+            try {
+                $this->db->transactional(function () use ($request, $pid, $fields) {
+                    [$problem] = $this->checkOwnedEditable($request, $pid, true);
+                    $name = $fields['title'];
+                    if ($name === '' || mb_strlen($name) > 120 || !mb_check_encoding($name, 'UTF-8') || preg_match('/[\x00-\x1f<>]/', $name)) {
+                        throw new DomainException('请填写有效的题目标题（最多 120 个字符）。');
+                    }
+                    $problem->setName($name);
+
+                    $markdown = XmuProblemArchive::composeYbtOjMarkdown(
+                        $fields['description'],
+                        $fields['input_format'],
+                        $fields['output_format'],
+                        $fields['example'],
+                        $fields['limit_and_hint'],
+                    );
+                    if ($markdown !== '') {
+                        if (!mb_check_encoding($markdown, 'UTF-8') || strlen($markdown) > 2 * 1024 * 1024) {
+                            throw new DomainException('题面内容须为有效的 UTF-8 文本且不超过 2 MB。');
+                        }
+                        $content = $problem->getProblemStatementContent() ?? (new ProblemStatementContent())->setProblem($problem);
+                        $content->setContent(XmuProblemArchive::renderMarkdownHtml($markdown));
+                        $problem->setProblemstatementType('html')->setProblemStatementContent($content);
+                        $this->em->persist($content);
+                    }
+                    $this->em->flush();
+                });
+                $this->addFlash('success', '题目已保存。');
+                return $this->redirectToRoute('xmu_problemset_show', ['pid' => $pid]);
+            } catch (DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+            }
+        }
+
+        return $this->render('xmu/problemset/edit.html.twig', [
+            'teamView' => true,
+            'isNew' => false,
+            'problem' => $problem,
+            'formAction' => $this->generateUrl('xmu_problemset_edit', ['pid' => $pid]),
+            'csrfIntent' => "problemset-edit-$pid",
+            'fields' => $fields,
+        ]);
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/{pid<\d+>}/manage', name: 'xmu_problemset_manage', methods: ['GET', 'POST'])]
+    public function manage(Request $request, int $pid, XmuProblemArchive $archive): Response
+    {
+        $this->requireSoloUid($request);
+        [$problem] = $this->checkOwnedEditable($request, $pid, true);
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid("problemset-manage-$pid", (string)$request->request->get('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+            try {
+                $this->db->transactional(function () use ($request, $pid, $archive) {
+                    [$problem] = $this->checkOwnedEditable($request, $pid, true);
+                    $timeLimitMs = $request->request->get('time_limit');
+                    $memLimitMb = $request->request->get('memory_limit');
+                    if (!is_numeric($timeLimitMs) || $timeLimitMs < 10 || $timeLimitMs > 60000
+                        || !is_numeric($memLimitMb) || $memLimitMb < 1 || $memLimitMb > 2048) {
+                        throw new DomainException('请检查时间限制（10-60000 ms）与内存限制（1-2048 MiB）。');
+                    }
+                    $problem->setTimelimit(round(((float)$timeLimitMs) / 1000.0, 3))
+                        ->setMemlimit((int)$memLimitMb * 1024);
+
+                    $file = $request->files->get('statement_file');
+                    if ($file instanceof UploadedFile) {
+                        if ($file->getSize() > 8 * 1024 * 1024) {
+                            throw new DomainException('题面文件不能超过 8 MB。');
+                        }
+                        $ext = strtolower($file->getClientOriginalExtension());
+                        if (!in_array($ext, ['pdf', 'html', 'txt'], true)) {
+                            throw new DomainException('题面文件仅支持 .pdf、.html 或 .txt。');
+                        }
+                        $bytes = file_get_contents($file->getPathname());
+                        if ($bytes === false || trim($bytes) === '') {
+                            throw new DomainException('题面文件内容为空。');
+                        }
+                        if ($ext === 'pdf' ? !str_starts_with($bytes, '%PDF-') : !mb_check_encoding($bytes, 'UTF-8')) {
+                            throw new DomainException('请上传有效的 PDF 或 UTF-8 文本/HTML 题面。');
+                        }
+                        if ($ext === 'html') {
+                            $policy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+                            $doc = '<meta http-equiv="Content-Security-Policy" content="' . $policy . '">' . $bytes;
+                            $bytes = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                                . '<iframe sandbox title="Problem statement" style="position:fixed;inset:0;width:100%;height:100%;border:0" srcdoc="'
+                                . htmlspecialchars($doc, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"></iframe>';
+                        }
+                        $content = $problem->getProblemStatementContent() ?? (new ProblemStatementContent())->setProblem($problem);
+                        $content->setContent($bytes);
+                        $problem->setProblemstatementType($ext)->setProblemStatementContent($content);
+                        $this->em->persist($content);
+                    }
+                    $this->em->flush();
+
+                    $testdataZip = $request->files->get('testdata');
+                    if ($testdataZip instanceof UploadedFile) {
+                        $archive->replaceTestdata($problem, [], $testdataZip);
+                    }
+                });
+                $this->addFlash('success', '题目设置已保存。');
+                return $this->redirectToRoute('xmu_problemset_manage', ['pid' => $pid]);
+            } catch (DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+            }
+        }
+
+        [$tcRows] = $this->loadTestcases($pid);
+        return $this->render('xmu/problemset/manage.html.twig', [
+            'teamView' => true,
+            'problem' => $problem,
+            'memLimitMb' => (int)round(($problem->getMemlimit() ?? 262144) / 1024),
+            'rawType' => strtolower((string)$problem->getProblemstatementType()),
+            'tcRows' => $tcRows,
+        ]);
+    }
+
+    private function dataReleased(int $pid, ?bool $archived = null): bool
+    {
+        $archived ??= (bool)$this->practice->archive(onlyPid: $pid);
+        if (!$archived) {
+            return false;
+        }
+        // 同一题可能在多场比赛复用，所有启用的场次都结束并解冻后再开放数据。
+        $contests = $this->em->createQueryBuilder()->select('c')->from(Contest::class, 'c')
+            ->join('c.problems', 'cp')->where('c.enabled = true AND IDENTITY(cp.problem) = :pid')
+            ->setParameter('pid', $pid)->getQuery()->getResult();
+        foreach ($contests as $contest) {
+            $phase = $contest->getFreezeData();
+            if (!$phase->stopped() || !$phase->showFinal()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    #[Route('/public/p/{pid<\d+>}/testdata', name: 'xmu_problemset_public_testdata', methods: ['GET'])]
+    public function publicTestdata(int $pid): Response
+    {
+        if (!$this->dataReleased($pid)) {
+            throw $this->createNotFoundException();
+        }
+        return $this->renderTestdata($this->em->find(Problem::class, $pid) ?? throw $this->createNotFoundException(), false);
+    }
+
+    private function requireDataDownload(Request $request, int $pid): void
+    {
+        if ($this->dataReleased($pid)) {
+            return;
+        }
+        if (!$this->soloUid($request)) {
+            throw $this->createNotFoundException();
+        }
+        $this->checkOwnedEditable($request, $pid, true);
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/{pid<\d+>}/testdata', name: 'xmu_problemset_testdata', methods: ['GET', 'POST'])]
+    public function testdata(Request $request, int $pid, XmuProblemArchive $archive): Response
+    {
+        $this->requireSoloUid($request);
+        [$problem] = $this->checkOwnedEditable($request, $pid, true);
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid("problemset-testdata-$pid", (string)$request->request->get('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+            try {
+                $testdataZip = $request->files->get('testdata_zip');
+                if (!$testdataZip instanceof UploadedFile) {
+                    throw new DomainException('请选择包含成对 .in / .out(.ans) 的 ZIP 数据包。');
+                }
+                $this->db->transactional(function () use ($request, $pid, $testdataZip, $archive) {
+                    [$problem] = $this->checkOwnedEditable($request, $pid, true);
+                    $archive->replaceTestdata($problem, [], $testdataZip);
+                });
+                $this->addFlash('success', '测试数据已更新。');
+                return $this->redirectToRoute('xmu_problemset_testdata', ['pid' => $pid]);
+            } catch (DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+            }
+        }
+
+        return $this->renderTestdata($problem, true);
+    }
+
+    private function renderTestdata(Problem $problem, bool $canEdit): Response
+    {
+        [$tcRows, $totalSize] = $this->loadTestcases($problem->getProbid());
+        return $this->render('xmu/problemset/testdata.html.twig', [
+            'canEdit' => $canEdit,
+            'problem' => $problem,
+            'tcRows' => $tcRows,
+            'totalSize' => $totalSize,
+        ]);
+    }
+
+    #[Route('/team/p/{pid<\d+>}/testdata/download', name: 'xmu_problemset_testdata_download_zip_legacy', methods: ['GET'])]
+    #[Route('/public/p/{pid<\d+>}/testdata/download', name: 'xmu_problemset_testdata_download_zip', methods: ['GET'])]
+    public function testdataDownloadZip(Request $request, int $pid): Response
+    {
+        $this->requireDataDownload($request, $pid);
+
+        $rows = $this->db->fetchAllAssociative(
+            'SELECT t.ranknumber, t.sample, tc.input, tc.output
+               FROM testcase t JOIN testcase_content tc ON tc.testcaseid = t.testcaseid
+              WHERE t.probid = ? AND t.deleted = 0 ORDER BY t.ranknumber ASC',
+            [$pid]
+        );
+        if (!$rows) {
+            throw $this->createNotFoundException();
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'xmu-td-');
+        $zip = new ZipArchive();
+        if (!$tmp || $zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
+            throw $this->createNotFoundException();
+        }
+        $sampleIdx = 0;
+        $secretIdx = 0;
+        foreach ($rows as $row) {
+            $base = !empty($row['sample']) ? 'sample' . (++$sampleIdx) : (string)(++$secretIdx);
+            $zip->addFromString("$base.in", (string)$row['input']);
+            $zip->addFromString("$base.ans", (string)$row['output']);
+        }
+        $zip->close();
+        $bytes = file_get_contents($tmp);
+        unlink($tmp);
+        return new Response($bytes ?: '', 200, [
+            'Content-Type' => 'application/zip',
+            'Content-Disposition' => "attachment; filename=\"problem-$pid-testdata.zip\"",
+        ]);
+    }
+
+    #[Route('/team/p/{pid<\d+>}/testdata/download/{rank<\d+>}/{part<in|out>}', name: 'xmu_problemset_testdata_download_file_legacy', methods: ['GET'])]
+    #[Route('/public/p/{pid<\d+>}/testdata/download/{rank<\d+>}/{part<in|out>}', name: 'xmu_problemset_testdata_download_file', methods: ['GET'])]
+    public function testdataDownloadFile(Request $request, int $pid, int $rank, string $part): Response
+    {
+        $this->requireDataDownload($request, $pid);
+
+        [$tcRows] = $this->loadTestcases($pid);
+        $filename = null;
+        foreach ($tcRows as $tc) {
+            if ((int)$tc['ranknumber'] === $rank) {
+                $filename = $part === 'in' ? $tc['in_name'] : $tc['out_name'];
+                break;
+            }
+        }
+        if ($filename === null) {
+            throw $this->createNotFoundException();
+        }
+        $col = $part === 'in' ? 'tc.input' : 'tc.output';
+        $bytes = $this->db->fetchOne(
+            "SELECT {$col} FROM testcase t JOIN testcase_content tc ON tc.testcaseid = t.testcaseid
+              WHERE t.probid = ? AND t.deleted = 0 AND t.ranknumber = ?",
+            [$pid, $rank]
+        );
+        if ($bytes === false) {
+            throw $this->createNotFoundException();
+        }
+        return new Response((string)$bytes, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    #[IsGranted(new Expression("is_granted('ROLE_TEAM') or is_granted('ROLE_JURY')"))]
+    #[Route('/team/p/{pid<\d+>}/delete', name: 'xmu_problemset_delete', methods: ['POST'])]
+    public function delete(Request $request, int $pid): Response
+    {
+        $this->requireSoloUid($request);
+        if (!$this->isCsrfTokenValid("problemset-delete-$pid", (string)$request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $this->db->transactional(function () use ($request, $pid) {
+            [$problem, , $canDelete] = $this->checkOwnedEditable($request, $pid, true);
+            if (!$canDelete) {
+                throw new ConflictHttpException('该题目仍被比赛引用，请先从草稿比赛中移除后再删除。');
+            }
+            $this->em->remove($problem);
+            $this->em->flush();
+        });
+        $this->addFlash('success', '题目已删除。');
+        return $this->redirectToRoute('xmu_problemset');
+    }
+}

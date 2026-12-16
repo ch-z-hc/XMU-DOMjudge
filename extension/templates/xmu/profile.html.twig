@@ -1,8 +1,17 @@
 {% extends 'team/base.html.twig' %}
 {% block title %}{{ team.effectiveName }} - {{ parent() }}{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
 {% block content %}
-    <div class="xmu-profile">
-        <h1 class="h4 mb-3">{{ team.effectiveName }} <small class="text-muted">{{ state.category == 'xmu-team' ? 'Team' : 'Solo' }}</small></h1>
-        {% include 'xmu/partials/profile_body.html.twig' %}
-    </div>
+    <main class="ui main container">
+      <div class="padding">
+        <div class="ui segment">
+          <h2 class="ui dividing header">{{ team.effectiveName }} <span class="ui small label">{{ xmu_divisions[state.category] }}</span></h2>
+          {% include 'xmu/partials/profile_body.html.twig' %}
+        </div>
+      </div>
+    </main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
 {% endblock %}

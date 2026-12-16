@@ -1,0 +1,48 @@
+<link rel="stylesheet" href="{{ asset('css/loj/semantic.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/loj/syntect-tomorrow.css') }}">
+<link rel="stylesheet" href="{{ asset('css/loj/style.css') }}">
+<link rel="stylesheet" href="{{ asset('css/loj/google-fonts/fira-mono.css') }}">
+<link rel="stylesheet" href="{{ asset('css/loj/google-fonts/lato.css') }}">
+<link rel="stylesheet" href="{{ asset('css/loj/google-fonts/open-sans.css') }}">
+<link rel="stylesheet" href="{{ asset('css/loj/google-fonts/exo-2.css') }}">
+{% set needsMath = app.request.attributes.get('_route') in ['xmu_problemset_show', 'xmu_problemset_new', 'xmu_problemset_edit', 'xmu_manage_problem_new', 'xmu_manage_problem_edit'] %}
+{% if needsMath %}
+<link rel="stylesheet" href="{{ asset('js/loj/katex/katex.min.css') }}">
+<script src="{{ asset('js/loj/katex/katex.min.js') }}"></script>
+<script src="{{ asset('js/loj/katex/auto-render.min.js') }}"></script>
+<script>
+window.xmuRenderMath = function (el) {
+  if (!el) return;
+  if (window.katex && typeof window.katex.render === 'function') {
+    el.querySelectorAll('math').forEach(function (math) {
+      if (math.closest('.katex')) return;
+      var ann = math.querySelector('annotation[encoding="application/x-tex"]');
+      if (!ann || !ann.textContent) return;
+      var displayMode = math.getAttribute('display') === 'block';
+      var host = document.createElement(displayMode ? 'div' : 'span');
+      window.katex.render(ann.textContent.trim(), host, {
+        displayMode: displayMode,
+        throwOnError: false
+      });
+      math.replaceWith(host);
+    });
+  }
+  if (typeof window.renderMathInElement === 'function') {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  }
+};
+</script>
+{% endif %}
+<script>
+window.__bsModal = window.jQuery && jQuery.fn.modal;
+</script>
+<script src="{{ asset('js/loj/semantic.min.js') }}"></script>
+<script>if (window.jQuery) { window.__suiDropdown = jQuery.fn.dropdown; window.__suiTab = jQuery.fn.tab; if (window.__bsModal) { jQuery.fn.semanticModal = jQuery.fn.modal; jQuery.fn.modal = window.__bsModal; } }</script>

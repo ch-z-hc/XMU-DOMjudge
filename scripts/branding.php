@@ -7,19 +7,7 @@ $wordmark = [
         "{% include 'xmu/partials/xmu_wordmark.html.twig' %}",
 ];
 $defaults = ["default('DOMjudge')" => "default('XMU Judge')"];
-// 让署名留在完整页面中，榜单局部刷新只替换比赛内容。
-$contestPages = $defaults + [
-    '{% block menu %}' => <<<'TWIG'
-{% block body %}
-    {{ parent() }}
-    <footer class="xmu-footer">
-        <strong>XMU Judge</strong> · <a href="https://www.domjudge.org/">Powered by DOMjudge</a>
-    </footer>
-{% endblock %}
-
-{% block menu %}
-TWIG,
-];
+$contestPages = $defaults;
 // 桌面榜和手机榜的原始旗帜单元格仅缩进不同。
 $flagCell = <<<'TWIG'
 <td class="scoreaf cl{{ colorClass }}">
@@ -73,17 +61,37 @@ TWIG,
 ];
 $teamPage = [
     '{% block content %}' => <<<'TWIG'
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+
 {% block content %}
     {% set profileModal = team.category.externalid|default('') in ['xmu-solo', 'xmu-team'] %}
-    {% if profileModal %}<main class="xmu-profile">{% endif %}
+    <main class="ui main container xmu-profile">
+      <div class="padding">
+        <div class="ui segment">
 TWIG,
+    '<h1 class="mt-3">' => '<h1 class="ui large dividing header text-break">',
     "{% include 'partials/team.html.twig' %}" => <<<'TWIG'
-{% include 'partials/team.html.twig' with {size: profileModal ? 12 : 4} %}
-    {% if profileModal %}</main>{% endif %}
+{% include 'partials/team.html.twig' with {size: 12} %}
+        </div>
+      </div>
+    </main>
+    {% include 'xmu/partials/loj_footer.html.twig' %}
 TWIG,
 ];
+// 站内资源与上游版本号独立，扩展更新后旧标签页也会请求新文件。
+$assets = glob(__DIR__ . '/../extension/public/{js,css}/custom/*.{js,css}', GLOB_BRACE);
+$revision = substr(hash('sha256', implode('', array_map(static fn($path) => hash_file('sha256', $path), $assets))), 0, 12);
 $changes = [
     'base' => [
+        '<html lang="en">' => <<<'TWIG'
+{% set routeName = app.request.attributes.get('_route')|default('') %}
+<html lang="{{ (routeName starts with 'xmu_problemset' or routeName starts with 'xmu_manage_' or routeName in ['login','xmu_contests','xmu_submissions','xmu_rating','xmu_profile','public_team','team_team']) ? 'zh-CN' : 'en' }}">
+TWIG,
+        "{{ asset('js/custom/' ~ file) }}" => "{{ asset('js/custom/' ~ file) }}{{ '?' in asset('js/custom/' ~ file) ? '&amp;' : '?' }}xmu=$revision",
+        "{{ asset('css/custom/' ~ file) }}" => "{{ asset('css/custom/' ~ file) }}{{ '?' in asset('css/custom/' ~ file) ? '&amp;' : '?' }}xmu=$revision",
         '<link rel="icon" href="{{ asset(\'favicon.ico\') }}">' => <<<'TWIG'
 <link rel="icon" href="{{ asset('favicon.ico') }}{{ '?' in asset('favicon.ico') ? '&amp;' : '?' }}brand=egret">
     <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('images/xmu-egret-small.svg') }}">
@@ -112,36 +120,7 @@ TWIG,
             "{% include 'xmu/partials/contest_name.html.twig' with {contest: current_public_contest} only %}",
     ],
     'team/partials/index_content' => [
-        '<h1 class="teamoverview">Submissions</h1>' => '',
-        '<div class="col">' => '<div class="col-12">',
         '<div class="m-1">' => '<div class="xmu-clarify">',
-        <<<'TWIG'
-    <h1 id="teamwelcome" class="text-center">Welcome team <span id="teamwelcometeam">{{ team.effectiveName }}</span>!</h1>
-    <h2 id="contestnotstarted" class="text-center">There's no active contest for you (yet).</h2>
-{% elseif not contest.freezeData.started %}
-    <h1 id="teamwelcome" class="text-center">Welcome team <span id="teamwelcometeam">{{ team.effectiveName }}</span>!</h1>
-TWIG => <<<'TWIG'
-    <a href="{{ path('xmu_contests') }}">Contests</a>
-{% elseif not contest.freezeData.started %}
-TWIG,
-        <<<'TWIG'
-            <h1 class="teamoverview">Clarifications</h1>
-            {% if clarifications is empty %}
-                <p class="nodata">No clarifications.</p>
-            {% else %}
-TWIG => <<<'TWIG'
-            {% if clarifications is not empty %}
-                <h1 class="teamoverview">Clarifications</h1>
-TWIG,
-        <<<'TWIG'
-            <h1 class="teamoverview">Clarification Requests</h1>
-            {% if clarificationRequests is empty %}
-                <p class="nodata">No clarification request.</p>
-            {% else %}
-TWIG => <<<'TWIG'
-            {% if clarificationRequests is not empty %}
-                <h1 class="teamoverview">Clarification Requests</h1>
-TWIG,
     ],
     'team/index' => [
         '{{ team.effectiveName }} - {{ parent() }}' => $teamTitle,
@@ -150,7 +129,18 @@ TWIG,
     'public/scoreboard' => $boardTitle,
     'team/submission' => [
         'Submission details - {{ parent() }}' => $teamTitle,
-        '<h1 class="text-center mt-4">' => '<h1 class="h5 mt-4 mb-3 mx-auto" style="max-width:55rem">',
+    ],
+    'team/docs' => ['{% block title %}Documentation - {{ parent() }}{% endblock %}' => '{% block title %}使用文档{% endblock %}'],
+    'team/languages' => ['{% block title %}Allowed Languages{% endblock %}' => '{% block title %}编程语言{% endblock %}'],
+    'team/print' => ['{% block title %}Print - {{ parent() }}{% endblock %}' => '{% block title %}打印{% endblock %}'],
+    'team/print_result' => ['{% block title %}{{ parent() }} - Print{% endblock %}' => '{% block title %}打印结果{% endblock %}'],
+    'jury/print_result' => ['{% block title %}{{ parent() }} - Print{% endblock %}' => '{% block title %}打印结果{% endblock %}'],
+    'team/clarification_add' => ['{% block title %}Send clarification request - {{ parent() }}{% endblock %}' => '{% block title %}提问{% endblock %}'],
+    'team/clarifications_by_problem' => [
+        '{% block title %}View clarifications for problem {{ problem.name }}{% endblock %}' => '{% block title %}题目答疑{% endblock %}',
+    ],
+    'public/team_submissions' => [
+        '{% if team is not empty %}Submissions for team {{ team.effectiveName }} on problem {{ problem.problem.name }} - {% endif %}{{ parent() }}' => '提交记录',
     ],
     'team/clarification' => [],
     'team/clarification_modal' => [],
@@ -165,7 +155,7 @@ TWIG,
     ],
     'public/partials/submission_list_template' => [
         'class="data-table table table-hover table-striped table-sm submissions-table"' =>
-            'class="data-table table submissions-table xmu-public-submissions"',
+            'class="data-table table table-hover table-striped table-sm submissions-table xmu-public-submissions"',
         '<th scope="col">time</th>' => '<th scope="col">Time</th>',
         '<th scope="col">language</th>' => '<th scope="col">Language</th>',
         '<th scope="col">result</th>' => '<th scope="col">Result</th>',
@@ -182,48 +172,15 @@ TWIG,
             "{% endfor %}\n" . '<script type="text/template" id="submission-list-item">',
     ],
     'team/partials/submission_list' => [
-        <<<'TWIG'
-{% if submissions is empty %}
-    <div class="alert alert-warning">No submissions</div>
-{% else %}
-TWIG => '',
-        // 下载放到源码旁，列表仍使用原来的 4 列。待判时仅提供源码入口。
-        <<<'TWIG'
-            {% if allowDownload %}
-                <th scope="col"></th>
-            {% endif %}
-TWIG => '',
-        <<<'TWIG'
-        {% if allowDownload %}
-                <td>
-                    <a title="Download submission ZIP" aria-label="download submission zip" class="btn btn-light" href="{{ path('team_submission_download', {'submitId': submission.submitid}) }}">
-                        <i class="fa fa-file-archive"></i>
-                    </a>
-                </td>
-        {% endif %}
-TWIG => '',
-        '<th scope="col">lang</th>' => '<th scope="col">Language</th>',
-        '<th scope="col">time</th>' => '<th scope="col">Time</th>',
-        '<th scope="col">problem</th>' => '<th scope="col">Problem</th>',
-        '<th scope="col">result</th>' => '<th scope="col">Result</th>',
-        '<th scope="col">runtime</th>' => '<th scope="col">Runtime</th>',
-        ' title="{{ submission.problem.name }}"' => ' data-problem-name="{{ submission.problem.name }}"',
-        '{{ submission.contestProblem | problemBadge }}' => <<<'TWIG'
-<strong>{{ submission.contestProblem.shortname }}</strong>
-                        <span class="xmu-subject">{{ submission.problem.name }}</span>
-TWIG,
-        ' title="{{ submission.language.name }}"' => '',
-        '{{ submission.language.langid }}' => '{{ submission.language.name }}',
+        ' title="{{ submission.problem.name }}"' => ' title="{{ submission.problem.name }}" data-problem-name="{{ submission.problem.name }}"',
         '<table class="data-table table table-hover table-striped table-sm submissions-table">' =>
-            '<table id="xmu-submissions" aria-label="Submissions" class="data-table table submissions-table xmu-submissions">',
+            '<table id="xmu-submissions" aria-label="Submissions" class="data-table table table-hover table-striped table-sm submissions-table xmu-submissions">',
         '<tr class="{{ classes }}">' =>
             '<tr id="s{{ submission.submitid }}" data-problem="{{ submission.problem.probid }}" class="{{ classes }}">',
         "{% set link = path('team_submission', {submitId: submission.submitid}) %}" => <<<'TWIG'
 {% set link = xmuArchive|default(false)
                     ? path('xmu_after_submission', {cid:contest.cid, submitId:submission.submitid})
                     : path('team_submission', {submitId:submission.submitid}) %}
-            {% elseif allowDownload and submission.valid and (xmuArchive|default(false) or submission.submittime < contest.endtime) %}
-                {% set link = path('xmu_team_source', {cid:contest.cid, submitId:submission.submitid}) %}
 TWIG,
         '{{ submission.submittime | printtime(null, submission.contest) }}' =>
             "{% include 'xmu/partials/submission_time.html.twig' with {contest:submission.contest, submittedAt:submission.submittime, inList:true} only %}",
@@ -233,42 +190,11 @@ TWIG,
         "</table>\n{% endif %}" => <<<'TWIG'
 </table>
     <template id="xmu-attempt-list">{% include 'partials/modal.html.twig' %}</template>
+{% endif %}
 TWIG,
     ],
-    'team/partials/submission' => [
-        '<div class="container">' => '<div class="xmu-detail">',
-        '{{ judging.submission.submittime | printtime(null, current_team_contest) }}' =>
-            "{% include 'xmu/partials/submission_time.html.twig' with {contest:judging.submission.contest, submittedAt:judging.submission.submittime} only %}",
-        '{% if judging is empty or' => <<<'TWIG'
-{% if xmuSourceOnly is defined %}
-    <div class="xmu-detail">
-        <div class="d-flex flex-wrap">
-            <span>Problem: <b>{{ xmuSourceOnly.contestProblem.shortname }} - {{ xmuSourceOnly.problem.name }}</b></span>
-            <span>Submitted: <b>{% include 'xmu/partials/submission_time.html.twig' with {contest:xmuSourceOnly.contest, submittedAt:xmuSourceOnly.submittime} only %}</b></span>
-            <span>Language: <b>{{ xmuSourceOnly.language.name }}</b></span>
-        </div>
-        {% include 'xmu/partials/submission_source.html.twig' with {submission:xmuSourceOnly} %}
-    </div>
-{% elseif judging is empty or
-TWIG,
-        <<<'TWIG'
-        {% if allowDownload %}
-            <div class="d-flex flex-row">
-                <div class="p-2">
-                    <a title="Download submission ZIP" aria-label="download submission zip" class="btn btn-primary" href="{{ path('team_submission_download', {'submitId': judging.submission.submitid}) }}">
-                        <i class="fa fa-file-archive"></i> Download submission ZIP
-                    </a>
-                </div>
-            </div>
-        {% endif %}
-TWIG => <<<'TWIG'
-        {% if allowDownload and judging.submission.valid %}
-            {% include 'xmu/partials/submission_source.html.twig' with {submission:judging.submission} %}
-        {% endif %}
-TWIG,
-        '<div class="d-flex flex-row">' => '<div class="d-flex flex-row flex-wrap">',
-        '{% if not showCompile %}' => "{% if not showCompile and judging.result == 'compiler-error' %}",
-    ],
+    // 100% 保持 DOMjudge 9.0.2 原版 Submission details 呈现方式。
+    'team/partials/submission' => [],
     'public/base' => $contestPages,
     'team/base' => $contestPages,
     'jury/base' => $defaults,
@@ -287,38 +213,6 @@ TWIG,
     'partials/menu_login_logout_button' => [
         "{{ path('login') }}" => "{{ path('login', loginParams|default({})) }}",
     ],
-    'security/login' => $wordmark + [
-        '<input type="hidden" name="_csrf_token" value="{{ csrf_token(\'authenticate\') }}">' => <<<'TWIG'
-<input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-                {% set resume = app.request.query.getInt('resume') %}
-                {% if resume > 0 %}
-                    {% set section = app.request.query.get('section') %}
-                    <input type="hidden" name="_target_path" value="{{ path('xmu_after_view', {cid:resume, tab:section in ['upsolve','records'] ? section : 'board'}) }}">
-                {% elseif app.request.query.getInt('live') > 0 %}
-                    {% set dest = {records:'team_index',board:'team_scoreboard'}[app.request.query.get('section')]|default('team_problems') %}
-                    <input type="hidden" name="_target_path" value="{{ path(dest, {cid:app.request.query.getInt('live')}) }}">
-                {% elseif app.request.query.get('contests') %}
-                    <input type="hidden" name="_target_path" value="{{ path('xmu_contests') }}">
-                {% endif %}
-TWIG,
-        'DOMjudge Login' => '登录 · XMU Judge',
-        '<br class="clearfix">' => '',
-        'main-login ms-2 regularLoginform' => 'main-login regularLoginform',
-        '<h1 class="h3 mb-3 fw-normal">Please sign in</h1>' =>
-            '<h1 class="visually-hidden">登录</h1>',
-        '<div class="form-floating">' => '<div>',
-        '<input type="text" id="username"' => '<label class="form-label" for="username">用户名</label><input type="text" id="username"',
-        '<input type="password" id="inputPassword"' => '<label class="form-label" for="inputPassword">密码</label><input type="password" id="inputPassword"',
-        'placeholder="Username"' => 'autocomplete="username"',
-        '<label for="username">Username</label>' => '',
-        'placeholder="Password"' => '',
-        '<label for="inputPassword">Password</label>' => '',
-        '>Sign in</button>' => '>登录</button>',
-        "Don't have an account?<br/>" => '还没有账号？',
-        '>Register now</a>.' => '>注册</a>',
-        '<p class="mt-5 mb-3 small text-muted" id="dj_version">DOMjudge {{ DOMJUDGE_VERSION }}</p>' =>
-            '<p class="mt-4 mb-0 small text-muted" id="dj_version"><a href="{{ path(\'xmu_contests\') }}">返回比赛列表</a></p>',
-    ],
     'security/register' => $wordmark + [
         '{% block title %}Register Account{% endblock %}' => '{% block title %}注册 · XMU Judge{% endblock %}',
         '>Register Account</h1>' => '>注册账号</h1>',
@@ -327,27 +221,9 @@ TWIG,
         '>Login</a>.' => '>登录</a>',
     ],
     'partials/scoreboard' => [
-        '<div class="col-md-6 col-12 text-md-end text-start">' => <<<'TWIG'
-{% if not xmuStandings or not scoreboard.freezeData.showFinal(jury) %}
-                <div class="col-md-6 col-12 text-md-end text-start">
-TWIG,
-        'contest over, waiting for results' => "{{ xmuStandings ? '比赛结束，等待公布成绩' : 'contest over, waiting for results' }}",
-        '{% if scoreboard.freezeData.showFrozen %}' => '{% if not xmuStandings and scoreboard.freezeData.showFrozen %}',
-        "                </span>\n                </div>\n            </div>" => <<<'TWIG'
-                </span>
-                </div>
-                {% endif %}
-                {% if xmuStandings and scoreboard.freezeData.showFrozen %}
-                    <div class="xmu-freeze" role="status">
-                        <i class="fas fa-lock" aria-hidden="true"></i>
-                        {{ current_contest.freezetime | printtime }} 已封榜，后续提交{{ showPending ? '显示为待判' : '暂不显示' }}
-                    </div>
-                {% endif %}
-            </div>
-TWIG,
         '<div class="card" {% if refreshstop is defined %}data-ajax-refresh-stop="1"{% endif %}>' => <<<'TWIG'
     {% set xmuStandings = not jury and scoreboard is not null and not scoreboard.isScoring %}
-    <div class="{{ xmuStandings ? 'xmu-contest-heading' : 'card' }}" {% if refreshstop is defined %}data-ajax-refresh-stop="1"{% endif %}>
+    <div class="card" {% if refreshstop is defined %}data-ajax-refresh-stop="1"{% endif %}>
 TWIG,
         "{{ current_contest.starttime | printelapsedminutes(now) }}" => <<<'TWIG'
 {{ current_contest.starttime | printelapsedminutes(now) }}
@@ -356,14 +232,6 @@ TWIG,
                         {{ current_contest.starttime | printtime }} – {{ current_contest.endtime | printtime }}
 TWIG,
         '</div> {# card #}' => <<<'TWIG'
-        {% if xmuStandings and showTeamSubmissions %}
-            <div id="cell_legend" class="xmu-legend">
-                <span class="xmu-first">{{ scoreboard.getRuntimeAsScoreTiebreaker() ? 'Fastest' : 'First solve' }}</span>
-                <span class="xmu-solved">Solved</span>
-                <span class="xmu-wrong">Rejected</span>
-                {% if showPending %}<span class="xmu-pending">Pending</span>{% endif %}
-            </div>
-        {% endif %}
     </div>
 TWIG,
         "{% if showFlags and affiliation.country is defined %}\n                                                {{ affiliation.country|countryFlag }}\n                                            {% endif %}" => '',
@@ -390,7 +258,7 @@ TWIG,
         "{% set link = path('team_problem_statement', {probId: problem.probid}) %}" => <<<'TWIG'
 {% set link = xmuArchive|default(false)
                                 ? path('xmu_after_statement', {cid: contest.cid, pid: problem.probid})
-                                : path('team_problem_statement', {probId: problem.probid}) %}
+                                : path('xmu_team_problem', {cid: contest.cid, pid: problem.probid}) %}
 TWIG,
         "path('team_team', {teamId: score.team.teamid})" =>
             "path(xmuArchive|default(false) ? 'public_team' : 'team_team', {teamId: score.team.teamid})",
@@ -414,27 +282,11 @@ TWIG,
                             {% if xmuHome or codeId %}</a>{% endif %}
                         {% elseif numSubmissions != '0' %}
 TWIG,
-        $nameHeading => '{% if xmuBoard %}<th class="xmu-name-col" scope="col" colspan="{{ teamColspan }}">{{ xmuSolo ? "Name" : "Team" }}</th>{% else %}' . $nameHeading . '{% endif %}',
+        $nameHeading => '{% if xmuBoard %}<th class="xmu-name-col" scope="col" colspan="{{ teamColspan }}">{{ xmuSolo ? "name" : "team" }}</th>{% else %}' . $nameHeading . '{% endif %}',
         ' title="rank"' => '{% if not xmuBoard %} title="rank"{% endif %}',
         ' title="{{ score.team.effectiveName }}"' => '{% if not xmuBoard %} title="{{ score.team.effectiveName }}"{% endif %}',
         'title="problem {{ problem.problem.name }}"' => 'title="{{ problem.problem.name }}"',
-        'title="# solved / penalty time" colspan="1"' =>
-            '{% if xmuBoard %}aria-label="Solved / {{ scoreboard.getRuntimeAsScoreTiebreaker() ? \'Runtime\' : \'Penalty\' }}"{% else %}title="# solved / penalty time"{% endif %} colspan="1"',
-        '<th title="# solved / penalty time" colspan="2" scope="col">score</th>' => <<<'TWIG'
-                {% if xmuBoard %}
-                    <th scope="col" class="xmu-solved-col">Solved</th>
-                    <th scope="col" class="xmu-penalty-col">{{ scoreboard.getRuntimeAsScoreTiebreaker() ? 'Runtime' : 'Penalty' }}</th>
-                {% else %}
-                    <th title="# solved / penalty time" colspan="2" scope="col">score</th>
-                {% endif %}
-TWIG,
-        '{{  problem | problemBadge }}' => <<<'TWIG'
-                        {% if xmuBoard %}
-                            <span class="xmu-problem-label">{{ problem.shortname }}</span>
-                        {% else %}
-                            {{ problem | problemBadge }}
-                        {% endif %}
-TWIG,
+        'title="# solved / penalty time" colspan="1"' => 'title="# solved / penalty time" colspan="1"',
         '<tr style="height: 32px;">' => '<tr {% if xmuBoard %}class="xmu-mobile-results"{% endif %} style="height: 32px;">{% if enable_ranking or not xmuBoard %}',
         "{% set previousTeam = score.team %}\n            </td>" =>
             "{% set previousTeam = score.team %}\n            </td>{% endif %}",
@@ -446,7 +298,7 @@ TWIG,
 TWIG,
         "</td>\n        </tr>\n    {% endfor %}\n    </tbody>\n</table>" =>
             "{% endif %}</td>\n        </tr>\n    {% endfor %}\n    </tbody>\n</table>",
-        "{% if showLegends %}\n    <p><br/><br/></p>" => "{% if showLegends and not xmuBoard %}\n    <p><br/><br/></p>",
+        "{% if showLegends %}\n    <p><br/><br/></p>" => "{% if showLegends %}\n    <p><br/><br/></p>",
         '<col id="scoreflags"/>' . "\n        {% else %}\n            <col/>" => '<col id="scoreflags"/>',
         '<col id="scoreflagsmobile"/>' . "\n        {% else %}\n            <col/>" => '<col id="scoreflagsmobile"/>',
         '{% set teamColspan = 3 %}' => '{% set teamColspan = showFlags ? 3 : 2 %}',
@@ -455,13 +307,6 @@ TWIG,
         '{% set problemSpan = 2 %}' => '{% set problemSpan = showFlags ? 2 : 1 %}',
     ],
     'partials/scoreboard_summary' => [
-        '{% if limitToTeamIds is null %}' => <<<'TWIG'
-{% if xmuBoard|default(false) %}
-    {% if limitToTeamIds is null and showTeamSubmissions %}
-        {% include 'xmu/partials/board_summary.html.twig' %}
-    {% endif %}
-{% elseif limitToTeamIds is null %}
-TWIG,
         '{% set summaryColspan = 2 %}' => '{% set summaryColspan = showFlags ? 2 : 1 %}',
     ],
     'team/team_modal' => $teamModal,

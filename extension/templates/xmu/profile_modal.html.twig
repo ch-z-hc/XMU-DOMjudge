@@ -1,8 +1,13 @@
 {% extends "partials/modal.html.twig" %}
 {% set size = 'md' %}
 
-{% block title %}{{ team.effectiveName }} <small class="text-muted">{{ state.category == 'xmu-team' ? 'Team' : 'Solo' }}</small>{% endblock %}
+{% block title %}{{ team.effectiveName }} <small class="text-muted fw-normal">{{ xmu_divisions[state.category] }}</small>{% endblock %}
 {% block content %}
-    {% include 'xmu/partials/profile_body.html.twig' %}
+    {% include 'xmu/partials/profile_body.html.twig' with {inModal: true} %}
+{% endblock %}
+{% block extraButton %}
+    {% if state.category == 'xmu-solo' %}
+        <button type="submit" form="xmu-person-form" class="btn btn-primary order-2">保存资料</button>
+    {% endif %}
 {% endblock %}
 {% block closeButtonText %}关闭{% endblock %}

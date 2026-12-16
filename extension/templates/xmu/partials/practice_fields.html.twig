@@ -1,10 +1,11 @@
+{% include 'xmu/partials/judge_notice.html.twig' %}
 <div class="row gx-3">
     <div class="col-sm-7">{{ form_row(form.problem, {row_attr: {class: 'mb-3'}}) }}</div>
     <div class="col-sm-5">{{ form_row(form.language) }}</div>
 </div>
 {{ form_row(form.entry_point) }}
 {% if isPractice|default(false) %}
-    <fieldset class="xmu-practice-source{{ app.request.xmlHttpRequest ? '' : ' mb-3' }}">
+    <fieldset data-xmu-limit="{{ xmu_source_limit() }}" class="xmu-practice-source{{ app.request.xmlHttpRequest ? '' : ' mb-3' }}">
         <legend class="visually-hidden">Source code</legend>
         <div class="xmu-source-methods">
             <input class="visually-hidden" type="radio" name="source_mode" id="xmu-file-mode"
@@ -23,6 +24,7 @@
         <textarea id="xmu-paste" class="form-control font-monospace" rows="10" data-xmu-paste
                   aria-label="Source code" wrap="off" spellcheck="false" autocapitalize="off"
                   autocomplete="off" autocorrect="off" required disabled hidden></textarea>
+        <div class="alert alert-danger mt-2 mb-0" data-xmu-submit-error role="alert" hidden></div>
     </fieldset>
 {% else %}
     {{ form_row(form.code, {row_attr: {class: app.request.xmlHttpRequest ? 'mb-0' : 'mb-3'}}) }}

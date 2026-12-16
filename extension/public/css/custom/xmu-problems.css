@@ -1,67 +1,70 @@
-.xmu-problemset {
+/* Functional problem statement rendering only (MathML, iframes, sample copy button) — no UI overrides. */
+.xmu-statement-body :not(.katex-mathml) > math {
+    font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math, serif;
+    font-size: 1.05em;
+    line-height: normal;
+}
+.xmu-statement-body :not(.katex-mathml) > math[display="block"] { display: block; margin: 1rem auto; overflow-x: auto; }
+.xmu-statement-body img { max-width: 100%; height: auto; }
+.xmu-statement-body table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .75rem 0 1rem; }
+.xmu-statement-body th,
+.xmu-statement-body td { border: 1px solid #dee2e6; padding: .5rem .75rem; vertical-align: top; text-align: left; }
+.xmu-statement-body th { background: #f8f9fa; }
+.xmu-statement-body pre { margin: 0; white-space: pre; overflow-x: auto; }
+.xmu-sample-th-inner { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.xmu-sample-copy-btn { font-size: .75rem; padding: .1rem .45rem; cursor: pointer; }
+.xmu-statement-frame { display: block; width: 100%; min-height: 72vh; border: 1px solid #dee2e6; }
+.xmu-pdf-frame { display: block; width: 100%; height: 78vh; min-height: 36rem; border: 1px solid #dee2e6; }
+.xmu-statement-txt { margin: 0; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#submit_code { scroll-margin-top: 70px; }
+#xmu-submit-summary { margin-bottom: .7rem; overflow-wrap: anywhere; }
+#submit_code [hidden] { display: none !important; }
+.xmu-submit-method {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 1.2rem 0 1rem;
+    color: #576476;
+}
+#submit_code #languages-menu button.item {
+    display: block;
     width: 100%;
-    max-width: var(--xmu-width);
-    margin: 1rem auto 0;
-    color: var(--xmu-ink);
-    font-size: .9375rem;
+    text-align: left;
+    border: 0;
+    font: inherit;
+    background-color: transparent;
 }
-.xmu-problem-table {
+#submit_code #languages-menu button.item.active { background-color: #eaf3fa; color: #195683; }
+#submit_code :is(#editor, #xmu-submit-code) {
     width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    background: #fff;
-    font-variant-numeric: tabular-nums;
+    height: 370px;
+    border: 1px solid #d4d4d5;
+    overflow: hidden;
 }
-.xmu-problem-table :is(th, td) {
-    padding: .6875rem .75rem;
-    border-bottom: 1px solid var(--xmu-line);
-    text-align: center;
-    vertical-align: middle;
-    overflow-wrap: anywhere;
+#submit_code #xmu-submit-code {
+    padding: .75rem;
+    overflow: auto;
+    font: 14px/1.55 'XMU Maple Mono', monospace;
+    white-space: pre;
 }
-.xmu-problem-table thead th {
-    padding-block: .625rem;
-    background: var(--xmu-head);
-    color: var(--xmu-muted);
-    font-size: .875rem;
-    font-weight: 600;
-}
-.xmu-problem-table .xmu-pid { width: 4rem; }
-.xmu-problem-table .xmu-title { text-align: left; }
-.xmu-problem-table .xmu-limit { width: 14%; }
-.xmu-problem-table .xmu-files { width: 13%; }
-.xmu-problem-table .xmu-submit { width: 10%; }
-.xmu-problem-table tbody td.d-md-table-cell { color: var(--xmu-muted); font-size: .875rem; }
-.xmu-problem-table .xmu-title > a[target] { font-weight: 500; }
-.xmu-problem-table tbody td:not(.xmu-title) a { font-size: .875rem; }
-.xmu-problemset a, .xmu-problemset summary { color: var(--xmu-link); }
-.xmu-problemset a:is(:hover, :focus-visible) { text-decoration: underline; }
-.xmu-problem-table .xmu-submit-link { display: block; margin-block: -.625rem; padding-block: .625rem; }
-.xmu-problem-table .problem-stats { max-width: 21rem; gap: 1px; padding-top: .25rem; }
-.xmu-problem-table .problem-stats-item { flex: 1 1 0; margin: 0; }
-.xmu-problem-table tbody tr:is(:hover,:focus-within) { background: var(--xmu-hover); }
-.xmu-problem-table .xmu-stats:not([open]) { display: inline-block; }
-.xmu-problem-table .xmu-stats summary {
-    display: inline-block;
-    padding-inline: .25rem;
-    font-size: .875rem;
-    color: #67788d;
-    list-style: none;
-}
-.xmu-problem-table .xmu-stats summary:hover { color: var(--xmu-link); }
-.xmu-problem-table .xmu-stats summary::-webkit-details-marker { display: none; }
-@media (min-width: 768px) and (max-width: 959.98px) {
-    .xmu-problem-table .xmu-limit { width: 7.5rem; }
-    .xmu-problem-table :is(th, td) { padding-inline: .375rem; }
-}
+#submit_code #xmu-file-panel { padding: 1.5rem; border: 1px solid #d4d4d5; }
+#xmu-file-panel input { display: block; margin-top: .75rem; max-width: 100%; }
+#submit_code:has(#answer:enabled) #languages-menu { height: auto !important; max-height: 240px; }
 @media (max-width: 767.98px) {
-    .xmu-problem-table { font-size: .875rem; }
-    .xmu-problem-table :is(th, td) { padding: .5rem .25rem; }
-    .xmu-problem-table .xmu-pid { width: 2rem; }
-    .xmu-problem-table .xmu-files { width: 4.625rem; }
-    .xmu-problem-table .xmu-submit { width: 4rem; }
-    .xmu-problem-table thead th, .xmu-problem-table tbody td:not(.xmu-title) a { font-size: .8125rem; }
-    .xmu-problem-table .xmu-submit-link, .xmu-problem-table td:not(.xmu-title) > a:only-child { padding-block: .75rem; margin-block: -.625rem; }
-    .xmu-problem-table .xmu-title .small { color: var(--xmu-muted) !important; }
-    .xmu-problem-table .xmu-title > a[target] { display: inline-block; padding-block: .35rem; margin-block: -.35rem; }
+    #submit_code { scroll-margin-top: 100px; }
+    #submit_code .ui.grid > .column { width: 100% !important; padding: .4rem 1rem !important; }
+    #submit_code #languages-menu {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    #submit_code #languages-menu button.item { width: auto; min-height: 42px; padding: .65rem 1rem; }
+    #submit_code #languages-menu .floated { display: none; }
+    .xmu-problem-page .ui.grid > .row > .column { min-width: 0; }
+    .xmu-problem-page .ui.buttons > .ui.button { padding-inline: .75em; }
+    .xmu-problem-page .ui.buttons.right.floated { float: none; margin: .5rem 0 0; }
+    .xmu-problem-page .ui.grid > .row > h1.ui.header { font-size: 1.45rem; overflow-wrap: anywhere; }
 }

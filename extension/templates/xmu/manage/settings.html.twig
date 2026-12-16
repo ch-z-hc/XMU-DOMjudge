@@ -1,0 +1,102 @@
+{% extends 'xmu/manage/base.html.twig' %}
+{% block title %}{{ id ? '编辑比赛' : '新建比赛' }} - XMU Judge{% endblock %}
+{% block content %}
+{% set action = id ? path('xmu_manage_edit', {id:id}) : path('xmu_manage_add') %}
+<main class="ui main container">
+  <div class="padding">
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="ui {{ label == 'success' ? 'positive' : 'error' }} message" style="margin-bottom: 1rem;">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endfor %}
+
+    <div class="xmu-contest-form xmu-contest-form-inline">
+      {{ form_start(form, {action: action, attr: {class: 'ui form'}}) }}
+      {{ form_errors(form) }}
+
+      <div class="field">
+        <label for="{{ form.name.vars.id }}">比赛名称</label>
+        {{ form_widget(form.name, {attr: {maxlength: 120}}) }}
+        {{ form_errors(form.name) }}
+      </div>
+
+      <div class="field">
+        <label for="search_problems">题目列表</label>
+        <select class="ui fluid search dropdown" multiple="" id="search_problems" name="problems[]">
+          {% for item in allProblems %}
+            <option value="{{ item.probid }}"{% if item.probid in selectedPids %} selected{% endif %}>#{{ item.probid }}. {{ item.name }}{{ item.private ? '（私有）' : '' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="inline fields">
+        <label>组别</label>
+        {% set category = form.teamCategories.vars %}
+        {% for choice in category.choices %}
+          <div class="field">
+            <div class="ui radio checkbox">
+              <input type="radio" name="{{ category.full_name }}" value="{{ choice.value }}" id="div-{{ choice.value }}" required
+                     {% if category.value == choice.value %}checked{% endif %}>
+              <label for="div-{{ choice.value }}">{{ choice.label }}</label>
+            </div>
+          </div>
+        {% endfor %}
+        {{ form_errors(form.teamCategories) }}
+        {% do form.teamCategories.setRendered() %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.starttimeString.vars.id }}">开始时间</label>
+        <div class="contest-start">
+          {{ form_widget(form.starttimeString, {type: 'datetime-local', value: start}) }}
+          <div class="contest-date" hidden>
+            <input id="contest-date" type="text" placeholder="YYYY-MM-DD" inputmode="numeric" autocomplete="off" aria-label="开始日期" maxlength="10">
+            <button type="button" class="ui icon button" aria-label="选择日期" aria-expanded="false" aria-controls="contest-calendar">
+              <i class="calendar alternate outline icon"></i>
+            </button>
+          </div>
+          <input id="contest-time" type="text" placeholder="HH:mm" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="开始时间 (UTC+8)" hidden>
+        </div>
+        {{ form_errors(form.starttimeString) }}
+      </div>
+
+      <div id="contest-calendar" role="group" aria-label="选择日期" hidden>
+        <div class="calendar-nav">
+          <button type="button" aria-label="上个月">&lt;</button>
+          <strong aria-live="polite"></strong>
+          <button type="button" aria-label="下个月">&gt;</button>
+        </div>
+        <div class="calendar-days" aria-hidden="true">
+          {% for day in ['一','二','三','四','五','六','日'] %}<span>{{ day }}</span>{% endfor %}
+        </div>
+        <div class="calendar-days" id="contest-days"></div>
+      </div>
+
+      <div class="field">
+        <label for="{{ form.duration.vars.id }}">持续时间（小时）</label>
+        {{ form_widget(form.duration, {attr: {inputmode: 'decimal'}}) }}
+        {{ form_errors(form.duration) }}
+      </div>
+
+      <div class="center aligned ui basic segment">
+        <button id="submit_button" type="submit" name="{{ form.save.vars.full_name }}" class="ui button">保存草稿</button>
+        <button type="submit" name="is_public" value="1" class="ui blue button"
+                onclick="return confirm('发布后将公开比赛，作者不能再修改题单和时间。确认发布？')">发布比赛</button>
+        {% do form.save.setRendered() %}
+      </div>
+      {{ form_end(form) }}
+
+      {% if id and editable %}
+        <div class="ui divider" style="margin-top: 2rem;"></div>
+        <form method="post" action="{{ path('xmu_manage_delete', {id: id}) }}" onsubmit="return confirm('确认删除草稿比赛「{{ contest.name }}」？')">
+          <input type="hidden" name="_token" value="{{ csrf_token('contest-delete-' ~ id) }}">
+          <button type="submit" class="ui mini red labeled icon button"><i class="trash icon"></i> 删除比赛</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

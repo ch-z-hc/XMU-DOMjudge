@@ -3,5 +3,9 @@
 *.ico binary
 *.jpg binary
 *.png binary
+*.woff binary
 *.woff2 binary
+*.ttf binary
 *.zip binary
+extension/public/js/loj/** linguist-vendored
+extension/public/css/loj/** linguist-vendored

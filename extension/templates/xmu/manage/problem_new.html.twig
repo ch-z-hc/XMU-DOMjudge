@@ -1,0 +1,128 @@
+{% extends 'xmu/manage/base.html.twig' %}
+{% block title %}添加题目 - {{ contest.name }} - XMU Judge{% endblock %}
+{% block content %}
+<main class="ui main container" style="margin-top: 15px;" data-xmu-tabs-root>
+  <div class="padding">
+    <div class="ui top attached tabular menu" role="tablist">
+      <a class="item{{ mode == 'online' ? ' active' }}" role="tab" data-xmu-panel-tab="online" aria-selected="{{ mode == 'online' ? 'true' : 'false' }}" style="cursor:pointer">编辑</a>
+      <a class="item{{ mode == 'zip' ? ' active' }}" role="tab" data-xmu-panel-tab="zip" aria-selected="{{ mode == 'zip' ? 'true' : 'false' }}" style="cursor:pointer">导入题目</a>
+      <div class="right menu">
+        <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon"></i> 返回题目列表</a>
+      </div>
+    </div>
+
+    <div class="ui bottom attached tab segment{{ mode == 'online' ? ' active' }}" data-xmu-panel="online"{% if mode != 'online' %} hidden{% endif %}>
+      <form class="ui form" method="post" action="{{ path('xmu_manage_problem_create', {id:contest.cid}) }}" enctype="multipart/form-data" data-loj-problem-form data-stmt-mode="split">
+        <input type="hidden" name="_token" value="{{ csrf_token('contest-create-' ~ contest.cid) }}">
+        <div class="fields">
+          <div class="three wide field">
+            <label for="xmu-p-id">题号</label>
+            <input id="xmu-p-id" name="shortname" type="text" value="{{ nextLabel }}" maxlength="16" pattern="[A-Za-z0-9_-]{1,16}" required>
+          </div>
+          <div class="eleven wide field">
+            <label for="xmu-p-name">题目名称</label>
+            <input class="font-content" id="xmu-p-name" name="name" type="text" placeholder="A + B Problem" maxlength="120" required>
+          </div>
+          <div class="two wide field">
+            <label for="xmu-p-color">气球颜色</label>
+            <input id="xmu-p-color" name="color" type="color" value="#3589dc" style="height: 38px; padding: 4px;">
+          </div>
+        </div>
+
+        <div class="two fields" style="margin-top: 15px;">
+          <div class="field">
+            <label for="xmu-p-tl">时间限制 (s)</label>
+            <input id="xmu-p-tl" name="timelimit" type="number" value="1" min="0.01" max="60" step="any" required>
+          </div>
+          <div class="field">
+            <label for="xmu-p-ml">内存限制 (MB)</label>
+            <input id="xmu-p-ml" name="memlimit" type="number" value="256" min="1" max="2048" step="1" required>
+          </div>
+        </div>
+
+        <div class="ui mini buttons" style="margin-top: 5px; margin-bottom: 15px;">
+          <button type="button" class="ui active button" data-loj-stmt-mode="split" aria-pressed="true">分栏编辑</button>
+          <button type="button" class="ui button" data-loj-stmt-mode="raw" aria-pressed="false">整篇 Markdown</button>
+        </div>
+
+        <div data-loj-stmt-split>
+          <div class="field"><label for="xmu-p-desc">题目描述</label><textarea class="markdown-edit" id="xmu-p-desc" rows="7" data-loj-part="description" required></textarea></div>
+          <div class="field" style="margin-top: 15px;"><label for="xmu-p-input">输入格式</label><textarea class="markdown-edit" id="xmu-p-input" rows="4" data-loj-part="input"></textarea></div>
+          <div class="field" style="margin-top: 15px;"><label for="xmu-p-output">输出格式</label><textarea class="markdown-edit" id="xmu-p-output" rows="4" data-loj-part="output"></textarea></div>
+          <div class="field" style="margin-top: 15px;"><label for="xmu-p-hint">数据范围与提示</label><textarea class="markdown-edit" id="xmu-p-hint" rows="4" data-loj-part="hint"></textarea></div>
+        </div>
+        <div data-loj-stmt-raw hidden>
+          <div class="field"><label for="xmu-p-stmt">题面正文 (Markdown)</label><textarea class="markdown-edit" id="xmu-p-stmt" name="statement" rows="14"></textarea></div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <h4 class="ui top attached block header">
+            测试数据
+            <button type="button" class="ui mini right floated button" data-xmu-add-case><i class="plus icon"></i> 添加测试点</button>
+          </h4>
+          <div class="ui bottom attached segment">
+            <table class="ui very basic center aligned table">
+              <thead>
+                <tr>
+                  <th class="one wide">#</th>
+                  <th class="two wide">样例</th>
+                  <th class="left aligned">输入</th>
+                  <th class="left aligned">输出</th>
+                  <th class="one wide">删除</th>
+                </tr>
+              </thead>
+              <tbody data-xmu-cases-list>
+                <tr data-xmu-case-row>
+                  <td class="xmu-case-index">#1</td>
+                  <td>
+                    <div class="ui checkbox">
+                      <input type="checkbox" name="case_sample[]" value="0" checked>
+                      <label>样例</label>
+                    </div>
+                  </td>
+                  <td class="left aligned"><textarea class="markdown-edit" name="case_in[]" rows="3" placeholder="Input"></textarea></td>
+                  <td class="left aligned"><textarea class="markdown-edit" name="case_out[]" rows="3" placeholder="Output"></textarea></td>
+                  <td>
+                    <button type="button" class="ui mini red basic icon button" data-xmu-remove-case hidden title="删除"><i class="remove icon"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="field" style="margin-top: 15px;">
+              <label for="xmu-p-testdata">或上传测试数据 ZIP（成对 <code>.in</code> / <code>.out</code> 或 <code>.ans</code>，≤ 8 MB）</label>
+              <input id="xmu-p-testdata" name="testdata_zip" type="file" accept=".zip,application/zip">
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button type="submit" class="ui labeled submit icon blue button"><i class="icon edit"></i> 提交</button>
+          <a href="{{ path('xmu_manage_show', {id:contest.cid}) }}" class="ui labeled icon button"><i class="angle left icon"></i> 返回</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="ui bottom attached tab segment{{ mode == 'zip' ? ' active' }}" data-xmu-panel="zip"{% if mode != 'zip' %} hidden{% endif %}>
+      {{ form_start(importForm, {action: path('xmu_manage_import', {id:contest.cid}), attr:{class:'ui form'}}) }}
+      <div class="four wide field">
+        <label for="xmu-zip-id">题号（可选）</label>
+        <input id="xmu-zip-id" name="shortname" type="text" placeholder="自动（{{ nextLabel }}）" maxlength="16" pattern="[A-Za-z0-9_-]{1,16}">
+      </div>
+      <div class="field">
+        <label>DOMjudge .zip 题包（pass-fail，≤ 8 MB）</label>
+        {{ form_widget(importForm.archive, {attr:{accept:'.zip,application/zip'}}) }}
+      </div>
+      <p style="color: #666;">支持 PDF / HTML / TXT 题面与成对 <code>.in</code> / <code>.ans</code> 数据。<a href="{{ path('xmu_manage_example') }}">下载 Example ZIP</a></p>
+      <div style="text-align: center; margin-top: 20px;">
+        <button type="submit" name="{{ importForm.upload.vars.full_name }}" id="{{ importForm.upload.vars.id }}" class="ui labeled submit icon blue button">
+          <i class="icon edit"></i> 提交
+        </button>
+        <a href="{{ path('xmu_manage_show', {id:contest.cid}) }}" class="ui labeled icon button"><i class="angle left icon"></i> 返回</a>
+      </div>
+      {% do importForm.upload.setRendered() %}
+      {{ form_end(importForm) }}
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

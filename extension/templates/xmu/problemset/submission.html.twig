@@ -1,0 +1,146 @@
+{% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}提交记录 #{{ submission.submitid }} - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+    {% set syntax = {c:'c_cpp', cpp:'c_cpp', java:'java', py3:'python', python:'python', cs:'csharp', csharp:'csharp', js:'javascript', pas:'pascal', hs:'haskell', rb:'ruby'}[submission.langid]|default(null) %}
+    {% if syntax and files %}
+      <script defer src="{{ asset('js/loj/self/vendor/tokenizer/monaco-tokenizer.js') }}"></script>
+      <script defer src="{{ asset('js/loj/self/vendor/tokenizer/definitions/' ~ syntax ~ '.js') }}"></script>
+      <script defer data-syntax="{{ syntax }}" src="{{ asset('js/xmu-submission.js') }}"></script>
+    {% endif %}
+{% endblock %}
+{% block content %}
+{% set statusMap = {
+    'correct': {cls: 'accepted', label: 'Accepted', icon: 'checkmark'},
+    'wrong-answer': {cls: 'wrong_answer', label: 'Wrong Answer', icon: 'remove'},
+    'timelimit': {cls: 'time_limit_exceeded', label: 'Time Limit Exceeded', icon: 'clock'},
+    'run-error': {cls: 'runtime_error', label: 'Runtime Error', icon: 'bomb'},
+    'compiler-error': {cls: 'compile_error', label: 'Compile Error', icon: 'code'},
+    'output-limit': {cls: 'output_limit_exceeded', label: 'Output Limit Exceeded', icon: 'print'},
+    'too-late': {cls: 'skipped', label: 'Too Late', icon: 'ban'},
+    'no-output': {cls: 'wrong_answer', label: 'No Output', icon: 'remove'}
+} %}
+{% set st = submission.result ? (statusMap[submission.result]|default({cls: 'unknown', label: submission.result, icon: 'question'})) : {cls: 'waiting', label: 'Pending', icon: 'hourglass half'} %}
+<main class="ui main container xmu-submission-list xmu-submission-detail">
+  <div class="padding">
+    {% if not submission.result %}
+      {% include 'xmu/partials/judge_notice.html.twig' %}
+      <script>
+        (() => {
+          let timer, busy = false;
+          async function poll() {
+            clearTimeout(timer);
+            if (busy || document.hidden || !navigator.onLine) return;
+            busy = true;
+            try {
+              const response = await fetch('?status_only=1', {cache: 'no-store'});
+              if (response.redirected || response.status === 403) return;
+              if (response.ok && (await response.json()).result) {
+                location.reload();
+                return;
+              }
+            } catch {
+              // 网络恢复后重试，不刷新正在查看的源代码。
+            } finally {
+              busy = false;
+            }
+            timer = setTimeout(poll, 15000);
+          }
+          timer = setTimeout(poll, 15000);
+          document.addEventListener('visibilitychange', poll);
+          window.addEventListener('online', poll);
+        })();
+      </script>
+    {% endif %}
+    <table class="ui very basic center aligned table">
+      <thead>
+        <tr>
+          <th>编号</th>
+          <th>题目</th>
+          <th>状态</th>
+          <th>总时间</th>
+          {% if peakMemory is not null %}<th>内存</th>{% endif %}
+          <th>代码 / 语言</th>
+          <th>提交者</th>
+          <th>提交时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="编号"><b>#{{ submission.submitid }}</b></td>
+          <td data-label="题目"><a href="{{ path('xmu_problemset_show', {pid: submission.probid}) }}">#{{ submission.probid }}. {{ submission.name }}</a></td>
+          <td data-label="状态"><span class="status {{ st.cls }}"><i class="{{ st.icon }} icon"></i> {{ st.label }}</span></td>
+          <td data-label="总时间">{{ totalMs is null ? '—' : totalMs ~ ' ms' }}</td>
+          {% if peakMemory is not null %}<td data-label="内存">{{ peakMemory }} KiB</td>{% endif %}
+          <td data-label="代码">{{ sourceSize|printSize }} / {{ submission.lang_name }}</td>
+          <td data-label="提交者">{{ submission.team_name }}</td>
+          <td data-label="提交时间">{{ submission.submittime|printtime('Y-m-d H:i:s') }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    {% for f in files %}
+      {% if files|length > 1 %}<strong class="text-break">{{ f.filename }}</strong>{% endif %}
+      <section class="ui existing segment xmu-source" aria-label="{{ f.filename }}">
+        <button class="ui primary button" type="button" data-copy-source><span aria-live="polite">复制代码</span></button>
+        <pre tabindex="0"><code class="hl-code" data-highlight>{{ f.sourcecode }}</code></pre>
+      </section>
+    {% endfor %}
+
+    {% if submission.output_compile %}
+      <strong>编译信息</strong>
+      <div class="ui existing segment"><pre><code>{{ submission.output_compile }}</code></pre></div>
+    {% endif %}
+
+    {% if cases %}
+      <div class="xmu-case-tools">
+        <strong>测试点（{{ cases|length }}）</strong>
+        <a href="{{ path('xmu_problemset_testdata_download_zip', {pid:submission.probid}) }}" download>
+          <i class="download icon" aria-hidden="true"></i>下载全部数据
+        </a>
+      </div>
+      {% for tc in cases %}
+        {% set result = tc.runresult
+          ? statusMap[tc.runresult]|default({cls:'unknown', label:tc.runresult, icon:'question'})
+          : (submission.result ? {cls:'skipped', label:'未执行', icon:'ban'} : {cls:'waiting', label:'Pending', icon:'hourglass half'}) %}
+        <details class="xmu-case">
+          <summary>
+            <span><i class="dropdown icon" aria-hidden="true"></i>测试点 #{{ tc.ranknumber }}</span>
+            <span class="status {{ result.cls }}"><i class="{{ result.icon }} icon" aria-hidden="true"></i>{{ result.label }}</span>
+            {% if tc.runtime is not null %}<span>用时 {{ (tc.runtime * 1000)|round }} ms</span>{% endif %}
+            {% if tc.memory is not null %}<span>内存 {{ tc.memory }} KiB</span>{% endif %}
+          </summary>
+          <div class="xmu-case-body">
+            {% for part, label in {in:'输入文件', out:'答案文件'} %}
+              {% set filename = tc[part ~ '_name'] %}
+              <strong>{{ label }}（{{ filename }}）</strong>
+              <a download title="下载 {{ filename }}" aria-label="下载 {{ filename }}"
+                 href="{{ path('xmu_problemset_testdata_download_file', {pid:submission.probid, rank:tc.ranknumber, part:part}) }}">
+                <i class="download icon" aria-hidden="true"></i>
+              </a>
+              <div class="ui existing segment"><pre><code>{{ part == 'in' ? tc.input_data : tc.answer_data }}</code></pre></div>
+            {% endfor %}
+            {% for key, label in {user_output:'用户输出', stderr:'标准错误流', message:'评测信息'} %}
+              {% if tc[key] is not null and (tc[key] != '' or key == 'user_output') %}
+                <strong>{{ label }}</strong>
+                <div class="ui existing segment"><pre><code>{{ tc[key] }}</code></pre></div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </details>
+      {% endfor %}
+    {% endif %}
+
+    <div class="xmu-detail-links" style="margin-top: 15px;">
+      {% if submission.practice_id %}
+        <a class="ui button" href="{{ path('xmu_after_view', {cid: submission.practice_id}) }}">返回原比赛</a>
+      {% endif %}
+      <a class="ui labeled icon button" href="{{ path('xmu_problemset_show', {pid: submission.probid}) }}">
+        <i class="angle left icon"></i> 返回题目
+      </a>
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

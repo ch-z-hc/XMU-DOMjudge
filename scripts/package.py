@@ -1,0 +1,55 @@
+"""从当前工作区打包独立 DOMserver 所需的扩展和示例题库。"""
+import argparse
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = (
+    'MIGRATION.md', 'fixtures/seed.php', 'fixtures/problems.json',
+    'scripts/extension.sh', 'scripts/branding.php', 'scripts/render-rating.cjs',
+    'scripts/rating.sql', 'scripts/flags.sql', 'scripts/display.sql',
+    'scripts/members.sql', 'scripts/practice.sql', 'scripts/authors.sql', 'scripts/divisions.sql',
+    'tests/rating.php', 'tests/images.php', 'tests/preview.py',
+    'extension/src/Controller/XmuProblemsetController.php',
+    'extension/templates/xmu/problemset/show.html.twig',
+    'extension/config/packages/xmu_navigation.yaml',
+    'extension/public/js/xmu-problem-submit.js',
+    'extension/resources/xmu-example.zip',
+)
+ASSETS = {'.css', '.ico', '.jpg', '.js', '.png', '.svg', '.ttf', '.woff', '.woff2'}
+
+
+def package_files():
+    files = {ROOT / name for name in FILES}
+    files.update(ROOT / f'problem-packages/xmu-{letter}.zip' for letter in 'ABCDEFGHIJ')
+    for folder, types in [('public', ASSETS), ('src', {'.php'}), ('templates', {'.twig'}), ('config', {'.yaml'})]:
+        for path in (ROOT / 'extension' / folder).rglob('*'):
+            if path.suffix.lower() in types and not path.is_dir():
+                files.add(path)
+    for path in sorted(files):
+        rel = path.relative_to(ROOT)
+        if not path.is_file() or path.resolve() != path or any(part.startswith('.') for part in rel.parts):
+            raise SystemExit(f'请检查缺失或异常的迁移文件 {rel}')
+    return sorted(files)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', nargs='?', type=Path, default=ROOT / 'XMU-Judge-transfer.zip')
+    output = parser.parse_args().output
+    files = package_files()
+    try:
+        with ZipFile(output, 'x', compression=ZIP_DEFLATED, compresslevel=6) as archive:
+            for path in files:
+                archive.write(path, 'XMU-Judge/' + path.relative_to(ROOT).as_posix())
+    except FileExistsError:
+        raise SystemExit(f'{output} 已存在，请指定新的输出文件名。') from None
+    with ZipFile(output) as archive:
+        failed = archive.testzip()
+        if failed or len(archive.namelist()) != len(files):
+            raise SystemExit(f'迁移包校验失败，请检查 {failed or output}')
+    print(f'{output} 包含 {len(files)} 个文件。含示例题的全部测试数据和答案。')
+
+
+if __name__ == '__main__':
+    main()

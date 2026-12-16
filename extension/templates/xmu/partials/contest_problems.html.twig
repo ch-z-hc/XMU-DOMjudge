@@ -1,99 +1,110 @@
+{# 100% Native DOMjudge 9.0.2 partials/problem_list.html.twig Structure (Zero Custom UI) #}
 {% set archived = xmuArchive|default(false) %}
-<div class="xmu-problemset">
-    {% if contest and not contest.freezeData.started %}
-        <p class="text-center text-secondary">
+<h1 class="mt-4 text-center">
+    {% if contest %}{% include 'xmu/partials/contest_name.html.twig' with {contest:contest} only %}{% else %}Contest{% endif %} problems
+    {% if contest and show_contest_problemset and contest.contestProblemsetType %}
+        <a class="btn btn-secondary" role="button" href="{{ path(contest_problemset_path, {cid:contest.cid}) }}">
+            <i class="fas fa-file-{{ contest.contestProblemsetType }}"></i>
+            problemset
+        </a>
+    {% endif %}
+</h1>
+
+{% if contest and not contest.freezeData.started %}
+    <div class="container">
+        <div class="alert alert-secondary">
             {% if contest.starttime %}{{ contest.starttime|printtime('Y-m-d H:i:s') }} 开赛{% else %}开赛时间待定{% endif %}
-        </p>
-    {% else %}
-        {% if contest and show_contest_problemset and contest.contestProblemsetType %}
-            <div class="text-end mb-2">
-                <a href="{{ path(contest_problemset_path, {cid:contest.cid}) }}">
-                    <i class="{{ contest.contestProblemsetType|fileTypeIcon }}" aria-hidden="true"></i> Problem booklet
-                </a>
-            </div>
-        {% endif %}
-        {% if problems is not empty %}
-            {% set showSubmit = show_submit_button|default(false) and contest.allowSubmit
-                and (not archived or problems|filter(cp => cp.allowJudge)|length > 0) %}
-            <table class="xmu-problem-table" aria-label="Problems">
-                <thead>
-                    <tr>
-                        <th scope="col" class="xmu-pid">ID</th>
-                        <th scope="col" class="xmu-title">Title</th>
-                        {% if showLimits %}
-                            <th scope="col" class="d-none d-md-table-cell xmu-limit">Time limit</th>
-                            <th scope="col" class="d-none d-md-table-cell xmu-limit">Memory limit</th>
-                        {% endif %}
-                        <th scope="col" class="xmu-files">Files</th>
-                        {% if showSubmit %}<th scope="col" class="xmu-submit">Action</th>{% endif %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for problem in problems %}
-                        {% set id = problem.probid %}
-                        {% set item = problem.problem %}
-                        {% set params = archived ? {cid:contest.cid, pid:id} : {cid:contest.cid, probId:id} %}
-                        {% set hasSamples = not item.interactiveProblem and samples[id]|default(0) > 0 %}
-                        {% if showLimits %}
-                            {% set time %}<span{% if timeFactorDiffers %} title="Time limit varies by language"{% endif %}>{{ item.timelimit }} s</span>{% endset %}
-                            {% set memory = ((item.memlimit|default(defaultMemoryLimit)) * 1024)|printSize %}
-                        {% endif %}
-                        <tr>
-                            <th scope="row">{{ problem.shortname }}</th>
-                            <td class="xmu-title">
-                                {% if item.problemstatementType %}
-                                    <a href="{{ path(problem_statement_path, params) }}" target="_blank" rel="noopener">{{ item.name }}</a>
-                                {% else %}
-                                    {{ item.name }}
-                                {% endif %}
-                                {% if item.typesAsString != 'pass-fail' %}
-                                    <small class="text-secondary">{{ item.typesAsString }}</small>
-                                {% endif %}
-                                {% if stats.problems[id] is defined %}
-                                    {% include 'xmu/partials/contest_problem_stats.html.twig' %}
-                                {% endif %}
-                                {% if showLimits %}
-                                    <div class="d-md-none text-secondary small">
-                                        <span class="text-nowrap">{{ time }}</span> · <span class="text-nowrap">{{ memory }}</span>
-                                    </div>
+        </div>
+    </div>
+{% elseif problems is empty %}
+    <div class="container">
+        <div class="alert alert-secondary">No problem texts available at this point.</div>
+    </div>
+{% else %}
+    {% set showSubmit = show_submit_button|default(false) and contest.allowSubmit
+        and (not archived or problems|filter(cp => cp.allowJudge)|length > 0) %}
+    <div class="container">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 problem-list">
+            {% for problem in problems %}
+                {% set id = problem.probid %}
+                {% set item = problem.problem %}
+                {% set params = archived ? {cid:contest.cid, pid:id} : {cid:contest.cid, probId:id} %}
+                {% set numsamples = item.interactiveProblem ? 0 : samples[id]|default(0) %}
+                {% set viewUrl = item.problemstatementType ? (archived
+                    ? path(problem_statement_path, params)
+                    : path(problem_statement_path == 'team_problem_statement' ? 'xmu_team_problem' : 'xmu_public_problem',
+                        {cid:contest.cid, pid:id, statement:1})) : null %}
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <h2 class="card-title">
+                                {{ problem | problemBadge }}
+                            </h2>
+                            <h3 class="card-subtitle mb-2 text-muted">
+                                {{ item.name }}
+                            </h3>
+                            {% if showLimits %}
+                                <h4 class="card-subtitle mb-2 text-muted">
+                                    Limits: {{ item.timelimit }} second{% if item.timelimit > 1 %}s{% endif %}{% if timeFactorDiffers %}<sup>*</sup>{% endif %} / {{ ((item.memlimit|default(defaultMemoryLimit)) * 1024)|printSize }}
+                                </h4>
+                            {% endif %}
+                            <h4 class="card-subtitle mb-2 text-muted">
+                                Type: {{ item.typesAsString }}
+                            </h4>
+                            {% if stats.problems[id] is defined %}
+                                {% include 'xmu/partials/contest_problem_stats.html.twig' %}
+                            {% endif %}
+
+                            <div class="text-center">
+                                {% if showSubmit and (not archived or problem.allowJudge) %}
+                                    <a data-ajax-modal data-ajax-modal-after="initSubmitModal" class="btn btn-success" role="button"
+                                       href="{{ archived ? path('xmu_after_form', params)
+                                           : path('team_submit', {problem:id, cid:contest.cid, teamId:app.user.team.teamid}) }}">
+                                        <i class="fas fa-cloud-upload-alt"></i> Submit
+                                    </a>
                                 {% endif %}
                                 {% if not archived and team|default(null) and clarifications[id]|default([]) %}
                                     {% set unread = clarifications[id]|filter(c => team.unreadClarifications.contains(c))|length %}
-                                    <a class="d-block small" data-ajax-modal href="{{ path('team_clarification_by_prob', params) }}">
-                                        Clarifications <span class="badge {{ unread ? 'text-bg-danger' : 'text-bg-secondary' }}">{{ clarifications[id]|length }}</span>
+                                    <a data-ajax-modal class="btn btn-secondary" role="button" href="{{ path('team_clarification_by_prob', params) }}">
+                                        <i class="fas fa-question-circle"></i>
+                                        <span class="badge {{ unread ? 'text-bg-danger' : 'text-bg-info' }}">{{ clarifications[id]|length }}</span>
+                                        clarifications
                                     </a>
                                 {% endif %}
-                            </td>
-                            {% if showLimits %}
-                                <td class="d-none d-md-table-cell">{{ time }}</td>
-                                <td class="d-none d-md-table-cell">{{ memory }}</td>
-                            {% endif %}
-                            <td>
-                                {% if hasSamples %}
-                                    <a class="d-block" href="{{ path(problem_sample_zip_path, params) }}">Samples</a>
-                                {% endif %}
-                                {% for file in item.attachments %}
-                                    <a class="d-block" href="{{ path(problem_attachment_path, params|merge({attachmentId:file.attachmentid})) }}">
-                                        <i class="{{ file.type|fileTypeIcon }}" aria-hidden="true"></i> {{ file.name }}
+
+                                <div style="margin-top: 10px;"></div>
+
+                                {% if viewUrl %}
+                                    {% set stmtIcon = item.problemstatementType == 'pdf' ? 'fa-file-pdf' : (item.problemstatementType == 'html' ? 'fa-file-code' : 'fa-file-alt') %}
+                                    <a class="btn btn-secondary" role="button" href="{{ viewUrl }}">
+                                        <i class="fas {{ stmtIcon }}"></i>
+                                        statement
                                     </a>
-                                {% else %}
-                                    {% if not hasSamples %}—{% endif %}
-                                {% endfor %}
-                            </td>
-                            {% if showSubmit %}
-                                <td>
-                                    {% if not archived or problem.allowJudge %}
-                                        <a class="xmu-submit-link" aria-label="Submit {{ problem.shortname }}" aria-haspopup="dialog"
-                                           data-ajax-modal data-ajax-modal-after="initSubmitModal"
-                                           href="{{ archived ? path('xmu_after_form', params)
-                                               : path('team_submit', {problem:id, cid:contest.cid, teamId:app.user.team.teamid}) }}">Submit</a>
-                                    {% endif %}
-                                </td>
+                                {% endif %}
+                                {% if numsamples > 0 %}
+                                    <a class="btn btn-secondary" role="button" href="{{ path(problem_sample_zip_path, params) }}">
+                                        <i class="fas fa-file-archive"></i> samples
+                                    </a>
+                                {% endif %}
+                            </div>
+
+                            {% if item.attachments|length > 0 %}
+                                <hr/>
+                                <ol class="text-center list-group list-group-flush">
+                                    {% for attachment in item.attachments %}
+                                        <li class="list-group-item">
+                                            <a class="btn btn-outline-secondary" role="button"
+                                               href="{{ path(problem_attachment_path, params|merge({attachmentId:attachment.attachmentid})) }}">
+                                                <i class="{{ attachment.type | fileTypeIcon }}"></i> {{ attachment.name }}
+                                            </a>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
                             {% endif %}
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% endif %}
-    {% endif %}
-</div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}

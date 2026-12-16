@@ -1,8 +1,26 @@
-<div class="xmu-records mx-auto">
-    <div id="teamscoresummary">
-        {% include 'partials/scoreboard_table.html.twig' with {displayRank:true} %}
-    </div>
-    <div class="table-responsive mt-4">
+<div id="teamscoresummary">
+    {% include 'partials/scoreboard_table.html.twig' with {displayRank:true} %}
+</div>
+
+<div class="row mt-4">
+    <div class="col">
+        <h1 class="teamoverview">Contest submissions</h1>
+        <p><a href="{{ path('xmu_submissions', {mine:1, practice:event.cid}) }}">我的本场补题记录</a></p>
         {% include 'team/partials/submission_list.html.twig' %}
+    </div>
+    <div class="col">
+        <h1 class="teamoverview">Clarifications</h1>
+        {% if clarifications|default([]) is empty %}
+            <p class="nodata">No clarifications.</p>
+        {% else %}
+            {% include 'team/partials/clarification_list.html.twig' with {clarifications: clarifications} %}
+        {% endif %}
+
+        <h1 class="teamoverview">Clarification Requests</h1>
+        {% if clarificationRequests|default([]) is empty %}
+            <p class="nodata">No clarification request.</p>
+        {% else %}
+            {% include 'team/partials/clarification_list.html.twig' with {clarifications: clarificationRequests} %}
+        {% endif %}
     </div>
 </div>

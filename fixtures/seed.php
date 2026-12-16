@@ -90,7 +90,7 @@ function install(EntityManagerInterface $em, bool $preview): void
     importProblems($em);
     foreach (GROUPS as $type => $name) {
         $id = 'xmu-' . $type;
-        $category = (new TeamCategory())->setExternalid($id)->setName(ucfirst($type))
+        $category = (new TeamCategory())->setExternalid($id)->setName($type === 'solo' ? 'Individual' : 'Team')
             ->setSortorder(1)->setVisible(true);
         $em->persist($category);
         if ($preview) {
@@ -144,7 +144,7 @@ function seed(EntityManagerInterface $em, array $args): void
     $start = new DateTimeImmutable($args['start'] ?? '-10 minutes', new DateTimeZone('Asia/Shanghai'));
     $slug = sprintf('round-%02d', $next);
     $contest = (new Contest())->setExternalid('xmu-' . $slug)->setShortname($slug)
-        ->setName(sprintf('XMU 训练赛 #%02d · %s', $next, ucfirst($type)))
+        ->setName(sprintf('XMU 训练赛 #%02d · %s', $next, $groups[$type]->getName()))
         ->setOpenToAllTeams(false)->addTeamCategory($groups[$type])
         ->setPublic(true)->setScoreboardType(ScoreboardType::PASS_FAIL)
         ->addLanguage($em->find(Language::class, 'cpp'))->addLanguage($em->find(Language::class, 'py3'));
@@ -174,7 +174,7 @@ function main(): void
     $args = getopt('', ['webapp:', 'type:', 'start:', 'rated', 'preview', 'help']);
     if (isset($args['help'])) {
         echo "php fixtures/seed.php --webapp <DOMserver/webapp> [--type=solo|team [--start='2027-03-01 13:00:00' [--rated]]]\n";
-        echo "默认只导入参赛类型和题库。--preview 仅供本机首次安装，额外创建 Solo 和 Team 账号。\n";
+        echo "默认只导入参赛类型和题库。--preview 仅供本机首次安装，额外创建 Individual 和 Team 账号。\n";
         echo "指定 --type 可创建一场练习赛。--start 按北京时间填写，省略时从 10 分钟前开赛。\n";
         echo "创建积分赛需加 --rated，并指定未来的开赛时间。\n";
         return;

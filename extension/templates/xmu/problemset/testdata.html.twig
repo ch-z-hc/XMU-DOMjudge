@@ -1,0 +1,89 @@
+{% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}测试数据 - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+{% block content %}
+<main class="ui main container">
+  <div class="padding">
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="ui {{ label == 'success' ? 'positive' : 'error' }} message" style="margin-bottom: 1rem;">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endfor %}
+
+    <h2 class="ui center aligned header"><a href="{{ path('xmu_problemset_show', {pid: problem.probid}) }}">#{{ problem.probid }}. {{ problem.name }}</a></h2>
+    {% if canEdit and not (tcRows|filter(tc => not tc.sample)) %}
+      <div class="ui warning message">尚无正式测试数据。发布比赛前，请上传至少一组非样例输入和答案。</div>
+    {% endif %}
+    <div class="ui stackable grid">
+      <div class="seven wide column">
+        <h3 style="text-align: center;">测试点信息</h3>
+        {% include 'xmu/problemset/_testcases.html.twig' %}
+      </div>
+
+      <div class="nine wide column">
+        <h3 style="text-align: center;">文件列表</h3>
+        {% if tcRows|length > 0 %}
+          <table class="ui very basic center aligned unstackable table">
+            <thead>
+              <tr>
+                <th class="left aligned">文件名</th>
+                <th>文件大小</th>
+                <th>下载</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left aligned"><i class="file archive outline icon"></i> 完整数据包</td>
+                <td>{{ totalSize|printSize }}</td>
+                <td>
+                  <a aria-label="下载完整数据包" title="下载完整数据包" download href="{{ path('xmu_problemset_testdata_download_zip', {pid: problem.probid}) }}">
+                    <i class="download icon"></i>
+                  </a>
+                </td>
+              </tr>
+              {% for tc in tcRows %}
+                {% for part in ['in','out'] %}
+                  {% set filename = tc[part ~ '_name'] %}
+                  {% set url = path('xmu_problemset_testdata_download_file', {pid:problem.probid, rank:tc.ranknumber, part:part}) %}
+                  <tr>
+                    <td class="left aligned"><i class="file text outline icon"></i> {{ filename }}</td>
+                    <td>{{ tc[part ~ '_size']|printSize }}</td>
+                    <td>
+                      <a href="{{ url }}" download aria-label="下载 {{ filename }}" title="下载 {{ filename }}">
+                        <i class="download icon"></i>
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <h4 style="text-align: center;">无测试数据</h4>
+        {% endif %}
+
+        {% if canEdit %}
+          <form id="form_upload" class="ui form" action="{{ path('xmu_problemset_testdata', {pid: problem.probid}) }}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token('problemset-testdata-' ~ problem.probid) }}">
+            <div class="field">
+              <label for="upload_file">上传测试数据包（ZIP，最多 8 MB）</label>
+              <input type="file" name="testdata_zip" accept=".zip,application/zip" id="upload_file" required>
+              <p>每个 .in 需有同名 .ans 或 .out 文件。样例放入 sample 目录，正式数据放入 secret 目录。</p>
+            </div>
+            <div class="ui center aligned vertical segment">
+              <button type="submit" class="ui blue button">上传并替换</button>
+              <a href="{{ path('xmu_problemset_show', {pid: problem.probid}) }}" class="ui button">返回</a>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

@@ -22,7 +22,7 @@ use Symfony\Component\Yaml\Yaml;
 final class XmuParticipationGuard implements EventSubscriberInterface
 {
     private const TYPES = ['xmu-solo', 'xmu-team'];
-    private const TEAM_ERROR = '请在 Jury → Teams 中选择 Solo 或 Team。批量导入时，group_ids 只能包含 xmu-solo 或 xmu-team 中的一项。';
+    private const TEAM_ERROR = '请在 Jury → Teams 中选择 Individual 或 Team。批量导入时，group_ids 只能包含 xmu-solo 或 xmu-team 中的一项。';
     private ?Connection $locked = null;
 
     public function __construct(private readonly RequestStack $requests) {}
@@ -86,7 +86,7 @@ final class XmuParticipationGuard implements EventSubscriberInterface
         $contests = [];
         foreach ($uow->getScheduledEntityDeletions() as $entity) {
             if ($entity instanceof TeamCategory && in_array($entity->getExternalid(), self::TYPES, true)) {
-                throw new BadRequestHttpException('Solo 和 Team 是比赛必需的两种参赛类型，不能删除。');
+                throw new BadRequestHttpException('Individual 和 Team 是比赛必需的两种参赛类型，不能删除。');
             }
         }
         foreach ([...$uow->getScheduledEntityInsertions(), ...$uow->getScheduledEntityUpdates()] as $entity) {
@@ -104,7 +104,7 @@ final class XmuParticipationGuard implements EventSubscriberInterface
             if ($entity instanceof TeamCategory && !$new &&
                 in_array($changes['externalid'][0] ?? $entity->getExternalid(), self::TYPES, true) &&
                 (isset($changes['externalid']) || isset($changes['name']) || !$entity->getVisible())) {
-                throw new BadRequestHttpException('不能重命名或隐藏 Solo 和 Team，也不能更改其外部 ID。');
+                throw new BadRequestHttpException('不能重命名或隐藏 Individual 和 Team，也不能更改其外部 ID。');
             }
             if ($entity instanceof Contest && ($new || isset($changes['openToAllTeams']) || isset($changes['scoreboardType']))) {
                 $contests[] = $entity;
@@ -150,7 +150,7 @@ final class XmuParticipationGuard implements EventSubscriberInterface
             $groups = $contest->getTeamCategories();
             if ($contest->isOpenToAllTeams() || $contest->getScoreboardType() !== ScoreboardType::PASS_FAIL
                 || count($groups) !== 1 || !in_array($groups->first()->getExternalid(), self::TYPES, true)) {
-                throw new BadRequestHttpException('请在 Jury → Contests 中新建 ICPC 比赛。个人赛选 Solo，团队赛选 Team。');
+                throw new BadRequestHttpException('请在 Jury → Contests 中新建 ICPC 比赛。个人赛选 Individual，团队赛选 Team。');
             }
         }
 
@@ -162,7 +162,7 @@ final class XmuParticipationGuard implements EventSubscriberInterface
                 continue;
             }
             if (!$team) {
-                throw new BadRequestHttpException('请为这个账号选择一名个人选手（Solo）或一支队伍（Team）。');
+                throw new BadRequestHttpException('请为这个账号选择一名个人选手（Individual）或一支队伍（Team）。');
             }
             self::requireGroup([$team->getCategory()?->getExternalid()]);
             $key = spl_object_id($team);

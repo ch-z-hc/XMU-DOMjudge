@@ -1,0 +1,13 @@
+{% if statement.mode == 'html-inline' %}
+    <div class="xmu-statement-body" data-xmu-statement>{{ statement.html|raw }}</div>
+{% elseif statement.mode == 'html-sandbox' %}
+    <iframe class="xmu-statement-frame" sandbox title="{{ cp.shortname }}. {{ item.name }}" srcdoc="{{ statement.srcdoc }}"></iframe>
+{% elseif statement.mode == 'html-iframe' %}
+    <iframe class="xmu-statement-frame" sandbox title="{{ cp.shortname }}. {{ item.name }}" src="{{ rawUrl }}"></iframe>
+{% elseif statement.mode == 'pdf' %}
+    <iframe class="xmu-pdf-frame" title="{{ cp.shortname }}. {{ item.name }}" src="{{ rawUrl }}"></iframe>
+{% elseif statement.mode == 'txt' %}
+    <pre class="xmu-statement-txt">{{ statement.text }}</pre>
+{% else %}
+    <p class="text-secondary py-4 mb-0">暂无可展示的题面内容。</p>
+{% endif %}

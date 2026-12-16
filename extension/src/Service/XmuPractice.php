@@ -3,7 +3,8 @@
 namespace App\Service;
 
 use App\Controller\Team\SubmissionController;
-use App\Entity\{Contest, ContestProblem, JudgeTask, Language, ScoreboardType, Submission, SubmissionSource, User};
+use App\Entity\{Contest, ContestProblem, JudgeTask, Language, ScoreboardType, Submission, SubmissionSource, Team, User};
+use App\Utils\Scoreboard\{Scoreboard, TeamScore};
 use App\Utils\Utils;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,13 +33,49 @@ final class XmuPractice
             && $groups->count() === 1 && in_array($groups->first()->getExternalid(), ['xmu-team', 'xmu-solo'], true);
     }
 
-    /** @return array<int, Contest> 以 cid 为键，与仍在展示期的比赛去重。 */
-    public function archive(?string $category = null): array
+    // 只在个人办赛的赛后展示期滚榜。原生榜已经解冻，此处只读同一份榜单的封榜快照。
+    public function resolution(Contest $contest, Scoreboard $board): array
     {
-        $contests = $this->em->createQueryBuilder()->select('c', 'g')->from(Contest::class, 'c', 'c.cid')
+        if (!$contest->getFreezeData()->showFinal() || !$contest->getFreezetime()
+            || $contest->getDeactivatetime() <= Utils::now()
+            || !$this->em->getConnection()->fetchOne(
+                'SELECT 1 FROM xmu_contest_author WHERE cid = ? AND published_at IS NOT NULL', [$contest->getCid()]
+            )) {
+            return [];
+        }
+        $rows = [];
+        $changes = false;
+        $problems = array_keys($board->getProblems());
+        $matrix = $board->getMatrix();
+        foreach ($board->getScores() as $id => $final) {
+            $pending = [];
+            foreach ($problems as $column => $pid) {
+                $cell = $matrix[$id][$pid];
+                if ($cell->numSubmissionsInFreeze > $cell->numSubmissionsPending) {
+                    $pending[] = $column;
+                }
+            }
+            $changes = $changes || $pending;
+            $frozen = new TeamScore($final->team, $final->rankCache, false);
+            $rows[$id] = [
+                'pending' => $pending, 'solved' => $frozen->numPoints, 'penalty' => $frozen->totalTime,
+                'before' => $frozen->getSortKey(false), 'after' => $final->getSortKey(true),
+            ];
+        }
+        return $changes ? $rows : [];
+    }
+
+    /** @return array<int, Contest> 以 cid 为键，与仍在展示期的比赛去重。 */
+    public function archive(?string $category = null, ?int $onlyPid = null): array
+    {
+        $query = $this->em->createQueryBuilder()->select('c', 'g')->from(Contest::class, 'c', 'c.cid')
             ->join('c.team_categories', 'g')->where('c.public = true AND c.enabled = true AND c.endtime <= :now')
-            ->setParameter('now', Utils::now())->orderBy('c.starttime', 'DESC')->addOrderBy('c.cid', 'DESC')
-            ->getQuery()->getResult();
+            ->setParameter('now', Utils::now())->orderBy('c.starttime', 'DESC')->addOrderBy('c.cid', 'DESC');
+        if ($onlyPid !== null) {
+            $query->join('c.problems', 'cp', 'WITH', 'IDENTITY(cp.problem) = :pid AND cp.allowSubmit = true')
+                ->setParameter('pid', $onlyPid);
+        }
+        $contests = $query->getQuery()->getResult();
         return array_filter($contests, fn(Contest $contest) => $this->available($contest)
             && ($category === null || $contest->getTeamCategories()->first()->getExternalid() === $category));
     }
@@ -64,6 +101,29 @@ final class XmuPractice
             }
             return $operation();
         });
+    }
+
+    /**
+     * @param array<int, Contest> $archive 已通过可见性检查的比赛
+     * @return array<int, array<int, string>> cid => [probid => 题号]
+     */
+    public function archiveProblems(array $archive, ?int $onlyPid = null): array
+    {
+        if (!$archive) {
+            return [];
+        }
+        $sql = 'SELECT cid, probid, shortname FROM contestproblem WHERE allow_submit = 1 AND cid IN (?)';
+        $params = [array_keys($archive)];
+        if ($onlyPid !== null) {
+            $sql .= ' AND probid = ?';
+            $params[] = $onlyPid;
+        }
+        $rows = $this->em->getConnection()->iterateAssociative($sql, $params, [ArrayParameterType::INTEGER]);
+        $problems = [];
+        foreach ($rows as $row) {
+            $problems[(int)$row['cid']][(int)$row['probid']] = (string)$row['shortname'];
+        }
+        return $problems;
     }
 
     public function problems(Contest $contest): array
@@ -136,7 +196,7 @@ final class XmuPractice
     }
 
     public function upsolve(ContestProblem $problem, User $user, string $langId, ?UploadedFile $file,
-                            string $code, string $entry): int
+                            string $code, string $entry, ?Team $overrideTeam = null): int
     {
         $language = $this->languages($problem)[$langId] ?? null;
         if (!$language || !$problem->getAllowJudge() || !$problem->getContest()->getAllowSubmit()) {
@@ -161,7 +221,7 @@ final class XmuPractice
             if (!$file->isValid() || !$file->getSize()) {
                 throw new DomainException('上传失败，请检查文件是否为空或超出大小限制。');
             }
-            return $this->queueUpsolve($problem, $user, $language, [$file], $entry)->getSubmitid();
+            return $this->queueUpsolve($problem, $user, $language, [$file], $entry, $overrideTeam)->getSubmitid();
         } catch (BadRequestHttpException $error) {
             throw new DomainException($error->getMessage(), previous: $error);
         } finally {
@@ -173,13 +233,17 @@ final class XmuPractice
 
     /** @param list<UploadedFile> $files */
     public function queueUpsolve(ContestProblem $problem, User $user, Language $language, array $files,
-                                 string $entry): Submission
+                                 string $entry, ?Team $overrideTeam = null): Submission
     {
         $db = $this->em->getConnection();
         if (!$db->isTransactionActive()) {
             throw new \LogicException('补题必须在比赛事务中提交。');
         }
-        $submission = $this->submissions->submitSolution($user->getTeam(), $user->getUserid(), $problem,
+        $team = $overrideTeam ?? $user->getTeam();
+        if (!$team) {
+            throw new DomainException('当前账号未关联参赛队伍，无法提交。');
+        }
+        $submission = $this->submissions->submitSolution($team, $user->getUserid(), $problem,
             $problem->getContest(), $language, $files, SubmissionSource::TEAM_PAGE, entryPoint: $entry ?: null, message: $message);
         if (!$submission) {
             throw new DomainException($message ?: '提交失败，请检查语言和文件。');
@@ -216,8 +280,7 @@ final class XmuPractice
               WHERE s.cid = ? AND s.probid IN (?) AND s.teamid <> ? AND t.enabled = 1 AND g.visible = 1
                 AND s.valid = 1 AND s.import_error IS NULL AND l.allow_judge = 1 AND j.valid = 1 AND j.errorid IS NULL
                 AND j.result = 'correct' AND j.endtime IS NOT NULL $verified
-                AND s.submittime >= c.starttime AND ((s.submittime < c.endtime AND u.submitid IS NULL)
-                    OR (s.submittime >= c.endtime AND u.submitid IS NOT NULL))
+                AND s.submittime >= c.starttime AND s.submittime < c.endtime AND u.submitid IS NULL
                 AND EXISTS (SELECT 1 FROM submission_file f WHERE f.submitid = s.submitid)
               ORDER BY s.submittime, s.submitid", [reset($eligible)->getCid(), array_values($ids), $teamId],
             [1 => ArrayParameterType::INTEGER]
@@ -229,10 +292,10 @@ final class XmuPractice
         return $accepted;
     }
 
-    // 只展示本场本队的正式记录和明确登记的补题，不把其他迟交算作补题。
+    // DOMjudge 赛后视图仅展示赛时正式提交，补题记录统一归属题库（YbtOJ）查看。
     public function submissionData(Contest $contest, int $teamId, ?int $submitId = null, bool $sourceOnly = false): array
     {
-        $lateIds = $this->em->getConnection()->fetchFirstColumn(
+        $upsolveIds = $this->em->getConnection()->fetchFirstColumn(
             'SELECT u.submitid FROM xmu_upsolve u JOIN submission s USING (submitid)
               WHERE s.cid = ? AND s.teamid = ?', [$contest->getCid(), $teamId]
         );
@@ -241,10 +304,13 @@ final class XmuPractice
             ->join('s.contest_problem', 'cp')->join('cp.problem', 'p')->join('s.language', 'l')
             ->leftJoin('s.judgings', 'j', 'WITH', 'j.valid = 1')
             ->where('s.contest = :contest AND s.team = :team AND s.valid = 1')
-            ->andWhere('s.submittime < :end OR s.submitid IN (:late)')
+            ->andWhere('s.submittime < :end')
             ->setParameter('contest', $contest)->setParameter('team', $teamId)
-            ->setParameter('end', $contest->getEndtime())->setParameter('late', $lateIds)
+            ->setParameter('end', $contest->getEndtime())
             ->orderBy('s.submittime', 'DESC')->addOrderBy('s.submitid', 'DESC');
+        if ($upsolveIds) {
+            $query->andWhere('s.submitid NOT IN (:upsolves)')->setParameter('upsolves', $upsolveIds);
+        }
         if ($submitId !== null) {
             $query->andWhere('s.submitid = :sid')->setParameter('sid', $submitId);
         }

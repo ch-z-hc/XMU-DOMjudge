@@ -1,0 +1,839 @@
+<?php declare(strict_types=1);
+
+namespace App\Service;
+
+use App\Entity\{Contest, Problem};
+use Doctrine\DBAL\Connection;
+use DomainException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Yaml\Exception\ParseException;
+use Symfony\Component\Yaml\Yaml;
+use ZipArchive;
+
+/** 个人账号只可导入/创建普通 pass-fail 评测题。原生导入器还支持程序、附件和评委提交，不能直接转交用户上传的 ZIP。 */
+final class XmuProblemArchive
+{
+    public function __construct(
+        private readonly ImportProblemService $importer,
+        private readonly Connection $db,
+    ) {}
+
+    private function testcaseCount(Problem $problem): int
+    {
+        return (int)$this->db->fetchOne('SELECT COUNT(*) FROM testcase WHERE probid = ? AND deleted = 0', [$problem->getProbid()]);
+    }
+
+    public function nextLabel(Contest $contest): string
+    {
+        $used = [];
+        foreach ($contest->getProblems() as $problem) {
+            $used[] = strtoupper($problem->getShortname());
+        }
+        foreach (range('A', 'Z') as $ch) {
+            if (!in_array($ch, $used, true)) {
+                return $ch;
+            }
+        }
+        for ($i = 1; $i <= 99; ++$i) {
+            $label = 'P' . $i;
+            if (!in_array($label, $used, true)) {
+                return $label;
+            }
+        }
+        return 'P' . (count($used) + 1);
+    }
+
+    public function import(UploadedFile $upload, ?Contest $contest = null, ?string $labelOverride = null, ?int $authorUid = null): Problem
+    {
+        $zip = new ZipArchive();
+        if ($upload->getSize() > 8 * 1024 * 1024 || $zip->open($upload->getPathname(), ZipArchive::RDONLY) !== true) {
+            throw new DomainException('请选择不超过 8 MB 的 ZIP 题包。');
+        }
+        $path = tempnam(sys_get_temp_dir(), 'xmu-zip-');
+        $clean = new ZipArchive();
+        try {
+            if (!$path || $clean->open($path, ZipArchive::OVERWRITE) !== true) {
+                throw new DomainException('无法创建临时题包。');
+            }
+            $files = $this->read($zip);
+            $this->metadata($files, $contest, $clean, $labelOverride);
+            $this->statement($files, $clean);
+            $this->cases($files, $clean);
+            if (!$clean->close() || $clean->open($path, ZipArchive::RDONLY) !== true) {
+                throw new DomainException('无法读取整理后的题包。');
+            }
+
+            // 即使题包来自已有比赛，也只新建题目，不得按包中的 externalid 更新全站题库。
+            $prefix = $contest ? 'xmu-' . $contest->getCid() : 'xmu-u' . ($authorUid ?? 0);
+            $file = sprintf('%s-%s.zip', $prefix, bin2hex(random_bytes(10)));
+            $messages = [];
+            $problem = $this->importer->importZippedProblem($clean, $file, null, $contest, $messages);
+            if (!$problem || $messages['danger'] || $this->testcaseCount($problem) === 0) {
+                throw new DomainException('DOMjudge 未能完整导入题目，请检查题目配置和测试数据。');
+            }
+            return $problem;
+        } finally {
+            $zip->close();
+            if ($clean->filename !== '') {
+                $clean->close();
+            }
+            if ($path && is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
+    /**
+     * 在线创建题目（LOJ 风格）：支持独立建题（$contest = null）或直接挂入比赛。
+     *
+     * @param array{
+     *     shortname?: string,
+     *     name: string,
+     *     timelimit: float|string,
+     *     memlimit: int|string,
+     *     color?: string,
+     *     statement: string,
+     *     cases?: list<array{input: string, output: string, sample: bool}>
+     * } $spec
+     */
+    public function createOnline(?Contest $contest, array $spec, ?UploadedFile $testdataZip = null, ?int $authorUid = null): Problem
+    {
+        $label = trim((string)($spec['shortname'] ?? ''));
+        if ($contest !== null) {
+            $used = [];
+            foreach ($contest->getProblems() as $p) {
+                $used[] = strtoupper($p->getShortname());
+            }
+            if ($label === '') {
+                $label = $this->nextLabel($contest);
+            }
+            if (!preg_match('/\A[A-Za-z0-9_-]{1,16}\z/', $label) || in_array(strtoupper($label), $used, true)) {
+                throw new DomainException('题号格式无效或与本场已有题号重复（1-16 位字母/数字）。');
+            }
+        } else {
+            $label = 'A';
+        }
+
+        $name = trim((string)($spec['name'] ?? ''));
+        if ($name === '' || mb_strlen($name) > 120 || !mb_check_encoding($name, 'UTF-8') || preg_match('/[\x00-\x1f<>]/', $name)) {
+            throw new DomainException('请填写有效的题目标题（最多 120 个字符，不能包含尖括号或换行）。');
+        }
+
+        $seconds = $spec['timelimit'] ?? 1;
+        $memory = $spec['memlimit'] ?? 256;
+        $color = trim((string)($spec['color'] ?? '')) ?: '#3589dc';
+        if (!is_numeric($seconds) || $seconds < 0.01 || $seconds > 60
+            || !is_numeric($memory) || $memory < 1 || $memory > 2048
+            || !preg_match('/^#[a-f0-9]{6}$/iD', $color)) {
+            throw new DomainException('请检查时间限制（0.01-60 s）、内存限制（1-2048 MB）。');
+        }
+
+        $statementRaw = trim((string)($spec['statement'] ?? ''));
+        if ($statementRaw === '' || !mb_check_encoding($statementRaw, 'UTF-8') || strlen($statementRaw) > 2 * 1024 * 1024) {
+            throw new DomainException('请填写有效的 UTF-8 题面内容。');
+        }
+
+        [$samples, $secrets] = $this->collectCases($spec['cases'] ?? [], $testdataZip, !empty($spec['allowPlaceholderCase']));
+        $html = self::renderMarkdownHtml($statementRaw, !empty($spec['skipAutoSampleSection']) ? [] : $samples);
+
+        $path = tempnam(sys_get_temp_dir(), 'xmu-online-');
+        $clean = new ZipArchive();
+        try {
+            if (!$path || $clean->open($path, ZipArchive::OVERWRITE) !== true) {
+                throw new DomainException('无法创建临时题包。');
+            }
+            $clean->addFromString('domjudge-problem.ini', sprintf("short-name = \"%s\"\ntimelimit = %g\ncolor = \"%s\"\n", $label, (float)$seconds, $color));
+            $clean->addFromString('problem.yaml', Yaml::dump([
+                'name' => $name,
+                'limits' => ['memory' => (int)$memory, 'output' => 8],
+            ]));
+            $clean->addFromString('problem_statement/problem.html', $html);
+            $this->writeCasesToZip($clean, $samples, $secrets);
+
+            if (!$clean->close() || $clean->open($path, ZipArchive::RDONLY) !== true) {
+                throw new DomainException('无法读取生成的题包。');
+            }
+            $prefix = $contest ? 'xmu-' . $contest->getCid() : 'xmu-u' . ($authorUid ?? 0);
+            $file = sprintf('%s-%s.zip', $prefix, bin2hex(random_bytes(10)));
+            $messages = [];
+            $problem = $this->importer->importZippedProblem($clean, $file, null, $contest, $messages);
+            if (!$problem || $messages['danger'] || $this->testcaseCount($problem) === 0) {
+                throw new DomainException('DOMjudge 未能完整创建题目，请检查题面和测试数据。');
+            }
+            return $problem;
+        } finally {
+            if ($clean->filename !== '') {
+                $clean->close();
+            }
+            if ($path && is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
+    /**
+     * 替换已有私有题的测试数据（保留题名、时空限制与题面）。
+     *
+     * @param list<array{input: string, output: string, sample: bool}> $inlineCases
+     */
+    public function replaceTestdata(Problem $problem, array $inlineCases, ?UploadedFile $testdataZip = null): Problem
+    {
+        [$samples, $secrets] = $this->collectCases($inlineCases, $testdataZip);
+        $memMb = max(1, (int)round(($problem->getMemlimit() ?? 262144) / 1024));
+        $stmtType = strtolower((string)$problem->getProblemstatementType());
+        $stmtBytes = $problem->getProblemstatement();
+
+        $path = tempnam(sys_get_temp_dir(), 'xmu-tdata-');
+        $clean = new ZipArchive();
+        try {
+            if (!$path || $clean->open($path, ZipArchive::OVERWRITE) !== true) {
+                throw new DomainException('无法创建临时数据包。');
+            }
+            $clean->addFromString('domjudge-problem.ini', sprintf("short-name = \"A\"\ntimelimit = %g\n", $problem->getTimelimit()));
+            $clean->addFromString('problem.yaml', Yaml::dump([
+                'name' => $problem->getName(),
+                'limits' => ['memory' => $memMb, 'output' => 8],
+            ]));
+            if ($stmtBytes !== null && $stmtBytes !== '' && in_array($stmtType, ['pdf', 'html', 'txt'], true)) {
+                $clean->addFromString("problem_statement/problem.$stmtType", $stmtBytes);
+            }
+            $this->writeCasesToZip($clean, $samples, $secrets);
+
+            if (!$clean->close() || $clean->open($path, ZipArchive::RDONLY) !== true) {
+                throw new DomainException('无法读取整理后的数据包。');
+            }
+            $file = ($problem->getExternalid() ?: 'xmu-p' . $problem->getProbid()) . '.zip';
+            $messages = [];
+            $updated = $this->importer->importZippedProblem($clean, $file, $problem, null, $messages);
+            if (!$updated || $messages['danger'] || $this->testcaseCount($updated) === 0) {
+                throw new DomainException('更新测试数据失败，请检查数据格式。');
+            }
+            return $updated;
+        } finally {
+            if ($clean->filename !== '') {
+                $clean->close();
+            }
+            if ($path && is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
+    /**
+     * @param list<array{input: string, output: string, sample: bool}> $inlineCases
+     * @return array{0: list<array{0:string,1:string}>, 1: list<array{0:string,1:string}>}
+     */
+    private function collectCases(array $inlineCases, ?UploadedFile $testdataZip, bool $allowPlaceholder = false): array
+    {
+        $samples = [];
+        $secrets = [];
+        $totalBytes = 0;
+        foreach ($inlineCases as $case) {
+            $in = str_replace("\r\n", "\n", (string)($case['input'] ?? ''));
+            $out = str_replace("\r\n", "\n", (string)($case['output'] ?? ''));
+            if (trim($in) === '' && trim($out) === '') {
+                continue;
+            }
+            if ($in !== '' && !str_ends_with($in, "\n")) {
+                $in .= "\n";
+            }
+            if ($out !== '' && !str_ends_with($out, "\n")) {
+                $out .= "\n";
+            }
+            $totalBytes += strlen($in) + strlen($out);
+            if ($totalBytes > 16 * 1024 * 1024) {
+                throw new DomainException('测试数据总大小超出限制。');
+            }
+            if (!empty($case['sample'])) {
+                $samples[] = [$in, $out];
+            } else {
+                $secrets[] = [$in, $out];
+            }
+        }
+        if ($testdataZip !== null) {
+            [$zipSamples, $zipSecrets] = $this->readTestdataZip($testdataZip, $totalBytes);
+            $samples = array_merge($samples, $zipSamples);
+            $secrets = array_merge($secrets, $zipSecrets);
+        }
+        if (!$samples && !$secrets) {
+            if ($allowPlaceholder) {
+                $samples[] = ["1\n", "1\n"];
+            } else {
+                throw new DomainException('请至少填写一组测试数据，或上传包含 .in / .out(.ans) 配对的数据包 ZIP。');
+            }
+        }
+        return [$samples, $secrets];
+    }
+
+    /**
+     * @param list<array{0:string,1:string}> $samples
+     * @param list<array{0:string,1:string}> $secrets
+     */
+    private function writeCasesToZip(ZipArchive $clean, array $samples, array $secrets): void
+    {
+        $idx = 0;
+        foreach ($samples as [$in, $out]) {
+            $prefix = sprintf('data/sample/%04d', ++$idx);
+            $clean->addFromString("$prefix.in", $in);
+            $clean->addFromString("$prefix.ans", $out);
+        }
+        foreach ($secrets as [$in, $out]) {
+            $prefix = sprintf('data/secret/%04d', ++$idx);
+            $clean->addFromString("$prefix.in", $in);
+            $clean->addFromString("$prefix.ans", $out);
+        }
+    }
+
+    public static function composeYbtOjMarkdown(
+        string $description,
+        string $inputFormat,
+        string $outputFormat,
+        string $example,
+        string $limitAndHint,
+    ): string {
+        $sections = [];
+        if (trim($description) !== '') {
+            $sections[] = trim($description);
+        }
+        if (trim($inputFormat) !== '') {
+            $sections[] = "## 输入格式\n\n" . trim($inputFormat);
+        }
+        if (trim($outputFormat) !== '') {
+            $sections[] = "## 输出格式\n\n" . trim($outputFormat);
+        }
+        if (trim($example) !== '') {
+            $sections[] = "## 样例\n\n" . trim($example);
+        }
+        if (trim($limitAndHint) !== '') {
+            $sections[] = "## 数据范围与提示\n\n" . trim($limitAndHint);
+        }
+        return implode("\n\n", $sections);
+    }
+
+    /**
+     * 将题目现有 HTML/TXT 题面拆回 YbtOJ 5 段 Markdown，供编辑页 Monaco 编辑器回填。
+     *
+     * @return array{description: string, input_format: string, output_format: string, example: string, limit_and_hint: string}
+     */
+    public static function extractYbtOjSections(Problem $problem): array
+    {
+        $res = [
+            'description' => '',
+            'input_format' => '',
+            'output_format' => '',
+            'example' => '',
+            'limit_and_hint' => '',
+        ];
+        $type = strtolower((string)$problem->getProblemstatementType());
+        $raw = (string)($problem->getProblemstatement() ?? '');
+        if ($raw === '' || $type === 'pdf') {
+            return $res;
+        }
+        if ($type === 'txt') {
+            $res['description'] = trim($raw);
+            return $res;
+        }
+        if ($type !== 'html' || preg_match('/<\s*(?:script|iframe|object|embed)\b/i', $raw)) {
+            return $res;
+        }
+
+        // 将 MathML 中的 TeX 注解还原为 $...$ / $$...$$，便于在编辑器中直接修改公式。
+        $normalized = preg_replace_callback(
+            '/<math\b([^>]*)>.*?<annotation\b[^>]*encoding=["\']application\/x-tex["\'][^>]*>(.*?)<\/annotation>.*?<\/math>/is',
+            static function (array $m): string {
+                $tex = html_entity_decode(trim($m[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $block = (bool)preg_match('/\bdisplay=["\']block["\']/i', $m[1]);
+                return $block ? "\n$$\n" . $tex . "\n$$\n" : '$' . $tex . '$';
+            },
+            $raw
+        ) ?? $raw;
+
+        $body = $normalized;
+        if (preg_match('/<main\b[^>]*>(.*?)<\/main>/is', $normalized, $m)) {
+            $body = $m[1];
+        } elseif (preg_match('/<body\b[^>]*>(.*?)<\/body>/is', $normalized, $m)) {
+            $body = $m[1];
+        }
+
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $prev = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8" ?><div id="xmu-root">' . $body . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+
+        $root = $dom->getElementById('xmu-root');
+        if (!$root) {
+            return $res;
+        }
+
+        $inlineToMd = null;
+        $inlineToMd = static function (\DOMNode $node) use (&$inlineToMd): string {
+            if ($node->nodeType === XML_TEXT_NODE) {
+                return $node->nodeValue ?? '';
+            }
+            if ($node->nodeType !== XML_ELEMENT_NODE) {
+                return '';
+            }
+            $tag = strtolower($node->nodeName);
+            if ($tag === 'br') {
+                return "\n";
+            }
+            $inner = '';
+            foreach ($node->childNodes as $child) {
+                $inner .= $inlineToMd($child);
+            }
+            return match ($tag) {
+                'code' => '`' . $inner . '`',
+                'strong', 'b' => '**' . $inner . '**',
+                'em', 'i' => '*' . $inner . '*',
+                default => $inner,
+            };
+        };
+
+        $blockToMd = static function (\DOMNode $node) use ($inlineToMd): string {
+            if ($node->nodeType === XML_TEXT_NODE) {
+                return trim($node->nodeValue ?? '');
+            }
+            if ($node->nodeType !== XML_ELEMENT_NODE) {
+                return '';
+            }
+            $tag = strtolower($node->nodeName);
+            if ($tag === 'h1') {
+                return '';
+            }
+            if ($tag === 'h3') {
+                return '### ' . trim($inlineToMd($node));
+            }
+            if ($tag === 'h4') {
+                return '#### ' . trim($inlineToMd($node));
+            }
+            if ($tag === 'p') {
+                return trim($inlineToMd($node));
+            }
+            if ($tag === 'pre') {
+                $code = rtrim($node->textContent ?? '', "\r\n");
+                return "```\n" . $code . "\n```";
+            }
+            if ($tag === 'ul' || $tag === 'ol') {
+                $items = [];
+                foreach ($node->childNodes as $li) {
+                    if ($li->nodeType === XML_ELEMENT_NODE && strtolower($li->nodeName) === 'li') {
+                        $items[] = '- ' . trim($inlineToMd($li));
+                    }
+                }
+                return implode("\n", $items);
+            }
+            if ($tag === 'table') {
+                $ths = [];
+                $tds = [];
+                if ($node instanceof \DOMElement) {
+                    foreach ($node->getElementsByTagName('th') as $th) {
+                        $ths[] = trim($th->textContent ?? '');
+                    }
+                    foreach ($node->getElementsByTagName('td') as $td) {
+                        $tds[] = rtrim($td->textContent ?? '', "\r\n");
+                    }
+                }
+                if ($ths && count($ths) === count($tds)) {
+                    $chunks = [];
+                    foreach ($ths as $idx => $title) {
+                        $chunks[] = "#### {$title}\n\n```\n{$tds[$idx]}\n```";
+                    }
+                    return implode("\n\n", $chunks);
+                }
+                return trim($node->textContent ?? '');
+            }
+            return trim($inlineToMd($node));
+        };
+
+        $bucket = 'description';
+        $buckets = [
+            'description' => [],
+            'input_format' => [],
+            'output_format' => [],
+            'example' => [],
+            'limit_and_hint' => [],
+        ];
+
+        foreach ($root->childNodes as $child) {
+            if ($child->nodeType === XML_ELEMENT_NODE && strtolower($child->nodeName) === 'h2') {
+                $title = trim($child->textContent ?? '');
+                if (preg_match('/^(题目描述|描述)$/u', $title)) {
+                    $bucket = 'description';
+                } elseif (preg_match('/^(输入格式|输入)$/u', $title)) {
+                    $bucket = 'input_format';
+                } elseif (preg_match('/^(输出格式|输出)$/u', $title)) {
+                    $bucket = 'output_format';
+                } elseif (preg_match('/^(样例|样例输入)$/u', $title)) {
+                    $bucket = 'example';
+                } elseif (preg_match('/^(数据范围与提示|数据范围|样例说明|样例解释|提示|说明)$/u', $title)) {
+                    $bucket = 'limit_and_hint';
+                } else {
+                    $buckets[$bucket][] = '### ' . $title;
+                }
+                continue;
+            }
+            $md = $blockToMd($child);
+            if ($md !== '') {
+                $buckets[$bucket][] = $md;
+            }
+        }
+
+        foreach ($buckets as $key => $parts) {
+            $res[$key] = implode("\n\n", $parts);
+        }
+        return $res;
+    }
+
+    public static function renderMarkdownFragment(string $source): string
+    {
+        return self::renderMarkdownBody($source, []);
+    }
+
+    /**
+     * 将轻量 Markdown / 纯文本题面安全渲染为 XMU Judge 内联 HTML，并自动附加样例表（若有）。
+     *
+     * @param list<array{0:string,1:string}> $samples
+     */
+    public static function renderMarkdownHtml(string $source, array $samples = []): string
+    {
+        return "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"></head><body><main>\n"
+            . self::renderMarkdownBody($source, $samples)
+            . "\n</main></body></html>\n";
+    }
+
+    /**
+     * @param list<array{0:string,1:string}> $samples
+     */
+    private static function renderMarkdownBody(string $source, array $samples = []): string
+    {
+        $source = str_replace(["\r\n", "\r"], "\n", trim($source));
+        if ($source === '' && !$samples) {
+            return '';
+        }
+        $lines = $source === '' ? [] : explode("\n", $source);
+        $out = [];
+        $para = [];
+        $inCode = false;
+        $codeLines = [];
+        $inMath = false;
+        $mathLines = [];
+        $inList = false;
+
+        $escapeInline = static function (string $text): string {
+            $parts = preg_split('/(`[^`]+`|\$\$[^$]+\$\$|\$(?!\s)(?:[^$\\\\]|\\\\.)+(?<!\s)\$)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+            $res = '';
+            foreach ($parts as $i => $part) {
+                if ($i % 2 === 1) {
+                    if (str_starts_with($part, '`')) {
+                        $res .= '<code>' . htmlspecialchars(substr($part, 1, -1), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>';
+                    } else {
+                        $res .= htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    }
+                } else {
+                    $esc = htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $esc = preg_replace('/\*\*([^*]+)\*\*/u', '<strong>$1</strong>', $esc) ?? $esc;
+                    $res .= $esc;
+                }
+            }
+            return $res;
+        };
+
+        $flushPara = static function () use (&$para, &$out, $escapeInline): void {
+            if (!$para) {
+                return;
+            }
+            $escapedLines = array_map(static fn(string $l) => $escapeInline(trim($l)), $para);
+            $out[] = '<p>' . implode('<br>', $escapedLines) . '</p>';
+            $para = [];
+        };
+
+        $flushList = static function () use (&$inList, &$out): void {
+            if ($inList) {
+                $out[] = '</ul>';
+                $inList = false;
+            }
+        };
+
+        foreach ($lines as $line) {
+            if (!$inMath && preg_match('/^\s*```/', $line)) {
+                $flushPara();
+                $flushList();
+                if ($inCode) {
+                    $out[] = '<pre><code>' . htmlspecialchars(implode("\n", $codeLines), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code></pre>';
+                    $codeLines = [];
+                    $inCode = false;
+                } else {
+                    $inCode = true;
+                }
+                continue;
+            }
+            if ($inCode) {
+                $codeLines[] = $line;
+                continue;
+            }
+            if (preg_match('/^\s*\$\$\s*$/', $line)) {
+                $flushPara();
+                $flushList();
+                if ($inMath) {
+                    $out[] = '<p>$$' . "\n" . htmlspecialchars(implode("\n", $mathLines), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "\n" . '$$</p>';
+                    $mathLines = [];
+                    $inMath = false;
+                } else {
+                    $inMath = true;
+                }
+                continue;
+            }
+            if ($inMath) {
+                $mathLines[] = $line;
+                continue;
+            }
+            if (trim($line) === '') {
+                $flushPara();
+                $flushList();
+                continue;
+            }
+            if (preg_match('/^\s*(#{1,4})\s+(.+)$/', $line, $m)) {
+                $flushPara();
+                $flushList();
+                $level = min(4, max(2, strlen($m[1])));
+                $out[] = sprintf('<h%d>%s</h%d>', $level, $escapeInline(trim($m[2])), $level);
+                continue;
+            }
+            if (preg_match('/^\s*[-*]\s+(.+)$/', $line, $m)) {
+                $flushPara();
+                if (!$inList) {
+                    $out[] = '<ul>';
+                    $inList = true;
+                }
+                $out[] = '<li>' . $escapeInline(trim($m[1])) . '</li>';
+                continue;
+            }
+            $flushList();
+            $para[] = $line;
+        }
+        if ($inCode && $codeLines) {
+            $out[] = '<pre><code>' . htmlspecialchars(implode("\n", $codeLines), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code></pre>';
+        }
+        if ($inMath && $mathLines) {
+            $out[] = '<p>$$' . "\n" . htmlspecialchars(implode("\n", $mathLines), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "\n" . '$$</p>';
+        }
+        $flushPara();
+        $flushList();
+
+        if ($samples) {
+            $out[] = '<h2>样例</h2>';
+            foreach ($samples as $idx => [$in, $ans]) {
+                $num = count($samples) > 1 ? ' ' . ($idx + 1) : '';
+                $out[] = '<table><thead><tr><th>样例输入' . $num . '</th><th>样例输出' . $num . '</th></tr></thead>'
+                    . '<tbody><tr><td><pre>' . htmlspecialchars($in, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</pre></td>'
+                    . '<td><pre>' . htmlspecialchars($ans, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</pre></td></tr></tbody></table>';
+            }
+        }
+
+        return implode("\n", $out);
+    }
+
+    /**
+     * @return array{0: list<array{0:string,1:string}>, 1: list<array{0:string,1:string}>}
+     */
+    private function readTestdataZip(UploadedFile $upload, int &$totalBytes): array
+    {
+        $zip = new ZipArchive();
+        if ($upload->getSize() > 8 * 1024 * 1024 || $zip->open($upload->getPathname(), ZipArchive::RDONLY) !== true) {
+            throw new DomainException('测试数据包 ZIP 须不超过 8 MB 且可正常解压。');
+        }
+        try {
+            if ($zip->numFiles > 512) {
+                throw new DomainException('测试数据包文件数量过多（最多 512 个文件）。');
+            }
+            $entries = [];
+            for ($i = 0; $i < $zip->numFiles; ++$i) {
+                $name = $zip->getNameIndex($i);
+                if (!is_string($name) || str_ends_with($name, '/') || str_contains($name, '..') || str_starts_with($name, '__MACOSX/')) {
+                    continue;
+                }
+                if (!preg_match('/\.(in|out|ans)$/i', $name)) {
+                    continue;
+                }
+                $size = $zip->statIndex($i)['size'];
+                if ($size < 0 || $size > 8 * 1024 * 1024 || ($totalBytes + $size) > 32 * 1024 * 1024) {
+                    throw new DomainException('测试数据单文件限 8 MB，解压后总计限 32 MB。');
+                }
+                $bytes = @$zip->getFromIndex($i, $size + 1);
+                if ($bytes === false || strlen($bytes) !== $size) {
+                    throw new DomainException('测试数据包损坏或已加密。');
+                }
+                $totalBytes += $size;
+                $entries[$name] = $bytes;
+            }
+            ksort($entries, SORT_NATURAL | SORT_FLAG_CASE);
+            $samples = [];
+            $secrets = [];
+            foreach ($entries as $name => $data) {
+                if (!preg_match('/^(.+)\.in$/i', $name, $m)) {
+                    continue;
+                }
+                $base = $m[1];
+                $ansKey = null;
+                foreach ([$base . '.ans', $base . '.out', $base . '.ANS', $base . '.OUT'] as $cand) {
+                    if (array_key_exists($cand, $entries)) {
+                        $ansKey = $cand;
+                        break;
+                    }
+                }
+                if ($ansKey === null) {
+                    throw new DomainException("测试数据包中缺少与 {$name} 配对的 .ans 或 .out 文件。");
+                }
+                $isSample = (bool)preg_match('#(?:^|/)sample#i', $name);
+                if ($isSample) {
+                    $samples[] = [$data, $entries[$ansKey]];
+                } else {
+                    $secrets[] = [$data, $entries[$ansKey]];
+                }
+            }
+            if (!$samples && !$secrets) {
+                throw new DomainException('测试数据包中未找到成对的 .in 和 .out / .ans 文件。');
+            }
+            return [$samples, $secrets];
+        } finally {
+            $zip->close();
+        }
+    }
+
+    private function read(ZipArchive $zip): array
+    {
+        if ($zip->numFiles > 1024) {
+            throw new DomainException('题包文件过多。');
+        }
+        $files = [];
+        $remaining = 32 * 1024 * 1024;
+        for ($i = 0; $i < $zip->numFiles; ++$i) {
+            $name = $zip->getNameIndex($i);
+            if (!is_string($name) || str_contains($name, '..') || str_starts_with($name, '/')
+                || str_contains($name, '\\') || isset($files[$name])) {
+                throw new DomainException('题包内有重复文件或无效路径。');
+            }
+            if (preg_match('~^(output_validators|run|compare)/~', $name)) {
+                throw new DomainException('自定义评测程序请交由管理员导入。');
+            }
+            if (!preg_match('~^(?:domjudge-problem\.ini|problem\.yaml|\.timelimit|(?:problem_statement/)?problem\.(?:pdf|html|txt)|data/(?:sample|secret)/.+\.(?:in|ans))$~D', $name)) {
+                continue;
+            }
+            $size = $zip->statIndex($i)['size'];
+            $config = in_array($name, ['problem.yaml', 'domjudge-problem.ini', '.timelimit'], true);
+            if ($size < 0 || $size > min($remaining, $config ? 32768 : 8 * 1024 * 1024)) {
+                throw new DomainException('单个文件限 8 MB，解压后的题包限 32 MB，配置文件限 32 KB。');
+            }
+            $bytes = @$zip->getFromIndex($i, $size + 1);
+            if ($bytes === false || strlen($bytes) !== $size) {
+                throw new DomainException('题包损坏或已加密。');
+            }
+            $files[$name] = $bytes;
+            $remaining -= $size;
+        }
+        return $files;
+    }
+
+    private function metadata(array $files, ?Contest $contest, ZipArchive $clean, ?string $labelOverride = null): void
+    {
+        $ini = @parse_ini_string($files['domjudge-problem.ini'] ?? '', false, INI_SCANNER_RAW);
+        try {
+            $yaml = Yaml::parse($files['problem.yaml'] ?? '') ?? [];
+        } catch (ParseException) {
+            throw new DomainException('无法解析 problem.yaml。');
+        }
+        if (!is_array($ini) || !is_array($yaml)) {
+            throw new DomainException('请检查 domjudge-problem.ini 和 problem.yaml。');
+        }
+        if (!empty($ini['special_run']) || !empty($ini['special_compare']) || !empty($yaml['validator_flags'])
+            || ($yaml['validation'] ?? 'default') !== 'default' || ($yaml['type'] ?? 'pass-fail') !== 'pass-fail') {
+            throw new DomainException('个人账号仅支持使用默认比较器的 pass-fail 题。');
+        }
+        $name = $yaml['name'] ?? $ini['name'] ?? null;
+        if (is_array($name)) {
+            $name = $name['en'] ?? reset($name);
+        }
+        if (!is_string($name) || trim($name) === '' || mb_strlen($name) > 120 ||
+            !mb_check_encoding($name, 'UTF-8') || preg_match('/[\x00-\x1f<>]/', $name)) {
+            throw new DomainException('请在题包根目录的 domjudge-problem.ini 或 problem.yaml 中填写有效的 name。');
+        }
+        $override = trim((string)($labelOverride ?? ''));
+        if ($contest !== null) {
+            $used = [];
+            foreach ($contest->getProblems() as $problem) {
+                $used[] = strtoupper($problem->getShortname());
+            }
+            $label = $override !== '' ? $override : ($ini['short-name'] ?? $this->nextLabel($contest));
+            if (!is_string($label) || !preg_match('/\A[A-Za-z0-9_-]{1,16}\z/', $label) || in_array(strtoupper($label), $used, true)) {
+                throw new DomainException('请检查题号 short-name，不能留空或与本场已有题号重复。');
+            }
+        } else {
+            $label = $override !== '' ? $override : ($ini['short-name'] ?? 'A');
+            if (!is_string($label) || !preg_match('/\A[A-Za-z0-9_-]{1,16}\z/', $label)) {
+                $label = 'A';
+            }
+        }
+        $seconds = $ini['timelimit'] ?? trim($files['.timelimit'] ?? '10');
+        $memory = $yaml['limits']['memory'] ?? 256;
+        $output = $yaml['limits']['output'] ?? 8;
+        $color = $ini['color'] ?? '#3589dc';
+        if (!is_numeric($seconds) || $seconds < 0.01 || $seconds > 60 || !is_numeric($memory) || $memory < 1 || $memory > 2048
+            || !is_numeric($output) || $output < 1 || $output > 64 || !is_string($color) || !preg_match('/^#[a-f0-9]{6}$/iD', $color)) {
+            throw new DomainException('请检查时间、内存、输出限制和气球颜色。');
+        }
+        $clean->addFromString('domjudge-problem.ini', sprintf("short-name = \"%s\"\ntimelimit = %g\ncolor = \"%s\"\n", $label, $seconds, $color));
+        $clean->addFromString('problem.yaml', Yaml::dump(['name' => trim($name), 'limits' => [
+            'memory' => (int)$memory, 'output' => (int)$output,
+        ]]));
+    }
+
+    private function statement(array $files, ZipArchive $clean): void
+    {
+        foreach (['pdf', 'html', 'txt'] as $type) {
+            $key = "problem.$type";
+            $text = $files["problem_statement/$key"] ?? $files[$key] ?? null;
+            if ($text === null || trim($text) === '') {
+                continue;
+            }
+            if ($type === 'pdf' ? !str_starts_with($text, '%PDF-') : !mb_check_encoding($text, 'UTF-8')) {
+                throw new DomainException('请使用有效的 PDF 或 UTF-8 题面。');
+            }
+            if ($type === 'html') {
+                $policy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+                $doc = '<meta http-equiv="Content-Security-Policy" content="' . $policy . '">' . $text;
+                $text = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                    . '<iframe sandbox title="Problem statement" style="position:fixed;inset:0;width:100%;height:100%;border:0" srcdoc="'
+                    . htmlspecialchars($doc, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"></iframe>';
+            }
+            $clean->addFromString("problem_statement/$key", $text);
+            return;
+        }
+        throw new DomainException('题包缺少 problem.pdf、problem.html 或 problem.txt 题面。');
+    }
+
+    private function cases(array $files, ZipArchive $clean): void
+    {
+        $count = 0;
+        ksort($files, SORT_STRING);
+        foreach ($files as $name => $data) {
+            if (!str_starts_with($name, 'data/')) {
+                continue;
+            }
+            [, $type] = explode('/', $name, 3);
+            $input = str_ends_with($name, '.in');
+            $base = substr($name, 0, $input ? -3 : -4);
+            if (!isset($files[$base . ($input ? '.ans' : '.in')])) {
+                throw new DomainException('data/sample 和 data/secret 中的 .in 和 .ans 必须成对。');
+            }
+            if ($input) {
+                $prefix = sprintf('data/%s/%04d', $type, ++$count);
+                $clean->addFromString("$prefix.in", $data);
+                $clean->addFromString("$prefix.ans", $files[$base . '.ans']);
+            }
+        }
+        if (!$count) {
+            throw new DomainException('题包至少需要一组 .in 和 .ans 测试数据。');
+        }
+    }
+}

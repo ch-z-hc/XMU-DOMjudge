@@ -1,0 +1,61 @@
+{% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}管理题目 - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+{% block content %}
+<main class="ui main container">
+  <div class="padding">
+    {% for label, messages in app.flashes %}
+      {% for msg in messages %}
+        <div class="ui {{ label == 'success' ? 'positive' : 'error' }} message" style="margin-bottom: 1rem;">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endfor %}
+
+    <div class="ui stackable grid">
+      <div class="row">
+        <div class="seven wide column">
+          {% include 'xmu/problemset/_testcases.html.twig' %}
+        </div>
+        <div class="nine wide column">
+          <form class="ui form" method="post" action="{{ path('xmu_problemset_manage', {pid: problem.probid}) }}" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token('problemset-manage-' ~ problem.probid) }}">
+
+            <div class="ui pointing secondary menu" style="margin-top: -10px;">
+              <a class="active item">传统</a>
+            </div>
+
+            <div class="two fields">
+              <div class="field">
+                <label for="time_limit">时间限制（单位: ms）</label>
+                <input type="number" id="time_limit" name="time_limit" value="{{ (problem.timelimit * 1000)|round }}" min="10" max="60000" step="10" required>
+              </div>
+              <div class="field">
+                <label for="memory_limit">内存限制（单位: MiB）</label>
+                <input type="number" id="memory_limit" name="memory_limit" value="{{ memLimitMb }}" min="1" max="2048" step="1" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="testdata">上传测试数据（请使用 ZIP 格式）</label>
+              <input type="file" id="testdata" name="testdata" accept=".zip,application/zip">
+            </div>
+
+            <div class="field">
+              <label for="statement_file">替换题面文件（可选，当前：{{ rawType ? rawType|upper : '无' }}，支持 .pdf / .html / .txt）</label>
+              <input type="file" id="statement_file" name="statement_file" accept=".pdf,.html,.txt">
+            </div>
+
+            <button type="submit" class="ui labeled icon blue button"><i class="ui edit icon"></i>提交</button>
+            <a href="{{ path('xmu_problemset_show', {pid: problem.probid}) }}" class="ui labeled icon button"><i class="ui angle left icon"></i>返回</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

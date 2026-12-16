@@ -65,7 +65,7 @@ final class XmuRatedContestExtension extends AbstractTypeExtension implements Ev
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($originalStart, $rated, $declared) {
             $form = $event->getForm();
-            if (!$form->isValid()) {
+            if (!$form->has('xmuRated') || !$form->isValid()) {
                 return;
             }
             $newStart = $form->getData()->getStarttime(false);

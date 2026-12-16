@@ -97,13 +97,20 @@ final class XmuPracticeSubmitController extends AbstractController
                 $submission = $this->practice->withLockedContest($contest,
                     fn() => $this->practice->queueUpsolve($cp, $user, $language, $files, $entry));
                 $sid = $submission->getSubmitid();
-                $this->addFlash('success', "补题提交 #$sid 已进入评测队列。");
-                return $this->redirectToRoute('xmu_after_view', ['cid' => $cid, 'tab' => 'records', '_fragment' => 's' . $sid]);
+                $url = $this->generateUrl('xmu_problemset_submission', ['pid' => $cp->getProbid(), 'submitId' => $sid]);
+                return $request->isXmlHttpRequest() ? $this->json(['url' => $url]) : $this->redirect($url);
             } catch (DomainException|BadRequestHttpException $error) {
                 $form->addError(new FormError($error->getMessage()));
             }
         }
 
+        if ($request->isXmlHttpRequest() && $request->isMethod('POST')) {
+            $errors = [];
+            foreach ($form->getErrors(true) as $error) {
+                $errors[] = $error->getMessage();
+            }
+            return $this->json(['error' => implode(' ', $errors) ?: '请检查提交内容和文件大小。'], 422);
+        }
         $modal = $request->isXmlHttpRequest() && !$form->isSubmitted();
         return $this->render($modal ? 'team/submit_modal.html.twig' : 'team/submit.html.twig', [
             'event' => $contest, 'tab' => 'submit', 'current_team_contest' => $contest, 'isPractice' => true,

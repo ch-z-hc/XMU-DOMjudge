@@ -1,55 +1,110 @@
 {% extends teamView ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}Contests - XMU Judge{% endblock %}
+{% block title %}比赛 - XMU Judge{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
 {% block content %}
-<main class="xmu-contests">
-    <h1 class="visually-hidden">Contests</h1>
-    {% for group, events in divisions %}
-        {% set division = group == 'xmu-solo' ? 'Solo' : 'Team' %}
-        {% set participating = accountGroup == group %}
-        <section aria-labelledby="{{ group }}">
-            <h2 id="{{ group }}"><i class="fas {{ group == 'xmu-solo' ? 'fa-user' : 'fa-users' }} fa-fw" aria-hidden="true"></i>{{ division }} contests</h2>
-            {% if events %}
-                <table class="table align-middle xmu-contest-list" aria-labelledby="{{ group }}">
-                    <thead class="visually-hidden">
-                        <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Start time</th>
-                            <th scope="col">Duration</th>
-                            <th scope="col"><span class="visually-hidden">Standings</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for id, c in events %}
-                        {% set past = archive[id] is defined %}
-                        {% set length = (c.endtime - c.starttime(false))|round(0, 'floor') %}
-                        {% set problemUrl = past ? path('xmu_after_view', {cid:id}) : path(participating ? 'team_problems' : 'public_problems', {cid:id}) %}
-                        {% set boardUrl = past ? path('xmu_after_view', {cid:id, tab:'board'}) : path(participating ? 'team_scoreboard' : 'public_index', {cid:id}) %}
-                        <tr>
-                            <th scope="row">
-                                <a class="xmu-event-link" href="{{ problemUrl }}">{% include 'xmu/partials/contest_name.html.twig' with {contest:c} only %}</a>
-                                {% if not c.freezeData.started %}<small class="text-secondary ms-2">Upcoming</small>
-                                {% elseif not c.freezeData.stopped %}<small class="xmu-running">Running</small>{% endif %}
-                            </th>
-                            <td><i class="far fa-calendar-alt" aria-hidden="true"></i>{% if c.starttime %}<time datetime="{{ c.starttime|printtime('c') }}">{{ c.starttime|printtime('Y-m-d H:i') }}</time>{% else %}待定{% endif %}</td>
-                            <td>
-                                <i class="far fa-clock" aria-hidden="true"></i>
-                                {% if length >= 3600 %}{{ length // 3600 }} h{% endif %}
-                                {% if (length // 60) % 60 %} {{ (length // 60) % 60 }} min{% endif %}
-                                {% if length % 60 %} {{ length % 60 }} s{% endif %}
-                            </td>
-                            <td>
-                                {% if c.freezeData.started and (not participating or enable_ranking) %}
-                                    <a href="{{ boardUrl }}" aria-label="{{ c.name }} · Standings">
-                                        Standings <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                                    </a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            {% endif %}
-        </section>
-    {% endfor %}
+<main class="ui main container xmu-contests">
+  <div class="padding">
+    <div class="ui mini">
+      <div class="inline fields" style="margin-bottom: 25px; white-space: nowrap;">
+        <div class="ui labeled icon mini blue dropdown button" id="select_category">
+          <i class="angle down icon"></i> <span data-xmu-filter-label>选择组别</span>
+          <div class="menu">
+            <a class="item active" data-xmu-filter="all" data-xmu-filter-text="All">All</a>
+            {% for key, label in xmu_divisions %}
+              <a class="item" data-xmu-filter="{{ key }}" data-xmu-filter-text="{{ label }}">{{ label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% if canCreate|default(false) %}
+          <a href="{{ path('xmu_manage_add') }}" class="ui mini labeled icon right floated button" style="margin-left: auto;">
+            <i class="ui icon write"></i>
+            添加比赛
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if entries %}
+      <table class="ui very basic center aligned table">
+        <thead>
+          <tr>
+            <th style="width: 120px;">组别</th>
+            <th>比赛名称</th>
+            <th>开始时间</th>
+            <th>结束时间</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for id, entry in entries %}
+          {% set group = entry.group %}
+          {% set division = xmu_divisions[group] %}
+          {% set participating = accountGroup == group %}
+          {% if entry.draft is defined %}
+            {% set d = entry.draft %}
+            {% set isDraft = not d.published_at %}
+            <tr data-xmu-contest-row data-xmu-division="{{ group }}" data-xmu-search-text="{{ d.name }} {{ division }} draft 草稿">
+              <td>{{ division }}</td>
+              <td>
+                <a href="{{ path('xmu_manage_edit', {id:d.cid}) }}">
+                  {{ d.name }}
+                  <span class="ui mini {{ isDraft ? 'yellow' : 'grey' }} label">{{ isDraft ? '草稿' : '未启用' }}</span>
+                </a>
+              </td>
+              <td><time datetime="{{ d.starttime|printtime('c') }}">{{ d.starttime|printtime('Y-m-d H:i:s') }}</time></td>
+              <td><time datetime="{{ d.endtime|printtime('c') }}">{{ d.endtime|printtime('Y-m-d H:i:s') }}</time></td>
+            </tr>
+          {% else %}
+            {% set c = entry.contest %}
+            {% set past = archive[id] is defined %}
+            {% set problemUrl = past ? path('xmu_after_view', {cid:id}) : path(participating ? 'team_problems' : 'public_problems', {cid:id}) %}
+            {% set isUpcoming = not c.freezeData.started %}
+            {% set isRunning = c.freezeData.started and not c.freezeData.stopped %}
+            <tr data-xmu-contest-row data-xmu-division="{{ group }}" data-xmu-search-text="{{ c.name }} {{ c.shortname }} {{ division }}">
+              <td>{{ division }}</td>
+              <td>
+                <a href="{{ problemUrl }}">
+                  {% include 'xmu/partials/contest_name.html.twig' with {contest:c} only %}
+                  {% if isRunning %}
+                    <span class="ui mini green label">进行中</span>
+                  {% elseif isUpcoming %}
+                    <span class="ui mini red label">未开始</span>
+                  {% else %}
+                    <span class="ui mini grey label">已结束</span>
+                  {% endif %}
+                </a>
+              </td>
+              <td>{% if c.starttime %}<time datetime="{{ c.starttime|printtime('c') }}">{{ c.starttime|printtime('Y-m-d H:i:s') }}</time>{% else %}待定{% endif %}</td>
+              <td>{% if c.endtime %}<time datetime="{{ c.endtime|printtime('c') }}">{{ c.endtime|printtime('Y-m-d H:i:s') }}</time>{% else %}待定{% endif %}</td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="ui placeholder segment">
+        <div class="ui icon header">
+          <i class="calendar icon" style="margin-bottom: 20px;"></i>
+          暂无比赛
+        </div>
+        {% if canCreate|default(false) %}
+          <a href="{{ path('xmu_manage_add') }}" class="ui primary labeled icon button">
+            <i class="ui icon write"></i>
+            添加第一场比赛
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ui placeholder segment" data-xmu-empty hidden>
+      <div class="ui icon header">
+        <i class="search icon" style="margin-bottom: 20px;"></i>
+        没有找到匹配的比赛
+      </div>
+    </div>
+  </div>
 </main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
 {% endblock %}
