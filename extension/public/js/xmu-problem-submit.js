@@ -4,6 +4,8 @@
     if (!form) return;
     const language = form.querySelector('#xmu-submit-lang');
     const menu = form.querySelector('#languages-menu');
+    const select = form.querySelector('#xmu-language-select');
+    const items = Array.from(menu.querySelectorAll('.item'));
     const code = form.querySelector('#xmu-submit-code');
     const mount = form.querySelector('#editor');
     const file = form.querySelector('#answer');
@@ -24,15 +26,23 @@
     function chooseLanguage(item) {
         activeLanguage()?.classList.remove('active');
         item.classList.add('active');
-        language.value = item.dataset.value;
+        language.value = select.value = item.dataset.value;
+        if (menu.clientHeight && (item.offsetTop < menu.scrollTop ||
+            item.offsetTop + item.offsetHeight > menu.scrollTop + menu.clientHeight)) {
+            menu.scrollTop = item.offsetTop;
+        }
         summary();
         const required = item.dataset.requireEntry === '1';
         form.querySelector('#xmu-entry-field').hidden = !required;
         form.querySelector('#xmu-entry-label').textContent = item.dataset.entryDesc;
-        form.querySelector('#xmu-entry-input').required = required;
+        const entry = form.querySelector('#xmu-entry-input');
+        entry.required = required;
+        entry.disabled = !required;
+        entry.placeholder = language.value === 'kt' ? 'MainKt' : 'Main';
         if (editor) window.monaco.editor.setModelLanguage(editor.getModel(), item.dataset.mode);
     }
-    menu.querySelectorAll('.item').forEach(item => item.addEventListener('click', () => chooseLanguage(item)));
+    items.forEach(item => item.addEventListener('click', () => chooseLanguage(item)));
+    select.addEventListener('change', () => chooseLanguage(items[select.selectedIndex]));
     chooseLanguage(activeLanguage() || menu.querySelector('.item'));
 
     function loadScript(url) {
@@ -56,6 +66,8 @@
                 await loadScript(form.dataset.loader);
                 await loadScript(form.dataset.editor);
             }
+            // 复用 DOMjudge 随附的语法文件，已有的自定义分词规则优先。
+            window.require.config({paths: {'vs/basic-languages': form.dataset.basicLanguages.split('?')[0]}});
             window.onEditorLoaded(() => {
                 if (code.disabled || document.activeElement === code) {
                     loading = false;

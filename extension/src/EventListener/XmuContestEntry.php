@@ -43,8 +43,7 @@ final class XmuContestEntry
         $submit = $route === 'team_submit';
         $choose = $this->urls->generate('xmu_contests');
         if (($route === 'root' && (!$user || $this->auth->isGranted('ROLE_TEAM'))) ||
-            ($page && !$request->isXmlHttpRequest() && ($request->query->get('contests') === '1' ||
-                ($route === 'public_index' && !$request->query->count())))) {
+            ($page && !$request->isXmlHttpRequest() && $request->query->get('contests') === '1')) {
             $this->redirect($event, $choose);
             return;
         }

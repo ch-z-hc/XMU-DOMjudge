@@ -7,7 +7,7 @@ wsl.exe -d Ubuntu-24.04 --exec /bin/bash ./scripts/start.sh
 if errorlevel 1 goto failed
 popd
 if /i "%~1"=="--no-open" exit /b 0
-start "" "http://127.0.0.1:3188/public/contests"
+start "" "http://127.0.0.1:3188/contests"
 exit /b 0
 
 :failed

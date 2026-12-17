@@ -65,6 +65,13 @@
         }
     });
 
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-xmu-delete-testcase]');
+        if (button && window.confirm(`确认${button.getAttribute('aria-label')}？`)) {
+            window.location.assign(button.dataset.xmuDeleteTestcase);
+        }
+    });
+
     // 比赛管理页「在线出题 / 导入题包」面板切换。
     document.addEventListener('click', event => {
         const tabBtn = event.target.closest('[data-xmu-panel-tab]');
@@ -80,6 +87,7 @@
         });
         root.querySelectorAll('[data-xmu-panel]').forEach(panel => {
             panel.hidden = panel.dataset.xmuPanel !== target;
+            panel.classList.toggle('active', !panel.hidden);
         });
     });
 
@@ -90,7 +98,11 @@
             const label = row.querySelector('.xmu-case-index');
             if (label) label.textContent = `#${idx + 1}`;
             const cb = row.querySelector('input[name="case_sample[]"]');
-            if (cb) cb.value = String(idx);
+            if (cb) {
+                cb.value = String(idx);
+                cb.id = `xmu-sample-${idx}`;
+                cb.nextElementSibling.htmlFor = cb.id;
+            }
             const del = row.querySelector('[data-xmu-remove-case]');
             if (del) del.hidden = rows.length <= 1;
         });
@@ -162,7 +174,7 @@
             window.jQuery.fn.dropdown = window.__suiDropdown;
             window.jQuery('#search_problems').dropdown({ fullTextSearch: true });
             if (window.initProblemOrder) document.querySelectorAll('#search_problems').forEach(initProblemOrder);
-            window.jQuery('.xmu-account .ui.dropdown, .xmu-new-problem .ui.dropdown').dropdown({action: 'hide'});
+            window.jQuery('.xmu-account .ui.dropdown, .xmu-new-problem .ui.dropdown, .xjury-shell .ui.dropdown').dropdown({action: 'hide'});
             window.jQuery('#select_category').dropdown();
             window.jQuery('#add_problem_dropdown').dropdown();
         }
@@ -480,18 +492,32 @@
                 if (empty) empty.hidden = vis > 0 || rows.length === 0;
             };
 
-            fBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    mode = btn.dataset.xmuProbFilter || 'all';
-                    fBtns.forEach(b => {
-                        const a = b === btn;
-                        b.classList.toggle('active', a);
-                        b.classList.toggle('is-active', a);
-                        b.setAttribute('aria-pressed', a ? 'true' : 'false');
-                    });
-                    apply();
+            const selectMode = value => {
+                mode = fBtns.some(btn => btn.dataset.xmuProbFilter === value) ? value : 'all';
+                fBtns.forEach(btn => {
+                    const active = btn.dataset.xmuProbFilter === mode;
+                    btn.classList.toggle('active', active);
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-pressed', String(active));
                 });
+            };
+            fBtns.forEach(btn => btn.addEventListener('click', () => {
+                selectMode(btn.dataset.xmuProbFilter);
+                apply();
+            }));
+
+            // 仅在本条历史记录里保存筛选，浏览器可能在 pageshow 之后才回填搜索框。
+            window.addEventListener('pagehide', () => {
+                history.replaceState({...history.state, problemFilter: {mode, query: search?.value}}, '');
             });
+            window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+                const saved = history.state?.problemFilter;
+                if (saved) {
+                    selectMode(saved.mode);
+                    if (search) search.value = saved.query ?? '';
+                }
+                apply();
+            }));
 
             if (search) {
                 search.addEventListener('input', apply);

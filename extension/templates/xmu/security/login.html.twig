@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}登录 - XMU Judge{% endblock %}
+{% block title %}登录{% endblock %}
 
 {% block extrahead %}
     {{ parent() }}
@@ -82,17 +82,17 @@
             <div class="ui existing segment">
               <div class="field">
                 <div class="ui left icon input">
-                  <i class="user icon"></i>
-                  <input id="username" name="_username" placeholder="用户名" type="text" value="{{ last_username|default('') }}" required autofocus autocomplete="username">
+                  <i class="user icon" aria-hidden="true"></i>
+                  <input id="username" name="_username" placeholder="用户名" aria-label="用户名" type="text" value="{{ last_username|default('') }}" required autofocus autocomplete="username">
                 </div>
               </div>
               <div class="field">
                 <div class="ui left icon input">
-                  <i class="lock icon"></i>
-                  <input id="inputPassword" name="_password" placeholder="密码" type="password" spellcheck="false" required autocomplete="current-password">
+                  <i class="lock icon" aria-hidden="true"></i>
+                  <input id="inputPassword" name="_password" placeholder="密码" aria-label="密码" type="password" spellcheck="false" required autocomplete="current-password">
                 </div>
               </div>
-              <button class="ui fluid large submit button" type="submit" id="login">登录</button>
+              <button class="ui fluid large primary submit button" type="submit" id="login">登录</button>
             </div>
           </form>
 

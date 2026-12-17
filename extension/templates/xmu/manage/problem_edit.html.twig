@@ -1,5 +1,5 @@
 {% extends 'xmu/manage/base.html.twig' %}
-{% block title %}编辑题目 - {{ entry.shortname }}. {{ problem.name }} - XMU Judge{% endblock %}
+{% block title %}编辑题目 {{ entry.shortname }}{% endblock %}
 {% block content %}
 <main class="ui main container" style="margin-top: 15px;">
   <div class="padding">
@@ -52,8 +52,8 @@
             <input type="hidden" name="statement_format" value="{{ rawType == 'txt' ? 'txt' : 'markdown' }}">
             <div class="field">
               <div class="ui checkbox">
-                <input type="checkbox" name="update_statement" value="1"{% if editableText is not null %} checked{% endif %}>
-                <label>保存时覆盖原题面</label>
+                <input type="checkbox" id="ep-update" name="update_statement" value="1"{% if editableText is not null %} checked{% endif %}>
+                <label for="ep-update">保存时覆盖原题面</label>
               </div>
             </div>
             <textarea class="markdown-edit" name="statement_text" rows="10" placeholder="输入新的 Markdown / 纯文本题面…">{{ editableText ?? '' }}</textarea>

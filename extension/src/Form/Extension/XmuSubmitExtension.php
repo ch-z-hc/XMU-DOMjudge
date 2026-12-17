@@ -3,17 +3,31 @@
 namespace App\Form\Extension;
 
 use App\Form\Type\SubmitProblemType;
-use App\Service\DOMJudgeService;
-use Symfony\Component\Form\AbstractTypeExtension;
+use App\Service\{DOMJudgeService, XmuJudgeStatus};
+use Symfony\Component\Form\{AbstractTypeExtension, FormInterface, FormView};
 use Symfony\Component\OptionsResolver\{Options, OptionsResolver};
 
 final class XmuSubmitExtension extends AbstractTypeExtension
 {
-    public function __construct(private readonly DOMJudgeService $dj) {}
+    public function __construct(
+        private readonly DOMJudgeService $dj,
+        private readonly XmuJudgeStatus $judge,
+    ) {}
 
     public static function getExtendedTypes(): iterable
     {
         yield SubmitProblemType::class;
+    }
+
+    // 比赛和补题共用提交表单。只改选项文字，保留语言 ID 和文件扩展名。
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+        $labels = $this->judge->languageLabels();
+        foreach ($view['language']->vars['choices'] as $choice) {
+            if (isset($labels[$choice->value])) {
+                $choice->label = $labels[$choice->value];
+            }
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void

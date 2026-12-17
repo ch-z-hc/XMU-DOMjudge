@@ -1,5 +1,5 @@
 {% extends teamView ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}比赛 - XMU Judge{% endblock %}
+{% block title %}比赛{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -9,7 +9,7 @@
   <div class="padding">
     <div class="ui mini">
       <div class="inline fields" style="margin-bottom: 25px; white-space: nowrap;">
-        <div class="ui labeled icon mini blue dropdown button" id="select_category">
+        <div class="ui labeled icon mini blue dropdown button" id="select_category" tabindex="0">
           <i class="angle down icon"></i> <span data-xmu-filter-label>选择组别</span>
           <div class="menu">
             <a class="item active" data-xmu-filter="all" data-xmu-filter-text="All">All</a>

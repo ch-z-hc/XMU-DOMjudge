@@ -1,0 +1,22 @@
+{% use 'form_theme.html.twig' %}
+
+{% block checkbox_radio_label %}
+  {% set label = {
+    Yes:'是', No:'否',
+    'Administrative User':'管理员', 'Jury User':'评委', 'Team Member':'参赛者',
+    'Balloon runner':'气球发放员', '(Internal/System) Judgehost':'评测机（系统账号）',
+    'API reader':'读取 API', 'API writer':'写入 API', 'Source code reader':'读取源码',
+    'Clarification handler':'答疑员'
+  }[label]|default(label) %}
+  {{ parent() }}
+{% endblock %}
+
+{% block _team_addUserForTeam_widget %}
+  {% set labels = {'dont-add-user':'暂不绑定', 'create-new-user':'创建新账号', 'add-existing-user':'绑定已有账号'} %}
+  {% set attr = attr|merge({class: 'form-select'}) %}
+  <select {{ block('widget_attributes') }}>
+    {% for choice in choices %}
+      <option value="{{ choice.value }}"{{ choice is selectedchoice(value) ? ' selected' }}>{{ labels[choice.value]|default(choice.label) }}</option>
+    {% endfor %}
+  </select>
+{% endblock %}

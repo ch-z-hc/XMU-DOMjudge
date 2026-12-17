@@ -1,0 +1,30 @@
+{% form_theme form 'xmu/partials/jury_form_theme.html.twig' %}
+{{ form_start(form, {attr:{class:'xjury-form'}}) }}
+{{ form_errors(form) }}
+<section>
+  <h2 class="h5">题面与评测限制</h2>
+  <div class="row row-cols-1 row-cols-md-2">
+    {{ form_row(form.name, {label:'题目名称'}) }}
+    <div>
+      {{ form_row(form.problemstatementFile, {label:'题面文件'}) }}
+      {% if form.clearProblemstatement is defined %}{{ form_row(form.clearProblemstatement, {label:'删除题面'}) }}{% endif %}
+    </div>
+    {{ form_row(form.timelimit, {label:'时间限制'}) }}
+    {{ form_row(form.memlimit, {label:'内存限制', help:'留空使用默认值。'}) }}
+    {{ form_row(form.outputlimit, {label:'输出限制', help:'留空使用默认值。'}) }}
+    {{ form_row(form.languages, {label:'允许提交的语言'}) }}
+  </div>
+</section>
+<details class="mb-3" {{ not form.vars.valid or form.runExecutable.vars.data or form.compareExecutable.vars.data ? 'open' }}>
+  <summary class="mb-2">题型与特殊评测</summary>
+  <div class="row row-cols-1 row-cols-md-2">
+    {{ form_row(form.types, {label:'题型'}) }}
+    {{ form_row(form.multipassLimit, {label:'多轮评测次数上限', help:'留空使用默认值。'}) }}
+    {{ form_row(form.runExecutable, {label:'运行脚本', placeholder:'默认运行脚本'}) }}
+    {{ form_row(form.compareExecutable, {label:'答案比较器', placeholder:'默认比较器'}) }}
+    {{ form_row(form.specialCompareArgs, {label:'比较器参数'}) }}
+    {{ form_row(form.externalid, {label:'外部 ID', help:'留空自动生成。'}) }}
+  </div>
+</details>
+{{ form_row(form.save, {label:'保存题目'}) }}
+{{ form_end(form) }}

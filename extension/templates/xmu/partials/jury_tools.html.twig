@@ -1,0 +1,133 @@
+{# 工作台平铺常用入口，子页将同一组入口收进导航。 #}
+{% set route = app.request.attributes.get('_route') %}
+{% set admin = is_granted('ROLE_ADMIN') %}
+{% set jury = is_granted('ROLE_JURY') %}
+{% set balloon = is_granted('ROLE_BALLOON') %}
+{% set answers = is_granted('ROLE_CLARIFICATION_RW') %}
+{% set people = route starts with 'jury_team' or route starts with 'jury_user' or route in ['jury_generate_passwords', 'xmu_members'] %}
+{% set contest = route starts with 'jury_contest' or route starts with 'jury_problem' or route == 'jury_judging_verifier' %}
+{% set live = route matches '/^jury_(submission|clarification|balloon|scoreboard|rejudg|print)/' or route starts with 'analysis_' %}
+{% set alerts = {
+    jury_clarifications: ['clarifications', 'menu_clarifications'],
+    jury_rejudgings: ['rejudgings', 'menu_rejudgings'],
+    jury_balloons: ['balloons', 'menu_balloons'],
+    jury_judgehosts: ['judgehosts', 'menu_judgehosts'],
+    jury_internal_errors: ['internalerrors', 'menu_internal_error'],
+    jury_shadow_differences: ['shadowdifferences', 'menu_shadow_differences'],
+    jury_external_contest: ['externalcontest', 'menu_external_contest_sources']
+} %}
+
+{% set groups = {
+    contests: {
+        label: '比赛与题目', short: '比赛', active: contest, visible: jury,
+        links: [
+            ['jury_contests', '比赛管理', 'calendar'],
+            ['jury_problems', '题目管理', 'list'],
+            ['jury_problemset', '预览题面', 'eye'],
+            ['jury_judging_verifier', '核对试判', 'check square outline']
+        ],
+        more: admin ? [
+            compact ? ['jury_contest_add', '新建比赛', 'plus'],
+            ['jury_problem_add', '新建题目', 'plus'],
+            ['jury_import_export', '导入比赛', 'upload', {_fragment: 'contests'}],
+            compact ? ['jury_import_export', '导入题包', 'archive', {_fragment: 'problemarchive'}],
+            not compact ? ['analysis_index', '比赛统计', 'bar chart']
+        ] : []
+    },
+    people: {
+        label: '人员管理', short: '人员', active: people, visible: jury,
+        links: [
+            ['jury_teams', '选手与队伍', 'users'],
+            ['jury_users', '登录账号', 'user'],
+            admin ? ['xmu_members', '绑定队员', 'linkify'] : ['jury_team_categories', '参赛分组', 'sitemap'],
+            admin ? ['jury_generate_passwords', '参赛密码', 'key'] : ['jury_team_affiliations', '学校与机构', 'university']
+        ],
+        more: admin ? [
+            ['jury_team_categories', '参赛分组', 'sitemap'],
+            ['jury_team_affiliations', '学校与机构', 'university']
+        ] : []
+    },
+    live: {
+        label: '赛中值班', short: '赛中', active: live, visible: true,
+        links: [
+            jury ? ['jury_submissions', '提交记录', 'tasks'],
+            answers ? ['jury_clarifications', '比赛答疑', 'comments'],
+            jury or balloon ? ['jury_scoreboard', '比赛榜单', 'trophy'],
+            jury ? ['jury_rejudgings', '重判记录', 'refresh'],
+            jury and (compact or not admin) ? ['analysis_index', '比赛统计', 'bar chart'],
+            admin or balloon ? ['jury_balloons', '气球发放', 'map marker'],
+            have_printing and (jury or balloon) ? ['jury_print', '打印', 'print']
+        ],
+        more: []
+    },
+    system: {
+        label: '系统管理', short: '系统', active: not (contest or people or live), visible: jury,
+        links: [
+            ['jury_judgehosts', '评测机', 'server'],
+            ['jury_internal_errors', '评测错误', 'warning sign'],
+            admin ? ['jury_config', '系统设置', 'setting'] : ['jury_languages', '编程语言', 'code'],
+            admin ? ['jury_queue_tasks', '后台任务', 'clock'] : ['jury_versions', '编译环境', 'terminal'],
+            show_shadow_differences ? ['jury_shadow_differences', '影子评测差异', 'exchange'],
+            show_shadow_differences ? ['jury_external_contest', '外部比赛', 'external']
+        ],
+        more: [
+            admin ? ['jury_languages', '编程语言', 'code'],
+            admin ? ['jury_versions', '编译器与运行环境', 'terminal'],
+            ['jury_executables', '评测脚本', 'file code outline'],
+            admin ? ['jury_config_check', '检查配置', 'check'],
+            admin ? ['jury_import_export', '数据导入与导出', 'exchange'],
+            admin ? ['jury_refresh_cache', '刷新榜单缓存', 'refresh'],
+            admin ? ['jury_auditlog', '操作日志', 'history'],
+            admin and adminer_enabled|default(false) ? ['jury_adminer', '数据库管理', 'database', {username: '', db: 'domjudge'}]
+        ]
+    }
+} %}
+
+{% macro link(item, alerts, compact, more) %}
+    {% set alert = alerts[item[0]]|default(null) %}
+    <a href="{{ path(item[0], item[3]|default({})) }}"
+       {% if alert %}id="{{ alert[1] }}"{% endif %}
+       {% if compact %}class="dropdown-item"{% elseif more %}class="item"{% endif %}
+       {% if compact and app.request.attributes.get('_route') == item[0] and item[3] is not defined %}aria-current="page"{% endif %}>
+      {% if compact or not more %}<i class="{{ item[2] }} icon" aria-hidden="true"></i>{% endif %}{{ item[1] }}
+      {% if alert %}<span class="ui mini blue label" id="num-alerts-{{ alert[0] }}"></span>{% endif %}
+    </a>
+{% endmacro %}
+
+<nav class="{{ compact ? 'xjury-nav' : 'xjury-tools' }}" aria-label="评委后台">
+  {% if compact %}
+    <a href="{{ path('jury_index') }}"><i class="angle left icon" aria-hidden="true"></i>工作台</a>
+  {% endif %}
+  {% for group in groups|filter(group => group.visible) %}
+    {% set links = group.links|filter(item => item) %}
+    {% set more = group.more|filter(item => item) %}
+    {% if compact %}
+      <div class="dropdown{{ group.active ? ' is-current' }}">
+        <button type="button" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ group.label }}">
+          <span>{{ group.label }}</span><span>{{ group.short }}</span>
+        </button>
+        <div class="dropdown-menu">
+          {% for item in links %}{{ _self.link(item, alerts, true, false) }}{% endfor %}
+          {% if more %}
+            <hr class="dropdown-divider">
+            {% for item in more %}{{ _self.link(item, alerts, true, true) }}{% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <section>
+        <h2 class="ui small dividing header">{{ group.label }}</h2>
+        {% for item in links %}{{ _self.link(item, alerts, false, false) }}{% endfor %}
+        {% if more %}
+          <div class="ui dropdown" tabindex="0" role="group" aria-label="更多{{ group.short }}操作">
+            更多操作<i class="dropdown icon" aria-hidden="true"></i>
+            <div class="menu">
+              {% for item in more %}{{ _self.link(item, alerts, false, true) }}{% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endfor %}
+  {% if compact %}{% include 'xmu/partials/jury_current.html.twig' %}{% endif %}
+</nav>

@@ -1,0 +1,203 @@
+"""登录本机预览检查 Jury 菜单、列表和表单。只在页面上操作，不提交管理表单。"""
+import argparse
+from getpass import getpass
+
+from playwright.sync_api import sync_playwright
+
+
+def check(page, root, username, password):
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.set_default_timeout(15000)
+    page.goto(root + '/login')
+    page.fill('#username', username)
+    page.fill('#inputPassword', password)
+    page.click('button#login')
+
+    def visit(path):
+        response = page.goto(root + '/jury' + path)
+        assert response.ok, (path, response.status)
+        assert page.title() and not page.title().endswith((' · 评委后台', ' · XMU Judge')), path
+        page.locator('nav.xjury-nav').wait_for()
+        page.evaluate('document.fonts.ready')
+        assert menu.count() == 1 and entry.get_attribute('aria-current') == 'page', path
+        assert page.locator('link[href*="/loj/semantic.min.css"]').count() == 1, path
+        assert not page.locator('.navbar-dark').count(), path
+        assert page.evaluate('Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) <= innerWidth'), path
+
+    def centered(element):
+        # 直接量表格和表单，避免外层已居中、内容仍然只占左侧几列。
+        assert element.evaluate("""el => {
+            const box = el.getBoundingClientRect();
+            const viewport = document.documentElement.clientWidth;
+            return box.left > 0 && Math.abs(box.left - (viewport - box.right)) <= 2;
+        }"""), page.url
+
+    page.goto(root + '/contests')
+    page.evaluate('document.fonts.ready')
+    menu = page.locator('.xmu-loj-menu')
+    entry = menu.get_by_role('link', name='评委后台', exact=True)
+    assert menu.locator('a[href="/jury"]').count() == 1
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        assert entry.is_visible() and menu.evaluate('el => el.scrollWidth <= el.clientWidth'), width
+        # 文字换行时菜单本身仍可能没有溢出。
+        assert menu.locator('.ui.container > a:not(.header)').evaluate_all("""links => links.every(link => {
+            const text = document.createRange();
+            text.selectNodeContents(link.lastChild);
+            return text.getClientRects().length === 1 && link.offsetTop === links[0].offsetTop;
+        })"""), width
+    entry.click()
+    page.wait_for_url(root + '/jury')
+    assert page.title() == '评委工作台'
+    assert page.locator('head link[rel="icon"][href*="/images/xmu-egret-small.svg"]').count() == 1
+    assert page.get_by_role('heading', name='评委工作台').is_visible()
+    assert page.locator('link[href*="/loj/semantic.min.css"]').count() == 1
+    assert entry.get_attribute('aria-current') == 'page'
+    assert menu.get_attribute('data-update-url').endswith('/jury/updates')
+    assert page.get_by_role('link', name='导入题包', exact=True).get_attribute('href').endswith('#problemarchive')
+    page.locator('[data-editor-theme].active').wait_for(state='attached')
+    assert page.evaluate("""() => !performance.getEntriesByType('resource')
+        .some(entry => entry.name.includes('/vs/editor/editor.main.js'))""")
+    nav = page.get_by_role('navigation', name='评委后台')
+    assert nav.locator('section').count() == 4
+    for width in [320, 390, 768, 1024, 1440, 1920]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        centered(nav)
+        assert page.evaluate('document.body.scrollWidth <= innerWidth'), width
+        columns = nav.locator('section').evaluate_all('items => new Set(items.map(el => el.offsetLeft)).size')
+        assert columns == (2 if width < 768 else 4), width
+        if width < 768:
+            assert page.locator('.xjury-schedule tr td:first-child').evaluate_all(
+                'cells => cells.every(td => td.clientWidth >= td.parentElement.clientWidth * .6)'), width
+    nav.get_by_role('link', name='登录账号').click()
+    page.wait_for_url(root + '/jury/users')
+    assert page.title() == '登录账号'
+    assert entry.get_attribute('aria-current') == 'page'
+    assert nav.locator('.is-current button').get_attribute('aria-label') == '人员管理'
+    assert nav.get_by_role('link', name='工作台').is_visible()
+    assert page.locator('[id=menuDefault]').count() == 1
+    for width in [1440, 1200, 1024, 992, 768, 390, 320]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        assert nav.evaluate('el => el.scrollWidth <= el.clientWidth'), width
+        assert nav.locator('button').evaluate_all('items => new Set(items.map(el => el.getBoundingClientRect().top)).size === 1'), width
+    page.set_viewport_size({'width': 1920, 'height': 1080})
+    nav.get_by_role('button', name='人员管理').click()
+    assert nav.get_by_role('link', name='登录账号').is_visible()
+
+    for path in ['/users', '/teams', '/problems', '/contests']:
+        visit(path)
+        table = page.locator('.table-wrapper .data-table').first
+        if not table.count():
+            continue
+        table.locator('thead th').first.wait_for()
+        centered(table)
+        assert table.evaluate('el => el.clientWidth >= el.closest(".table-wrapper").clientWidth - 2'), path
+        headers = table.locator('thead th:visible')
+        before = headers.count()
+        page.locator('#xjury-columns').check()
+        assert headers.count() > before, path
+        page.locator('#xjury-columns').uncheck()
+        assert headers.count() == before, path
+
+    visit('/problems')
+    problem = page.locator('a[href^="/jury/problems/"]').evaluate_all(
+        r'''links => links.map(a => a.pathname).find(path => /^\/jury\/problems\/\d+$/.test(path))''')
+    if problem:
+        visit(problem.removeprefix('/jury') + '/testcases')
+        delete = page.locator('button[data-xmu-delete-testcase]').first
+        if page.locator('table.testcases input[name^="sample"]').count():
+            assert delete.count()
+            # 使用本页的片段标识代替删除地址，两种选择均不会访问写入接口。
+            delete.evaluate("button => button.dataset.xmuDeleteTestcase = '#confirmed-testcase'")
+            original = page.url
+            dialogs = []
+            def confirm(dialog):
+                dialogs.append(dialog.message)
+                if len(dialogs) == 1:
+                    dialog.dismiss()
+                else:
+                    dialog.accept()
+            page.on('dialog', confirm)
+            delete.click()
+            assert len(dialogs) == 1 and page.url == original
+            delete.press('Enter')
+            page.wait_for_url(original + '#confirmed-testcase')
+            assert len(dialogs) == 2
+            page.remove_listener('dialog', confirm)
+
+    visit('/contests/add')
+    centered(page.locator('form.xjury-form'))
+    page.locator('[data-add]').click()
+    row = page.locator('[data-collection-holder] tr')
+    assert row.count() == 1
+    row.locator('[data-delete]').click()
+    assert not row.count()
+    assert page.locator('#contest_xmuRated').is_visible()
+    visit('/teams/add')
+    centered(page.locator('form.xjury-form'))
+    page.select_option('#team_addUserForTeam', 'dont-add-user')
+    assert not page.locator('#team_newUsername').is_visible()
+    page.select_option('#team_addUserForTeam', 'create-new-user')
+    assert page.locator('#team_newUsername').is_visible()
+
+    for path in ['/users/add', '/problems/add', '/categories/add', '/affiliations/add', '/languages/add']:
+        visit(path)
+        centered(page.locator('.xjury-page form').first)
+
+    page.set_viewport_size({'width': 768, 'height': 1024})
+    visit('/scoreboard')
+    assert page.locator('.desktop-scoreboard:visible').evaluate_all("""tables => tables.every(table => {
+        const first = table.querySelector('tr[data-team-id]');
+        const header = table.querySelector('.scoreheader th');
+        return !first || !header || header.getBoundingClientRect().bottom <= first.getBoundingClientRect().top + 1;
+    })""")
+    page.set_viewport_size({'width': 390, 'height': 844})
+    nav.get_by_role('button', name='系统管理').click()
+    nav.get_by_role('link', name='评测机').click()
+    page.wait_for_url(root + '/jury/judgehosts')
+    nav.get_by_role('link', name='工作台').click()
+    page.wait_for_url(root + '/jury')
+    more = nav.locator('[aria-label="更多系统操作"]')
+    more.click()
+    more.locator('.menu.visible:not(.animating)').wait_for()
+    assert more.get_by_role('link', name='操作日志').is_visible()
+    assert more.locator('.menu').evaluate('el => el.getBoundingClientRect().right <= innerWidth')
+    page.keyboard.press('Escape')
+    more.locator('.menu').wait_for(state='hidden')
+    page.locator('#menu_judgehosts').click()
+    page.wait_for_url(root + '/jury/judgehosts')
+    for path in ['/contests', '/problems', '/teams', '/users', '/contests/add', '/teams/add', '/users/add', '/problems/add',
+                 '/submissions', '/clarifications', '/xmu-members', '/config', '/config/check', '/affiliations/add',
+                 '/languages', '/import-export', '/versions', '/queuetasks', '/auditlog', '/rejudgings', '/scoreboard']:
+        visit(path)
+        if path in ['/contests/add', '/teams/add', '/users/add', '/problems/add']:
+            page.locator('form.xjury-form details').evaluate_all('items => items.forEach(el => el.open = true)')
+            for width in [320, 390, 768]:
+                page.set_viewport_size({'width': width, 'height': 844})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path, width)
+                assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
+                    fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
+            page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/contests/add':
+            add = page.locator('[data-add]')
+            assert add.evaluate('el => el.getBoundingClientRect().right <= innerWidth')
+            add.click()
+            row = page.locator('[data-collection-holder] tr')
+            assert row.first.is_visible()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            row.locator('[data-delete]').click()
+            assert not row.count()
+    assert not errors, errors
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', type=int, default=3188)
+    parser.add_argument('--user', default='admin')
+    args = parser.parse_args()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        check(browser.new_page(locale='zh-CN'), f'http://127.0.0.1:{args.port}', args.user, getpass('管理员密码 '))
+        browser.close()
+    print('评委工作台、后台导航、列表与表单居中、表格列切换、表单联动及平板和手机布局检查通过。')

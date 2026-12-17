@@ -1,0 +1,102 @@
+.xmu-seasons .season-header,
+.xmu-seasons .season-totals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1rem;
+}
+.xmu-seasons .season-header { margin-bottom: 1rem; }
+.xmu-seasons .season-header h1 { margin: 0; font-size: 1.25rem; }
+.xmu-seasons select.ui.dropdown {
+    padding: .48rem .75rem;
+    font-weight: 600;
+    color: #24272b;
+    background: #fff;
+    border: 1px solid rgba(34, 36, 38, .18);
+    border-radius: .28571429rem;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.xmu-seasons select.ui.dropdown:hover { border-color: #85b7d9; }
+.xmu-seasons select.ui.dropdown:focus-visible {
+    outline: none;
+    border-color: #2185d0;
+    box-shadow: 0 0 0 2px rgba(33, 133, 208, .18);
+}
+.xmu-seasons .season-totals { margin-left: auto; font-variant-numeric: tabular-nums; }
+.xmu-seasons .season-scroll { overflow-x: auto; }
+.xmu-seasons .season-scroll:focus-visible {
+    outline: 2px solid #2185d0;
+    outline-offset: 2px;
+    border-radius: .2rem;
+}
+.xmu-seasons table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: separate;
+    font-size: .96rem;
+    text-align: center;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    --season-line: 1px solid #cbd3d9;
+}
+.xmu-seasons thead { --season-bg: #fae1cb; }
+.xmu-seasons [data-series="ICPC"] { --season-bg: #fff6dc; }
+.xmu-seasons [data-series="CCPC"] { --season-bg: #e7f2fc; }
+.xmu-seasons th, .xmu-seasons td {
+    background: var(--season-bg);
+    padding: .44rem .55rem;
+    border-bottom: var(--season-line);
+    border-right: var(--season-line);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.xmu-seasons tbody tr:hover > td:not([rowspan]),
+.xmu-seasons tbody tr:hover > th.season-team {
+    background-image: linear-gradient(rgba(34, 36, 38, .03), rgba(34, 36, 38, .03));
+}
+.xmu-seasons thead th { border-top: var(--season-line); padding-block: .65rem; }
+.xmu-seasons tbody th { font-weight: normal; }
+.xmu-seasons .season-site { position: sticky; left: 0; z-index: 1; border-left: var(--season-line); }
+.xmu-seasons thead .season-site { z-index: 3; }
+.xmu-seasons .season-site a { font-weight: 600; color: #235884; }
+.xmu-seasons .season-site a:hover { text-decoration: underline; }
+.xmu-seasons .season-site a:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; border-radius: 2px; }
+.xmu-seasons .season-site time,
+.xmu-seasons .season-team small { display: block; color: #53606d; font-size: .88em; }
+.xmu-seasons .season-team, .xmu-seasons .season-members {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.xmu-seasons .season-team { width: 28%; min-width: 13rem; text-wrap: balance; }
+.xmu-seasons .season-members { min-width: 12.5rem; }
+.xmu-seasons [data-award="金牌"] { color: #865400; font-weight: bold; }
+.xmu-seasons [data-award="银牌"] { color: #4c6077; font-weight: bold; }
+.xmu-seasons [data-award="铜牌"] { color: #93451b; font-weight: bold; }
+.xmu-seasons [data-award="未获奖"],
+.xmu-seasons [data-award="打星"] { color: #5d6875; }
+@media (min-width: 1200px) {
+    .xmu-seasons .season-scroll { overflow: visible; }
+    .xmu-seasons thead th { position: sticky; top: 49px; z-index: 2; }
+    .xmu-seasons thead .season-site { z-index: 3; }
+}
+@media (max-width: 1199.98px) {
+    .xmu-seasons .season-site {
+        box-shadow: 2px 0 6px -2px rgba(34, 36, 38, .12);
+    }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .xmu-seasons th, .xmu-seasons td { padding-inline: .3rem; }
+    .xmu-seasons .season-team { min-width: 11rem; }
+}
+@media (max-width: 991.98px) {
+    .xmu-seasons .season-totals { margin-left: 0; }
+}
+@media (max-width: 767.98px) {
+    .xmu-seasons .season-header h1 { order: -1; width: 100%; font-size: 1.1rem; }
+    .xmu-seasons .season-header { gap: .6rem; }
+    .xmu-seasons .season-totals { gap: .45rem; font-size: .88rem; }
+    .xmu-seasons table { font-size: .92rem; }
+    .xmu-seasons th, .xmu-seasons td { padding-inline: .35rem; }
+    .xmu-seasons .season-team { min-width: 8.5rem; width: 8.5rem; }
+}

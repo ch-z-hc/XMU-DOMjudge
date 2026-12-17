@@ -1,0 +1,541 @@
+{
+  "icpc2009wuhan": {
+    "rosterSource": "https://informatics.xmu.edu.cn/info/1088/8336.htm",
+    "teams": [
+      {
+        "name": "Rubik",
+        "rank": 8,
+        "members": [
+          "项光特",
+          "田文涛",
+          "夏洋"
+        ],
+        "award": "金牌"
+      }
+    ]
+  },
+  "icpc2010harbin": {
+    "rosterSource": "https://informatics.xmu.edu.cn/info/1102/13681.htm",
+    "teams": [
+      {
+        "name": "奋斗",
+        "rank": 28,
+        "members": [
+          "方振鹏",
+          "赖玉斌",
+          "钟轶"
+        ],
+        "award": "银牌"
+      }
+    ]
+  },
+  "icpc2014xi_an": {
+    "rosterSource": "https://icpc.global/regionals/finder/XIA-2015/teams",
+    "teams": [
+      {
+        "name": "Black Tide",
+        "rank": 186,
+        "members": [
+          "陈登科",
+          "Deng Cai",
+          "XinShi Lin"
+        ]
+      }
+    ]
+  },
+  "icpc2014guangzhou": {
+    "rosterSource": "https://icpc.global/regionals/finder/Guangzhou-2015/teams",
+    "teams": [
+      {
+        "name": "默码",
+        "rank": 117,
+        "members": [
+          "chen jianfeng",
+          "Yibin Lin",
+          "zhihao wang"
+        ]
+      }
+    ]
+  },
+  "icpc2016qingdao": {
+    "sources": [
+      "https://news.upc.edu.cn/info/1432/70626.htm"
+    ],
+    "teams": [
+      {
+        "name": "XMU_Qingdao2016",
+        "rank": 104,
+        "award": "铜牌"
+      }
+    ],
+    "lines": [
+      32,
+      96,
+      192
+    ]
+  },
+  "icpc2017xi_an": {
+    "sources": [
+      "https://rl.algoux.cn/ranklist/icpc2017xi_an",
+      "https://chdacm.cn/award/",
+      "https://chdacm.github.io/2018/03/14/2017awards/"
+    ],
+    "teams": [
+      {
+        "name": "麻瓜队",
+        "rank": 312,
+        "award": "未获奖"
+      }
+    ]
+  },
+  "ccpc2017qinhuangdao": {
+    "sources": [
+      "https://www.sohu.com/a/204626676_267106",
+      "https://acm.sdut.edu.cn/acmss/ccpc/2017/qinhuangdao/index.html"
+    ],
+    "teams": [
+      {
+        "name": "以下各队",
+        "rank": 70,
+        "award": "银牌"
+      }
+    ],
+    "lines": [
+      25,
+      75,
+      150
+    ]
+  },
+  "ccpc2017hangzhou": {
+    "sources": [
+      "https://acm.sdut.edu.cn/acmss/ccpc/2017/hangzhou/index.html"
+    ],
+    "teams": [
+      {
+        "name": "Newborns",
+        "rank": 163,
+        "award": "未获奖"
+      }
+    ],
+    "lines": [
+      18,
+      55,
+      110
+    ]
+  },
+  "icpc2017beijing": {
+    "sources": [
+      "https://eecs.pku.edu.cn/info/1040/3681.htm"
+    ],
+    "teams": [
+      {
+        "name": "Sharp",
+        "rank": 52,
+        "award": "铜牌"
+      }
+    ],
+    "lines": [
+      15,
+      45,
+      110
+    ]
+  },
+  "ccpc2017final": {
+    "sources": [
+      "https://rl.algoux.cn/ranklist/ccpc2017final",
+      "https://scst.suda.edu.cn/fc/6a/c28104a261226/page.htm"
+    ],
+    "teams": [
+      {
+        "name": "怕怕",
+        "rank": 107,
+        "award": "未获奖"
+      }
+    ]
+  },
+  "ccpc2018qinhuangdao": {
+    "sources": [
+      "https://www.iccpc.cn/results/2018-cert-regional",
+      "https://cxzx.neu.edu.cn/2018/1030/c1508a29728/pagem.htm"
+    ],
+    "teams": [
+      {
+        "name": "东北风",
+        "rank": 70,
+        "award": "银牌"
+      }
+    ],
+    "lines": [
+      25,
+      73,
+      146
+    ]
+  },
+  "icpc2018nanjing": {
+    "sources": [
+      "https://board.xcpcio.com/icpc/43rd/nanjing",
+      "https://icpc.global/regionals/finder/AR-Nannjing-2019/standings"
+    ],
+    "teams": [
+      {
+        "name": "南京南京",
+        "rank": 138
+      }
+    ],
+    "schoolRank": 85
+  },
+  "icpc2018beijing": {
+    "rosterSource": "https://icpc.global/regionals/finder/Beijing-2019/teams",
+    "sources": [
+      "https://board.xcpcio.com/icpc/43rd/beijing",
+      "https://rl.algoux.cn/ranklist/ccpc2018guilin"
+    ],
+    "standingsUrl": "https://icpc.global/regionals/finder/Beijing-2019/standings",
+    "site": "北京",
+    "date": "2018-11-11",
+    "host": "北京大学",
+    "schoolRank": 58,
+    "lines": [
+      15,
+      45,
+      105
+    ],
+    "teams": [
+      {
+        "name": "ZYZ",
+        "members": [
+          "岳宇超",
+          "张添翼",
+          "赵佳驰"
+        ],
+        "coaches": [],
+        "solved": 3,
+        "penalty": 555,
+        "rank": 80,
+        "award": "铜牌"
+      }
+    ]
+  },
+  "icpc2018jiaozuo": {
+    "sources": [
+      "https://icpc.global/regionals/finder/Asia-jiaozuo-2019/standings"
+    ],
+    "teams": [
+      {
+        "name": "三位一体 (Trinity)",
+        "rank": 134,
+        "award": "铜牌"
+      }
+    ],
+    "lines": [
+      30,
+      90,
+      180
+    ]
+  },
+  "icpc2018ecfinal": {
+    "sources": [
+      "https://icpc.global/regionals/finder/Asia-EC-League-Final-2019/standings"
+    ],
+    "teams": [
+      {
+        "name": "三位一体",
+        "rank": 252,
+        "award": "未获奖"
+      }
+    ],
+    "lines": [
+      38,
+      114,
+      228
+    ]
+  },
+  "ccpc2019haerbin": {
+    "rosterSource": "https://www.iccpc.cn/results/2019-cert-regional",
+    "teams": [
+      {
+        "name": "趁热",
+        "rank": 123,
+        "members": [
+          "李远航",
+          "洪佩怡",
+          "王炳森"
+        ]
+      }
+    ]
+  },
+  "icpc2019yinchuan": {
+    "rosterSource": "https://icpc.global/regionals/finder/Yinchuan-2020/teams",
+    "sources": [
+      "https://rl.algoux.cn/ranklist/ccpc2019final"
+    ],
+    "teams": [
+      {
+        "name": "曾厝垵幼儿园",
+        "rank": 135,
+        "members": [
+          "常少哲",
+          "王环",
+          "吴朱冠宇"
+        ]
+      }
+    ]
+  },
+  "icpc2019nanjing": {
+    "rosterSource": "https://icpc.global/regionals/finder/AR-Nannjing-2020/teams",
+    "sources": [
+      "https://icpc.global/regionals/finder/AR-Nannjing-2020/standings",
+      "https://www.iccpc.cn/results/2019-cert-regional"
+    ],
+    "teams": [
+      {
+        "name": "趁热",
+        "rank": 71,
+        "award": "银牌",
+        "members": [
+          "王炳森",
+          "李远航",
+          "洪佩怡"
+        ]
+      }
+    ],
+    "lines": [
+      30,
+      90,
+      180
+    ]
+  },
+  "icpc2019xuzhou": {
+    "rosterSource": "https://icpc.global/regionals/finder/Xuzhou-2020/teams",
+    "sources": [
+      "https://www.iccpc.cn/results/2019-cert-regional"
+    ],
+    "teams": [
+      {
+        "name": "趁热",
+        "rank": 17,
+        "members": [
+          "李远航",
+          "王炳森",
+          "洪佩怡"
+        ]
+      }
+    ]
+  },
+  "icpc2019nanchang": {
+    "rosterSource": "https://board.xcpcio.com/icpc/44th/nanchang",
+    "sources": [
+      "https://icpc.global/regionals/finder/Asia-Nanchang-2020/standings"
+    ],
+    "teams": [
+      {
+        "name": "多吃菜",
+        "rank": 76,
+        "award": "银牌",
+        "members": [
+          "张浩然",
+          "张添翼",
+          "赵佳驰"
+        ]
+      }
+    ],
+    "lines": [
+      34,
+      101,
+      201
+    ]
+  },
+  "icpc2019shenyang": {
+    "rosterSource": "https://icpc.global/regionals/finder/Shenyang-2020/teams",
+    "sources": [
+      "https://icpc.global/regionals/finder/Shenyang-2020/standings",
+      "https://rl.algoux.cn/ranklist/ccpc2019qinhuangdao"
+    ],
+    "teams": [
+      {
+        "name": "17发你能AC？",
+        "rank": 129,
+        "award": "未获奖",
+        "members": [
+          "邱宇航",
+          "陈潇",
+          "赖彦丞"
+        ]
+      }
+    ],
+    "lines": [
+      20,
+      60,
+      120
+    ]
+  },
+  "icpc2019shanghai": {
+    "rosterSource": "https://board.xcpcio.com/icpc/44th/shanghai",
+    "sources": [
+      "https://icpc.global/regionals/finder/Shanghai-2020/standings"
+    ],
+    "teams": [
+      {
+        "name": "多吃菜",
+        "rank": 71,
+        "award": "银牌",
+        "members": [
+          "赵佳驰",
+          "张浩然",
+          "张添翼"
+        ]
+      },
+      {
+        "name": "嗷嗷嗷",
+        "rank": 208,
+        "award": "未获奖",
+        "members": [
+          "刘久一",
+          "赖睿朗",
+          "李泽政"
+        ]
+      }
+    ],
+    "lines": [
+      30,
+      90,
+      180
+    ]
+  },
+  "icpc2019ecfinal": {
+    "rosterSource": "https://icpc.global/regionals/finder/Asia-EC-League-Final-2020/teams",
+    "sources": [
+      "https://icpc.global/regionals/finder/Asia-EC-League-Final-2020/standings",
+      "https://www.iccpc.cn/results/2019-cert-regional"
+    ],
+    "teams": [
+      {
+        "name": "趁热",
+        "rank": 147,
+        "award": "铜牌",
+        "members": [
+          "王炳森",
+          "李远航",
+          "洪佩怡"
+        ]
+      }
+    ],
+    "lines": [
+      36,
+      108,
+      216
+    ]
+  },
+  "icpc2020ecfinal": {
+    "rosterSource": "https://eietc.xmu.edu.cn/info/1031/1440.htm",
+    "sources": [
+      "https://icpc.global/regionals/finder/Asia-EC-League-Final-2021/standings",
+      "https://icpc.global/regionals/finder/Asia-EC-League-Final-2021/teams/asia-east-continent-final"
+    ],
+    "teams": [
+      {
+        "name": "叹为观止！",
+        "rank": 25,
+        "award": "金牌",
+        "members": [
+          "王炳森",
+          "刘久一",
+          "赖睿朗"
+        ]
+      },
+      {
+        "name": "你又会了",
+        "rank": 69,
+        "award": "银牌",
+        "members": [
+          "吴朱冠宇",
+          "常少哲",
+          "王环"
+        ]
+      }
+    ],
+    "lines": [
+      29,
+      87,
+      174
+    ]
+  },
+  "icpc2021kunming": {
+    "rosterSource": "https://board.xcpcio.com/icpc/46th/kunming",
+    "teams": [
+      {
+        "name": "柳下桃蹊",
+        "rank": 160,
+        "members": [
+          "韩可可",
+          "黄凯佳",
+          "黄勖"
+        ]
+      },
+      {
+        "name": "乐观向上",
+        "rank": 296,
+        "members": [
+          "刘政柱",
+          "苏荣朋",
+          "张晋铭"
+        ]
+      },
+      {
+        "name": "比奇堡三恶霸",
+        "rank": 384,
+        "members": [
+          "陈玮坚",
+          "陈江旺",
+          "宋笑宇"
+        ]
+      },
+      {
+        "name": "攻城狮",
+        "rank": 430,
+        "members": [
+          "邱佳伟",
+          "顾畅",
+          "张文韬"
+        ]
+      }
+    ]
+  },
+  "icpc2021ecfinal": {
+    "rosterSource": "https://icpc.global/regionals/finder/Asia-EC-League-Final-2022/teams",
+    "sources": [
+      "https://rl.algoux.cn/ranklist/ccpc2021guilin",
+      "https://rl.algoux.cn/ranklist/icpc2022hefei",
+      "https://rl.algoux.cn/ranklist/icpc2021jinan"
+    ],
+    "teams": [
+      {
+        "name": "点分治分点",
+        "rank": 97,
+        "members": [
+          "周正",
+          "高言峰",
+          "徐铭逸"
+        ]
+      },
+      {
+        "name": "惊鸿过隙",
+        "rank": 134,
+        "members": [
+          "麦润埔",
+          "张俊杰",
+          "周和"
+        ]
+      },
+      {
+        "name": "悠米出动！",
+        "rank": 268,
+        "members": [
+          "颜集源",
+          "王河山",
+          "方明俊"
+        ]
+      }
+    ]
+  }
+}

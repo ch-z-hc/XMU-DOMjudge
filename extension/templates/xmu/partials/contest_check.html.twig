@@ -1,0 +1,39 @@
+{% if check.notice %}
+  <div class="{{ jury ? 'alert alert-warning' : 'xmu-judge-notice' }}">{{ check.notice }}</div>
+{% endif %}
+{% if check.rows %}
+  <div class="{{ jury ? 'table-responsive' : '' }}">
+    <table class="{{ jury ? 'table table-sm align-middle' : 'ui very basic compact table' }}" aria-label="赛前检查">
+      <thead>
+        <tr><th>题目</th><th>测试数据</th><th>语言</th><th>符合预期的试判</th><th>检查结果</th></tr>
+      </thead>
+      <tbody>
+        {% for row in check.rows %}
+          <tr>
+            <td>{{ row.label }} · {{ row.name }}</td>
+            <td>样例 {{ row.samples }} · 正式 {{ row.tests }}</td>
+            <td>{{ row.languages|join('、') ?: '—' }}</td>
+            <td>
+              {% if row.ac or row.wa or row.tle %}
+                标程 {{ row.ac }} · 错解 {{ row.wa }} · 慢解 {{ row.tle }}
+              {% else %}
+                暂无
+              {% endif %}
+            </td>
+            <td>
+              {% if row.errors %}
+                <strong class="{{ jury ? 'text-danger' : 'xmu-check-error' }}">{{ row.errors|join('，') }}</strong>
+              {% else %}
+                {% set missing = [row.ac ? '' : '标程', row.wa ? '' : '错解']|filter(v => v) %}
+                {% set notes = missing ? row.notes|merge(['待验' ~ missing|join('、')]) : row.notes %}
+                {{ notes|join('。') ?: '已通过' }}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>尚未选题。</p>
+{% endif %}

@@ -2,9 +2,9 @@
 
 namespace App\Controller;
 
-use App\Entity\{Contest, ContestProblem, Language, Problem, ProblemStatementContent, User};
+use App\Entity\{Contest, ContestProblem, Problem, ProblemStatementContent, User};
 use App\Form\Type\{ContestType, ProblemUploadType};
-use App\Service\{XmuPractice, XmuProblemArchive};
+use App\Service\{XmuContestCheck, XmuPractice, XmuProblemArchive};
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -26,7 +26,10 @@ final class XmuManageContestController extends AbstractController
 {
     private const DEFAULT_HOURS = 5;
 
-    public function __construct(private readonly EntityManagerInterface $em) {}
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly XmuContestCheck $check,
+    ) {}
 
     private function isAdmin(): bool
     {
@@ -351,34 +354,25 @@ final class XmuManageContestController extends AbstractController
             ->setUnfreezetimeString($end->format(DATE_ATOM));
     }
 
-    // 选题通过 SQL 重新编号后，ORM 集合仍可能是旧值。两个发布入口都检查事务内的最终题单。
-    private function publish(Contest $contest): bool
+    private function publish(Contest $contest, Request $request): bool
     {
         $db = $this->em->getConnection();
         $cid = $contest->getCid();
-        $rows = $db->fetchAllAssociative(
-            'SELECT cp.shortname, cp.probid, cp.allow_submit, cp.allow_judge,
-                    EXISTS (SELECT 1 FROM testcase t JOIN testcase_content tc ON tc.testcaseid = t.testcaseid
-                             WHERE t.probid = cp.probid AND t.deleted = 0 AND t.sample = 0
-                               AND tc.input IS NOT NULL AND tc.output IS NOT NULL) AS has_data
-               FROM contestproblem cp WHERE cp.cid = ? ORDER BY LENGTH(cp.shortname), cp.shortname',
-            [$cid]
-        );
-        if (!$rows || $contest->getStarttime(false) <= time()) {
+        $check = $this->check->inspect($contest);
+        if (!$check['rows'] || $contest->getStarttime(false) <= time()) {
             $this->addFlash('danger', '未发布。请至少添加一道题，并将开赛时间设在当前时间之后。');
             return false;
         }
-        $errors = [];
-        foreach ($rows as $row) {
-            $label = $row['shortname'] . ' (#' . $row['probid'] . ')';
-            if (!$row['allow_submit'] || !$row['allow_judge']) {
-                $errors[] = "$label 未开放提交或评测";
-            } elseif (!$row['has_data']) {
-                $errors[] = "$label 缺少非样例测试数据";
-            }
+        if ($check['errors']) {
+            $this->addFlash('danger', '未发布，已保留草稿。请处理赛前检查中标红的问题。');
+            return false;
         }
-        if ($errors) {
-            $this->addFlash('danger', '未发布，已保留草稿。' . implode('，', $errors) . '。请在题库中检查题目设置和测试数据。');
+        if ($check['review'] && $check['token'] === null) {
+            $this->addFlash('warning', '积分赛不能跳过赛前检查，请先处理待核对项。');
+            return false;
+        }
+        if ($check['token'] !== null && !hash_equals($check['token'], (string)$request->request->get('reviewed'))) {
+            $this->addFlash('warning', '草稿已保存。请核对赛前检查结果后再发布。');
             return false;
         }
         if ($contest->getFreezetime() === null) {
@@ -410,9 +404,7 @@ final class XmuManageContestController extends AbstractController
                         ->setExternalid($key)->setShortname($key)
                         ->setActivatetimeString($now->format(DATE_ATOM))
                         ->setStarttimeString($now->modify('+1 hour')->format(DATE_ATOM));
-                    foreach ($this->em->getRepository(Language::class)->findBy(['langid' => ['cpp', 'py3'], 'allowSubmit' => true]) as $language) {
-                        $contest->addLanguage($language);
-                    }
+                    // 语言列表留空时，DOMjudge 会沿用全站开放的语言。
                 }
 
                 // 沿用 Jury 的类型、组别和原生校验。未授权的字段不参与映射，额外提交会触发表单错误。
@@ -462,7 +454,7 @@ final class XmuManageContestController extends AbstractController
                         $this->syncContestProblems($contest, $selectedIds, $uid, $practice);
 
                         if ($request->request->getBoolean('is_public')) {
-                            return $this->publish($contest)
+                            return $this->publish($contest, $request)
                                 ? $this->redirectToRoute('xmu_contests')
                                 : $this->redirectToRoute('xmu_manage_edit', ['id' => $contest->getCid()]);
                         }
@@ -838,7 +830,7 @@ final class XmuManageContestController extends AbstractController
                 $this->em->remove($entry);
                 $this->addFlash('success', '已从本场比赛中移除该题目（题目仍保留在题库中）。');
             } else {
-                $this->publish($contest);
+                $this->publish($contest, $request);
                 return;
             }
             $this->em->flush();

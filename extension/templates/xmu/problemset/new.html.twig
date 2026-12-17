@@ -1,5 +1,5 @@
 {% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}导入题目 - XMU Judge{% endblock %}
+{% block title %}导入题目{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}

@@ -1,5 +1,5 @@
 {% extends teamView ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}提交记录 - XMU Judge{% endblock %}
+{% block title %}评测{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -29,7 +29,7 @@
         <input type="hidden" name="mine" value="1">
       {% else %}
         <label>提交者
-          <input name="submitter" type="text" value="{{ form.submitter }}">
+          <input name="submitter" type="text" placeholder="选手 / 队伍" value="{{ form.submitter }}">
         </label>
       {% endif %}
       <label>语言
@@ -54,7 +54,7 @@
       {% endif %}
       {% if isFiltered %}<a href="{{ path('xmu_submissions') }}">重置</a>{% endif %}
     </form>
-    {% if invalidPid %}<p role="alert">题号格式不正确，请输入数字，例如 12 或 #12。</p>{% endif %}
+    {% if invalidPid %}<p class="xmu-submission-alert" role="alert">题号格式不正确，请输入数字，例如 12 或 #12。</p>{% endif %}
     {% include 'xmu/partials/judge_notice.html.twig' %}
 
     {% if items is not empty %}

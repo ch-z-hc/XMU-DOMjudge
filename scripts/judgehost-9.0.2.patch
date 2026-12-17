@@ -1,0 +1,20 @@
+--- a/lib/judge/testcase_run.sh
++++ b/lib/judge/testcase_run.sh
+@@ -218,6 +218,6 @@
+ if [ "$CREATE_WRITABLE_TEMP_DIR" ]; then
+ 	# Revoke access to the TMPDIR as security measure
+-	chown -R "$(id -un):" "$TMPDIR"
+-	chmod -R go= "$TMPDIR"
++	# TMPDIR is relative to the chroot. Only the daemon owns the top-level directory.
++	chmod 0700 "$WORKDIR/write_tmp"
+ fi
+ 
+--- a/lib/judge/judgedaemon.main.php
++++ b/lib/judge/judgedaemon.main.php
+@@ -1333,5 +1333,5 @@
+ 
+     // Set configuration variables for called programs
+-    putenv('CREATE_WRITABLE_TEMP_DIR=' . (CREATE_WRITABLE_TEMP_DIR ? '1' : ''));
++    putenv('CREATE_WRITABLE_TEMP_DIR=' . (CREATE_WRITABLE_TEMP_DIR && in_array('R', $compile_config['language_extensions'] ?? [], true) ? '1' : ''));
+ 
+     // These are set again below before comparing.

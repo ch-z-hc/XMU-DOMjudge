@@ -1,5 +1,5 @@
 {% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}提交记录 #{{ submission.submitid }} - XMU Judge{% endblock %}
+{% block title %}提交 #{{ submission.submitid }}{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}

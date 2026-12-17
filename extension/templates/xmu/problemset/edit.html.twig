@@ -1,5 +1,5 @@
 {% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}编辑题目 - XMU Judge{% endblock %}
+{% block title %}{% if isNew %}新建题目{% else %}编辑题目 #{{ problem.probid }}{% endif %}{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -186,7 +186,7 @@
         if (pvTitle && titleInput) pvTitle.textContent = titleInput.value;
         ['pv-description', 'pv-input', 'pv-output', 'pv-example', 'pv-hint'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.textContent = 'Loading...';
+          if (el) el.textContent = '加载中 …';
         });
         renderPreview('pv-description', 'description');
         renderPreview('pv-input', 'input_format');

@@ -13,15 +13,20 @@
 {% set prevProblem = currentIndex > 0 ? problemList[currentIndex - 1] : null %}
 {% set nextProblem = currentIndex + 1 < problemList|length ? problemList[currentIndex + 1] : null %}
 
-{% block title %}{{ cp.shortname }}. {{ item.name }} - {% include 'xmu/partials/contest_name.html.twig' with {contest:contest} only %}{% endblock %}
+{% block title %}{{ cp.shortname }}. {{ item.name }}{% endblock %}
+
+{% block extrahead %}
+    {{ parent() }}
+    {% if isPreview %}{% include 'xmu/partials/loj_head.html.twig' %}{% endif %}
+{% endblock %}
 
 {% block content %}
-<main class="container my-4">
+<main class="{{ isPreview ? 'ui main ' }}container my-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <a class="btn btn-secondary btn-sm" href="{{ listUrl }}">
-            <i class="fas fa-arrow-left"></i> Problemset
+            <i class="fas fa-arrow-left"></i> {{ isPreview ? '返回题目列表' : 'Problemset' }}
         </a>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Problems">
+        <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Problems">
             {% for p in problemList %}
                 {% set active = p.probid == cp.probid %}
                 {% if p.problem.problemstatementType %}
@@ -62,7 +67,7 @@
                     {% endfor %}
                 {% endif %}
                 {% if editProblemUrl|default(null) %}
-                    <a class="btn btn-outline-secondary btn-sm" href="{{ editProblemUrl }}">Edit problem</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ editProblemUrl }}">编辑题目</a>
                 {% endif %}
                 {% if submitUrl %}
                     <a class="btn btn-success btn-sm" href="{{ submitUrl }}" aria-haspopup="dialog" data-ajax-modal data-ajax-modal-after="initSubmitModal">

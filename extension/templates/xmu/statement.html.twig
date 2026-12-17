@@ -5,25 +5,27 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ title }}</title>
+    {% include 'xmu/partials/browser_tab.html.twig' with {pageTitle:title} only %}
     <style>
-        body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.75; overflow-wrap: anywhere; }
-        header { position: relative; }
+        body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #24272b; line-height: 1.75; overflow-wrap: anywhere; }
+        header { position: relative; margin-bottom: 1.25rem; }
         h1 { padding: 0 3rem; text-align: center; font-size: 1.6em; line-height: 1.4; }
         .back {
             position: absolute; left: -.5rem; top: 50%; transform: translateY(-50%);
             display: grid; place-items: center; width: 44px; height: 44px;
-            color: #394858; border-radius: .5rem;
+            color: #394858; border-radius: .5rem; transition: color .15s ease, background-color .15s ease;
         }
         .back:hover, .back:focus-visible { color: #145da0; background: #eff4f8; }
-        h2 { font-size: 1.15em; margin: 1em 0 .25em; }
-        p { margin: .4em 0; }
-        table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .5em 0 1em; break-inside: avoid; }
-        th, td { border: 1px solid; padding: .3em .7em; vertical-align: top; text-align: left; }
-        pre { margin: .2em 0; line-height: 1.45; overflow: auto; }
+        .back:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
+        h2 { font-size: 1.15em; margin: 1.35em 0 .4em; }
+        p { margin: .5em 0; }
+        table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .65em 0 1.1em; break-inside: avoid; }
+        th, td { border: 1px solid #d5dbe2; padding: .45em .8em; vertical-align: top; text-align: left; }
+        th { background: #f6f8fa; font-weight: 600; }
+        pre { margin: .2em 0; line-height: 1.5; overflow: auto; }
         .xmu-statement-txt { white-space: pre-wrap; }
         img { max-width: 100%; height: auto; }
-        math[display="block"] { overflow-x: auto; }
+        math[display="block"] { overflow: auto hidden; padding-block: .25em; margin-block: -.25em; }
         iframe { display: block; width: 100%; height: 80vh; border: 0; }
         @media (max-width: 32rem) { body { margin: 1rem auto; } h1 { font-size: 1.35em; } }
         @media print { .back { display: none; } body { margin: 0; padding: 0; } h1, h2 { break-after: avoid; } }

@@ -6,10 +6,11 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     'MIGRATION.md', 'fixtures/seed.php', 'fixtures/problems.json',
-    'scripts/extension.sh', 'scripts/branding.php', 'scripts/render-rating.cjs',
+    'scripts/extension.sh', 'scripts/branding.php', 'scripts/jury.php', 'scripts/render-rating.cjs',
+    'scripts/judgehost-9.0.2.patch', 'scripts/judge-languages.php',
     'scripts/rating.sql', 'scripts/flags.sql', 'scripts/display.sql',
     'scripts/members.sql', 'scripts/practice.sql', 'scripts/authors.sql', 'scripts/divisions.sql',
-    'tests/rating.php', 'tests/images.php', 'tests/preview.py',
+    'tests/rating.php', 'tests/images.php', 'tests/preview.py', 'tests/preflight.php', 'tests/problems.py', 'tests/jury.py',
     'extension/src/Controller/XmuProblemsetController.php',
     'extension/templates/xmu/problemset/show.html.twig',
     'extension/config/packages/xmu_navigation.yaml',

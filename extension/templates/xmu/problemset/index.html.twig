@@ -1,5 +1,5 @@
 {% extends teamView ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}题库 - XMU Judge{% endblock %}
+{% block title %}题库{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -43,7 +43,6 @@
             <th class="left aligned">题目名称</th>
             <th class="one wide">通过</th>
             <th class="one wide">提交</th>
-            <th class="one wide">通过率</th>
           </tr>
         </thead>
         <tbody>
@@ -70,7 +69,6 @@
             </td>
             <td>{{ p.acCount }}</td>
             <td>{{ p.subCount }}</td>
-            <td>{{ p.subCount > 0 ? ((p.acCount / p.subCount * 100)|number_format(2) ~ '%') : '-' }}</td>
           </tr>
         {% endfor %}
         </tbody>

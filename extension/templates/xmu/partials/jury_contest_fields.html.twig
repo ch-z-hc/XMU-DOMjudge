@@ -1,0 +1,69 @@
+{% form_theme form 'xmu/partials/jury_form_theme.html.twig' %}
+{{ form_start(form, {attr: {class: 'xjury-form'}}) }}
+{{ form_errors(form) }}
+<section>
+  <h2 class="h5">基本信息</h2>
+  <div class="row row-cols-1 row-cols-md-2">
+    {{ form_row(form.name, {label:'比赛名称', help:''}) }}
+    {{ form_row(form.shortname, {label:'比赛简称', help:'显示在顶部的比赛切换菜单中。'}) }}
+    {{ form_row(form.teamCategories, {label:'参赛组别', help:'Individual 为个人赛，Team 为团队赛。'}) }}
+    {{ form_row(form.languages, {label:'允许提交的语言', help:'留空使用全部已启用的语言。'}) }}
+  </div>
+  <div class="row row-cols-2 row-cols-lg-4 align-items-center">
+    {{ form_row(form.enabled, {label:'启用比赛', help:''}) }}
+    {{ form_row(form.public, {label:'公开比赛', help:''}) }}
+    {{ form_row(form.allowSubmit, {label:'允许提交', help:''}) }}
+    {{ form_row(form.xmuRated) }}
+  </div>
+</section>
+<section>
+  <h2 class="h5">赛程</h2>
+  <p class="form-text">开赛时间填写完整日期和时区，例如 <code>{{ 'tomorrow'|date('Y-m-d', 'Asia/Shanghai') }} 13:00:00 Asia/Shanghai</code>。其余时间可相对开赛填写，<code>+5:00:00</code> 表示开赛后 5 小时。</p>
+  <div class="row row-cols-1 row-cols-md-2">
+    {{ form_row(form.starttimeString, {label:'开赛时间', help:''}) }}
+    {{ form_row(form.endtimeString, {label:'结束时间', help:'', attr:{placeholder:'+5:00:00'}}) }}
+    {{ form_row(form.activatetimeString, {label:'开放入场', help:'评委试交前需开放入场。'}) }}
+    {{ form_row(form.deactivatetimeString, {label:'关闭入场', help:'', attr:{placeholder:'+6:00:00'}}) }}
+    {{ form_row(form.freezetimeString, {label:'封榜时间', help:'', attr:{placeholder:'+4:00:00'}}) }}
+    {{ form_row(form.unfreezetimeString, {label:'解冻时间', help:'', attr:{placeholder:'+5:00:00'}}) }}
+  </div>
+  {{ form_row(form.starttimeEnabled, {label:'按时开赛', help:'选择「否」会暂停倒计时，比赛不会自动开始。'}) }}
+</section>
+<details class="mb-3" {{ not form.vars.valid ? 'open' }}>
+  <summary class="mb-2">更多设置 · 名单、奖牌、附件与提醒</summary>
+  <div class="row row-cols-1 row-cols-md-2">
+    {{ form_row(form.externalid, {label:'外部 ID', help:'留空自动生成。'}) }}
+    {{ form_row(form.scoreboardType) }}
+    {{ form_row(form.openToAllTeams) }}
+    {{ form_row(form.runtimeAsScoreTiebreaker) }}
+    <div data-teams-field>{{ form_row(form.teams, {label:'单独指定参赛者', help:'参赛组别中的选手或队伍已自动包含。'}) }}</div>
+    {{ form_row(form.processBalloons, {label:'发放气球', help:''}) }}
+    {{ form_row(form.medalsEnabled, {label:'启用奖牌', help:''}) }}
+  </div>
+  <div data-medals-field>
+    <div class="row row-cols-1 row-cols-md-2">
+      {{ form_row(form.medalCategories, {label:'授奖组别'}) }}
+      {{ form_row(form.goldMedals, {label:'金牌数'}) }}
+      {{ form_row(form.silverMedals, {label:'银牌数'}) }}
+      {{ form_row(form.bronzeMedals, {label:'铜牌数'}) }}
+    </div>
+  </div>
+  <div class="row row-cols-1 row-cols-md-2">
+    <div>
+      {{ form_row(form.bannerFile, {label:'比赛横幅'}) }}
+      {% if form.clearBanner is defined %}{{ form_row(form.clearBanner, {label:'删除横幅'}) }}{% endif %}
+    </div>
+    <div>
+      {{ form_row(form.contestProblemsetFile, {label:'整场题面文档', help:''}) }}
+      {% if form.clearContestProblemset is defined %}{{ form_row(form.clearContestProblemset, {label:'删除题面文档'}) }}{% endif %}
+    </div>
+  </div>
+  {{ form_row(form.warningMessage, {label:'比赛提醒', help:''}) }}
+</details>
+<section>
+  <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+    <h2 class="h5 mb-0">比赛题目</h2>
+    <button type="button" data-add class="btn btn-success btn-sm"><i class="fas fa-plus"></i> 添加题目</button>
+  </div>
+  {{ form_errors(form.problems) }}
+  <div class="table-responsive">

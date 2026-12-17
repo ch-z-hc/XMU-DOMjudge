@@ -1,5 +1,5 @@
 {% extends is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}{{ year }} 赛季积分榜 · {{ xmu_divisions['xmu-' ~ type] }} - XMU Judge{% endblock %}
+{% block title %}积分榜{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -20,14 +20,14 @@
               {% endfor %}
             </div>
             {% if years|length > 1 %}
-              <form method="get" style="display:inline-block;margin-left:10px;">
+              <form method="get">
                 {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
                 <select class="ui dropdown" name="year" aria-label="赛季" onchange="this.form.submit()">
                   {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
                 </select>
               </form>
             {% else %}
-              <span class="ui label" style="margin-left: 10px;">{{ year }} 赛季</span>
+              <span class="ui label">{{ year }} 赛季</span>
             {% endif %}
           </div>
         </div>
@@ -35,7 +35,7 @@
     </div>
 
     <details class="xmu-rules" style="margin-bottom: 15px;">
-      <summary style="cursor: pointer; color: #666;">查看 {{ year }} 赛季积分规则</summary>
+      <summary>查看 {{ year }} 赛季积分规则</summary>
       <div class="ui segment font-content" style="margin-top: 8px;">
         <p>按开赛年份（北京时间）划分赛季。个人赛与团队赛分别排名，同分并列。</p>
         <p>取本赛季同组最近 8 场有效积分赛中最好的 6 场求平均。缺席记 0 分，不足 6 场时按实际场数计算。</p>
@@ -58,7 +58,12 @@
     {% set single = stages|length == 1 %}
     {% set xmuImages = ratings ? xmu_images(ratings|map(row => row.id)) : {} %}
     {% if not ratings %}
-        <p class="text-center text-body-secondary my-4">本赛季还没有符合计分条件的{{ type == 'solo' ? '个人赛' : '团队赛' }}。</p>
+      <div class="ui placeholder segment">
+        <div class="ui icon header">
+          <i class="signal icon" style="margin-bottom: 20px;" aria-hidden="true"></i>
+          本赛季还没有符合计分条件的{{ type == 'solo' ? '个人赛' : '团队赛' }}。
+        </div>
+      </div>
     {% else %}
     <div class="table-responsive mt-3">
         <table class="table xmu-ranking align-middle text-end text-nowrap{{ stages|length > 1 ? ' xmu-multi' }}">

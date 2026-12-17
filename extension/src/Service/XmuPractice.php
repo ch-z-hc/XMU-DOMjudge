@@ -180,7 +180,13 @@ final class XmuPractice
                 $result[$lang->getLangid()] = $lang;
             }
         }
-        return $result;
+        $common = [];
+        foreach (['cpp', 'py3', 'c', 'java'] as $id) {
+            if (isset($result[$id])) {
+                $common[$id] = $result[$id];
+            }
+        }
+        return $common + $result;
     }
 
     /** @param ContestProblem[] $problems */

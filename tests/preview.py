@@ -1,6 +1,7 @@
 """用 Chromium 只读检查已有示例题的 XMU Judge 实例。需要 Python Playwright。"""
 import argparse
 from io import BytesIO
+from pathlib import Path
 from urllib.parse import urlencode
 from zipfile import ZipFile
 
@@ -8,34 +9,75 @@ from playwright.sync_api import sync_playwright
 
 
 def check(page, root):
+    def check_tab():
+        assert page.locator('head title').count() == 1
+        assert page.title() and not page.title().endswith(' · XMU Judge')
+        assert page.locator('head link[rel="icon"][type="image/svg+xml"][href*="/images/xmu-egret-small.svg"]').count() == 1
+
     def visit(path):
         response = page.goto(root + path)
         assert response.ok, (path, response.status)
+        check_tab()
+        assert not page.locator('a[href^="/public/"], a[href="/public"], a[href^="/public?"], form[action^="/public/"]').count(), path
         page.evaluate('document.fonts.ready')
         assert page.locator('#menuDefault').count() == 1, path
+        assert not page.locator('#menuDefault a[href="/jury"]').count(), path
         assert page.locator('html').get_attribute('lang') == 'zh-CN', path
 
-    visit('/public/contests')
+    response = page.goto(root + '/')
+    assert response.ok and page.url == root + '/contests', page.url
+    for path in ['/team/profile', '/team/manage/contests', '/jury']:
+        response = page.request.get(root + path, max_redirects=0)
+        assert response.status == 302 and response.headers['location'].endswith('/login'), path
+
+    visit('/contests')
+    assert page.title() == '比赛'
+    assets = Path(__file__).resolve().parents[1] / 'extension/public'
+    for name in ['favicon.ico', 'images/xmu-egret-small.svg']:
+        url = page.locator(f'head link[rel$="icon"][href*="/{name}"]').evaluate('link => link.href')
+        response = page.request.get(url)
+        assert response.ok and response.body() == (assets / name).read_bytes(), name
     assert not page.locator('script[src*="/katex/"]').count()
     assert not page.locator('[data-xmu-contest-row] a').filter(has_text='榜单').count()
-    archive = page.locator('[data-xmu-contest-row] a[href^="/public/practice/"]').first
+    archive = page.locator('[data-xmu-contest-row] a[href^="/practice/"]').first
     if archive.count():
         contest_path = archive.get_attribute('href')
         archive.click()
         page.wait_for_url(root + contest_path, wait_until='load')
+        check_tab()
+        assert page.title() == '题单'
         menu = page.locator('#menuDefault').text_content()
         assert '全部比赛' not in menu and 'Scoreboard' in menu
         page.locator('.problem-list a:has-text("statement")').first.click()
         back = page.get_by_role('link', name='返回比赛', exact=True)
         back.wait_for()
+        check_tab()
+        assert page.title() == page.locator('header h1').inner_text().strip()
         assert back.get_attribute('href') == contest_path
+        # MathML 舍入时可能多出 1 像素，短公式不应出现纵向滚动条，长公式仍可横向滚动。
+        assert page.evaluate("""() => {
+            const box = document.createElement('p');
+            box.innerHTML = '<math display="block"><mn>18</mn></math>';
+            document.body.append(box);
+            const math = box.firstChild;
+            const short = getComputedStyle(math).overflowY === 'hidden'
+                && math.clientWidth === Math.round(math.getBoundingClientRect().width);
+            math.innerHTML = '<mrow>' + '<mn>1234</mn><mo>+</mo>'.repeat(50) + '<mn>1</mn></mrow>';
+            math.scrollLeft = 40;
+            const long = math.scrollLeft > 0 && document.documentElement.scrollWidth <= innerWidth;
+            box.remove();
+            return short && long;
+        }""")
         back.click()
         page.wait_for_url(root + contest_path, wait_until='load')
         assert page.locator('.problem-list').is_visible()
 
         board_path = page.locator('#menuDefault a:has-text("Scoreboard")').get_attribute('href')
+        assert page.goto(root + contest_path + '/records').ok
+        assert page.title() == '提交记录'
         assert page.goto(root + board_path).ok
-        profile = page.locator('a[href^="/public/team/"]').first
+        assert page.title() == '榜单'
+        profile = page.locator('a[href^="/team/"]').first
         if profile.count():
             visit(profile.get_attribute('href'))
             for width in [1440, 390]:
@@ -46,7 +88,7 @@ def check(page, root):
                     return menu.top === 0 && menu.width >= document.documentElement.clientWidth
                         && menu.bottom < heading.top && document.documentElement.scrollWidth <= innerWidth;
                 }"""), width
-        visit('/public/contests')
+        visit('/contests')
 
     divisions = {'xmu-solo': 'Individual', 'xmu-team': 'Team'}
     for group, label in divisions.items():
@@ -58,7 +100,8 @@ def check(page, root):
         assert rows.locator('td:first-child:visible').all_inner_texts() == [label] * rows.count()
 
     for group, label in divisions.items():
-        visit('/public/rating/' + group.removeprefix('xmu-'))
+        visit('/rating/' + group.removeprefix('xmu-'))
+        assert page.title() == '积分榜'
         assert page.locator('.xmu-rating-nav a[aria-current="page"]').inner_text().strip() == label
         toggle = page.locator('.xmu-rating-row button[aria-controls]').first
         if toggle.count():
@@ -76,10 +119,64 @@ def check(page, root):
         else:
             assert page.get_by_text('本赛季还没有符合计分条件的').is_visible()
 
+    page.locator('#menuDefault a[href="/seasons"]').click()
+    page.wait_for_url(root + '/seasons')
+    assert page.title() == '赛季成绩'
+    assert page.locator('#menuDefault a[aria-current="page"]').inner_text().strip() == '赛季成绩'
+    selector = page.get_by_role('combobox', name='选择赛季')
+    years = selector.locator('option').evaluate_all('opts => opts.map(o => Number(o.value))')
+    assert years == sorted(set(years), reverse=True) and years[-1] == 2019
+    for year in [years[0], 2020, 2019]:
+        if year != years[0]:
+            selector.select_option(str(year))
+            page.wait_for_url(root + '/seasons?year=' + str(year))
+        assert selector.input_value() == str(year)
+        assert page.locator('.xmu-seasons table').count() == 1
+        columns = ['赛站', '参赛队伍', '奖牌', '成绩', '队排', '校排', '奖牌线']
+        if page.locator('.season-members').count():
+            columns.append('队员')
+        assert page.locator('.xmu-seasons thead th').all_inner_texts() == columns
+        assert not page.locator('.xmu-seasons .season-note, .xmu-seasons a[href$="/collection/official"]').count()
+        assert page.locator('.season-site a[href^="https://rl.algoux.cn/ranklist/"]').count()
+        if year == 2019:
+            final = page.locator('tbody:has(a[href$="/icpc2019ecfinal"])')
+            assert final.locator('td[data-award]').inner_text() == '铜牌'
+            assert final.get_by_text('36/108/216', exact=True).count() == 1
+            assert all(len(names.split('、')) == 3 for names in page.locator('.season-members').all_inner_texts())
+        if year == 2020:
+            yinchuan = page.locator('tbody:has(a[href$="/icpc2020yinchuan"])')
+            assert yinchuan.locator('.season-team').all_inner_texts() == ['叹为观止！', '你又会了']
+            assert yinchuan.locator('td[data-award]').all_inner_texts() == ['金牌', '银牌']
+            assert yinchuan.get_by_text('50/150/300', exact=True).count() == 1
+            assert yinchuan.locator('.season-members').all_inner_texts() == ['—', '—']
+            assert not yinchuan.locator('.season-members[title], .season-members small').count()
+            final = page.locator('tbody:has(a[href$="/icpc2020ecfinal"])')
+            assert final.locator('tr').filter(has_text='叹为观止！').locator('td[data-award]').inner_text() == '金牌'
+            rosters = final.locator('.season-members').all_inner_texts()
+            assert len(rosters) == 2 and all(len(set(row.split('、'))) == 3 for row in rosters)
+        for width in [320, 390, 768, 1440]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            assert page.evaluate("""() => {
+                const box = document.querySelector('.season-scroll');
+                const site = box.querySelector('tbody .season-site');
+                const left = site.getBoundingClientRect().left;
+                box.scrollLeft = box.scrollWidth;
+                const fixed = Math.abs(site.getBoundingClientRect().left - left) < 1;
+                box.scrollLeft = 0;
+                return fixed && document.documentElement.scrollWidth <= innerWidth &&
+                    [...box.querySelectorAll('tbody')].every(group =>
+                        group.rows.length === group.querySelector('.season-site').rowSpan);
+            }"""), (year, width)
+    for year in [2018, 1900]:
+        assert page.request.get(root + '/seasons?year=' + str(year)).status == 404
     visit('/login?contests=1')
-    visit('/public/p')
+    assert page.title() == '登录'
+    visit('/p')
+    assert page.title() == '题库'
     rows = page.locator('[data-xmu-prob-row]')
     assert rows.count(), '需要至少一道公开的归档题'
+    assert page.locator('.xmu-problemset-page th').all_inner_texts() == ['编号', '题目名称', '通过', '提交']
+    assert rows.first.locator('td').count() == 4
     first = rows.first.locator('a').first
     problem_id = first.get_attribute('href').split('/')[-1]
     title = first.inner_text().strip()
@@ -96,14 +193,33 @@ def check(page, root):
         assert first.is_visible(), width
         search.fill('')
 
-    visit('/public/p/' + problem_id)
+    # 浏览器后退会恢复搜索词，但不会触发 input 事件。
+    for width, query in [(390, '#' + problem_id), (1440, title)]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        search.fill(query)
+        matches = page.locator('[data-xmu-prob-row]:visible')
+        before = matches.all_inner_texts()
+        first.click()
+        page.wait_for_url(root + '/p/' + problem_id)
+        page.go_back()
+        page.wait_for_function("""([query, count]) => {
+            const input = document.querySelector('[data-xmu-prob-search]');
+            return input?.value === query &&
+                document.querySelectorAll('[data-xmu-prob-row]:not([hidden])').length === count;
+        }""", arg=[query, len(before)])
+        assert matches.all_inner_texts() == before
+        search.fill('')
+
+    visit('/p/' + problem_id)
+    assert page.title() == f'#{problem_id}. {title}'
     assert page.locator(f'a[href*="login?problem={problem_id}"]').count()
-    data_path = f'/public/p/{problem_id}/testdata'
+    data_path = f'/p/{problem_id}/testdata'
     page.set_viewport_size({'width': 320, 'height': 844})
     data_link = page.get_by_role('link', name='测试数据', exact=True)
     assert data_link.get_attribute('href') == data_path
     assert page.evaluate('document.body.scrollWidth <= innerWidth')
     visit(data_path)
+    assert page.title() == f'测试数据 #{problem_id}'
     assert not page.locator('#form_upload').count()
     full = page.request.get(root + data_path + '/download')
     assert full.ok and full.headers['content-type'].startswith('application/zip')
@@ -117,7 +233,8 @@ def check(page, root):
             assert resp.ok and resp.body() == files.read(name)
     results = []
     for value in [problem_id, '#' + problem_id, 'invalid-id']:
-        visit('/public/submissions?' + urlencode({'problem_id': value}))
+        visit('/submissions?' + urlencode({'problem_id': value}))
+        assert page.title() == '评测'
         records = page.locator('tbody tr td:first-child').all_inner_texts()
         if value == 'invalid-id':
             assert not records and page.locator('[role="alert"]').count()
@@ -136,4 +253,4 @@ if __name__ == '__main__':
         page.set_default_timeout(8000)
         check(page, parser.parse_args().url.rstrip('/'))
         browser.close()
-    print('公开页、手机导航、比赛筛选、赛季积分、题面返回、题库搜索、数据下载和评测查询检查通过。')
+    print('公开页、手机导航、比赛筛选、赛季积分和成绩、题面公式与返回、题库搜索、数据下载和评测查询检查通过。')

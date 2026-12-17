@@ -1,0 +1,76 @@
+{% extends is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}赛季成绩{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+{% block content %}
+<main class="ui main container xmu-seasons">
+  <div class="padding">
+    <div class="season-header">
+      <form method="get" action="{{ path('xmu_seasons') }}">
+        <select class="ui dropdown" name="year" aria-label="选择赛季" onchange="this.form.submit()">
+          {% for y in years %}
+            <option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}–{{ (y + 1)|slice(-2) }} 赛季</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit" class="ui mini button">查看</button></noscript>
+      </form>
+      <h1 id="season-title">厦门大学 ICPC / CCPC 赛季成绩</h1>
+      <div class="season-totals">
+        <span>{{ events|length }} 站 · {{ teamCount }} 队次</span>
+        {% for medal in ['金牌', '银牌', '铜牌'] %}
+          {% if awards[medal] is defined %}<span data-award="{{ medal }}">{{ medal }} {{ awards[medal] }}</span>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="season-scroll" role="region" aria-labelledby="season-title" tabindex="0">
+      <table aria-label="{{ year }}–{{ (year + 1)|slice(-2) }} 赛季厦门大学参赛成绩">
+        <thead>
+          <tr>
+            <th scope="col" class="season-site">赛站</th>
+            <th scope="col">参赛队伍</th>
+            <th scope="col">奖牌</th>
+            <th scope="col">成绩</th>
+            <th scope="col">队排</th>
+            <th scope="col">校排</th>
+            <th scope="col">奖牌线</th>
+            {% if showMembers %}<th scope="col">队员</th>{% endif %}
+          </tr>
+        </thead>
+        {% for event in events %}
+          {% set series = event.key|slice(0, 4)|upper %}
+          {% set count = event.teams|length %}
+          <tbody data-series="{{ series }}">
+            {% for team in event.teams %}
+              <tr>
+                {% if loop.first %}
+                  <th scope="rowgroup" rowspan="{{ count }}" class="season-site">
+                    <a href="{{ event.standingsUrl ?? ('https://rl.algoux.cn/ranklist/' ~ event.key) }}" title="{{ event.standingsUrl is defined ? '查看赛事原榜' : '查看 RankLand 原榜' }}">{{ series }} {{ event.site }}</a>
+                    <time datetime="{{ event.date }}">{{ event.date }}</time>
+                  </th>
+                {% endif %}
+                <th scope="row" class="season-team">
+                  {{ team.name }}
+                  {% if team.alias is defined %}<small>{{ team.alias }}</small>{% endif %}
+                </th>
+                <td data-award="{{ team.award }}">{{ team.award ?? '—' }}</td>
+                <td>{{ team.solved }}/{{ team.penalty }}</td>
+                <td>{{ team.rank ?? '—' }}</td>
+                {% if loop.first %}
+                  <td rowspan="{{ count }}">{{ event.schoolRank ?? '—' }}</td>
+                  <td rowspan="{{ count }}">{{ event.lines ? event.lines|join('/') : '—' }}</td>
+                {% endif %}
+                {% if showMembers %}
+                  <td class="season-members">{{ team.members|join('、') ?: '—' }}</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

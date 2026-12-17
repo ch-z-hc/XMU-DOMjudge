@@ -1,5 +1,5 @@
 {% extends 'xmu/manage/base.html.twig' %}
-{% block title %}{{ id ? '编辑比赛' : '新建比赛' }} - XMU Judge{% endblock %}
+{% block title %}{{ id ? '编辑比赛' : '新建比赛' }}{% endblock %}
 {% block content %}
 {% set action = id ? path('xmu_manage_edit', {id:id}) : path('xmu_manage_add') %}
 <main class="ui main container">
@@ -80,6 +80,18 @@
         {{ form_errors(form.duration) }}
       </div>
 
+      {% if id %}
+        {% set check = xmu_contest_check(contest) %}
+        <section class="xmu-contest-check">
+          <h4 class="ui dividing header">赛前检查 · 已保存的题单</h4>
+          {% include 'xmu/partials/contest_check.html.twig' with {check: check, jury: false} only %}
+          {% if check.token %}
+            <label><input type="checkbox" name="reviewed" value="{{ check.token }}"> 已核对上述风险，仍按训练赛发布</label>
+          {% elseif check.review %}
+            <p>积分赛需先处理待核对项。</p>
+          {% endif %}
+        </section>
+      {% endif %}
       <div class="center aligned ui basic segment">
         <button id="submit_button" type="submit" name="{{ form.save.vars.full_name }}" class="ui button">保存草稿</button>
         <button type="submit" name="is_public" value="1" class="ui blue button"

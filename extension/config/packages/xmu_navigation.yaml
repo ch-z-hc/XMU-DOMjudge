@@ -6,3 +6,14 @@ twig:
             xmu-team: Team
     paths:
         '%kernel.project_dir%/templates/xmu': ~
+
+framework:
+    router:
+        resource: 'App\Service\XmuPublicRoutes'
+        type: service
+
+security:
+    firewalls:
+        main:
+            logout:
+                target: xmu_contests

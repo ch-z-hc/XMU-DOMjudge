@@ -1,6 +1,6 @@
 {% set modal = app.request.xmlHttpRequest %}
 {% extends modal ? 'partials/modal.html.twig' : 'team/base.html.twig' %}
-{% block title %}{% if modal %}{{ cp.shortname }} · {{ cp.problem.name }}{% else %}{% include 'xmu/partials/contest_name.html.twig' with {contest:event} only %}{% endif %}{% endblock %}
+{% block title %}{% if modal %}{{ cp.shortname }} · {{ cp.problem.name }}{% else %}源码 #{{ selected.submitid }}{% endif %}{% endblock %}
 {% block content %}
     {% set params = {cid:event.cid, pid:cp.probid} %}
     <div class="xmu-code{{ not modal ? ' container-md my-4' }}">

@@ -1,0 +1,31 @@
+{% set routes = {
+    jury_contests: ['比赛管理', 'jury_contest_add', '新建比赛', 'contests', '导入比赛'],
+    jury_problems: ['题目管理', 'jury_problem_add', '新建题目', 'problemarchive', '导入题包'],
+    jury_teams: ['选手与队伍', 'jury_team_add', '添加参赛者', 'teams', '批量导入'],
+    jury_users: ['登录账号', 'jury_user_add', '新建账号']
+} %}
+{% set page = routes[app.request.attributes.get('_route')] %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <h1 class="my-0">{{ page[0] }}</h1>
+    <div class="form-check mb-0">
+      <input class="form-check-input" type="checkbox" id="xjury-columns" autocomplete="off">
+      <label class="form-check-label" for="xjury-columns">显示全部列</label>
+    </div>
+  </div>
+  {% if is_granted('ROLE_ADMIN') %}
+    <div class="d-flex flex-wrap gap-2">
+      {{ button(path(page[1]), page[2], 'primary', 'plus') }}
+      {% if page[3] is defined %}
+        {{ button(path('jury_import_export', {_fragment: page[3]}), page[4], 'secondary', 'upload') }}
+      {% endif %}
+    </div>
+  {% endif %}
+</header>
+<script>
+    $(function () {
+        $('#xjury-columns').on('change', function () {
+            $('.data-table').DataTable().columns('.xjury-extra').visible(this.checked);
+        });
+    });
+</script>

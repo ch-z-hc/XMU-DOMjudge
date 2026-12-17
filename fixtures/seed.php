@@ -41,6 +41,14 @@ function importProblems(EntityManagerInterface $em): void
         $rank = 0;
         foreach (['samples', 'tests'] as $group) {
             foreach ($item[$group] as $i => $case) {
+                // 大输入只在随仓库发布的题包中保存一份。
+                if (isset($case['input_file'])) {
+                    $zip = __DIR__ . "/../problem-packages/xmu-$label.zip";
+                    $case['input'] = file_get_contents("zip://$zip#" . $case['input_file']);
+                    if ($case['input'] === false) {
+                        throw new RuntimeException("示例题包 $label 缺少输入文件");
+                    }
+                }
                 $input = rtrim($case['input'], "\r\n") . "\n";
                 $output = rtrim($case['output'], "\r\n") . "\n";
                 $content = (new TestcaseContent())->setInput($input)->setOutput($output);
@@ -128,7 +136,7 @@ function seed(EntityManagerInterface $em, array $args): void
             ?? throw new RuntimeException('参赛类型数据不完整。');
     }
     if (!$type) {
-        echo "已导入参赛类型和训练题。可在 Jury → Contests 中新建比赛。\n";
+        echo "已导入参赛类型和训练题。可在评委工作台新建比赛。\n";
         return;
     }
     $next = 1;
@@ -146,8 +154,7 @@ function seed(EntityManagerInterface $em, array $args): void
     $contest = (new Contest())->setExternalid('xmu-' . $slug)->setShortname($slug)
         ->setName(sprintf('XMU 训练赛 #%02d · %s', $next, $groups[$type]->getName()))
         ->setOpenToAllTeams(false)->addTeamCategory($groups[$type])
-        ->setPublic(true)->setScoreboardType(ScoreboardType::PASS_FAIL)
-        ->addLanguage($em->find(Language::class, 'cpp'))->addLanguage($em->find(Language::class, 'py3'));
+        ->setPublic(true)->setScoreboardType(ScoreboardType::PASS_FAIL);
     schedule($contest, $start);
     $em->persist($contest);
     foreach (range('A', 'J') as $label) {

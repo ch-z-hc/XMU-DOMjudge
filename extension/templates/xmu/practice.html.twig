@@ -1,5 +1,5 @@
 {% extends tab == 'records' and teamId ? 'team/index.html.twig' : (is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig') %}
-{% block title %}{% include 'xmu/partials/contest_name.html.twig' with {contest:event} only %}{% endblock %}
+{% block title %}{{ {upsolve:'题单', board:'榜单', records:'提交记录'}[tab] }}{% endblock %}
 
 {% block content %}
 {% set canSend = teamId and state.canSubmit|default(false) %}

@@ -1,0 +1,66 @@
+{% extends 'jury/base.html.twig' %}
+
+{% block title %}评委工作台{% endblock %}
+{% block container_classes %} xjury-home{{ not is_granted('ROLE_JURY') ? ' xjury-duty' }}{% endblock %}
+{% block init_editor_theme %}
+    {# 工作台只标出已选主题，打开代码页或切换主题时再加载 Monaco。 #}
+    const currentTheme = getCurrentEditorTheme();
+    document.querySelectorAll('[data-editor-theme]').forEach(item => {
+        item.classList.toggle('active', item.dataset.editorTheme === currentTheme);
+    });
+{% endblock %}
+
+{% block content %}
+{% set admin = is_granted('ROLE_ADMIN') %}
+{% set jury = is_granted('ROLE_JURY') %}
+<header class="xjury-toolbar">
+  <h1 class="ui large header">评委工作台</h1>
+  {% include 'xmu/partials/jury_current.html.twig' %}
+  {% if admin %}
+    <div class="xjury-actions">
+      <a class="ui mini button" href="{{ path('jury_import_export', {_fragment: 'problemarchive'}) }}"><i class="upload icon" aria-hidden="true"></i>导入题包</a>
+      <a class="ui mini blue button" href="{{ path('jury_contest_add') }}"><i class="plus icon" aria-hidden="true"></i>新建比赛</a>
+    </div>
+  {% endif %}
+</header>
+
+{% if jury %}
+  {% set notice = xmu_judge_notice(true) %}
+  {% if notice %}
+    <div class="xmu-judge-notice" role="status">
+      {{ notice }} <a href="{{ path('jury_judgehosts') }}">查看评测机</a>
+    </div>
+  {% endif %}
+  {% set stages = {live: ['进行中','green'], frozen: ['封榜中','orange'], upcoming: ['未开始','red'], finished: ['已结束','grey'], paused: ['延期开赛','yellow']} %}
+  {% set contests = xmu_jury_schedule() %}
+  {% if contests %}
+    <table class="ui very basic unstackable center aligned table xjury-schedule" aria-label="近期比赛">
+      <thead>
+        <tr>
+          <th class="left aligned">近期比赛</th>
+          <th>题数</th>
+          <th>开始时间</th>
+          <th>结束时间</th>
+          <th class="right aligned">状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in contests %}
+          {% set stage = stages[c.stage] %}
+          <tr>
+            <td class="left aligned"><a href="{{ path('jury_contest', {contestId: c.cid}) }}">{{ c.name }}</a></td>
+            <td data-label="题数">{{ c.problems }}</td>
+            <td data-label="开始">{{ c.start_at|date('Y-m-d H:i', 'Asia/Shanghai') }}</td>
+            <td data-label="结束">{{ c.end_at|date('Y-m-d H:i', 'Asia/Shanghai') }}</td>
+            <td class="right aligned"><span class="ui mini {{ stage[1] }} label">{{ stage[0] }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="ui basic center aligned segment">暂无已启用的比赛</p>
+  {% endif %}
+{% endif %}
+
+{% include 'xmu/partials/jury_tools.html.twig' with {compact: false} %}
+{% endblock %}

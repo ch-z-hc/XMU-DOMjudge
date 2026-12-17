@@ -2,12 +2,13 @@
 {% set identity = app.request.attributes.get('xmu') %}
 {% set member = is_granted('ROLE_TEAM') ? app.user.team : null %}
 {% set jury = is_granted('ROLE_JURY') %}
+{% set juryArea = juryArea|default(false) %}
 {% set training = route in ['xmu_after_view','xmu_after_statement','xmu_after_form','xmu_after_submission','xmu_after_code','xmu_team_source'] and event is defined %}
 {% if training %}{% set activeContest = event %}{% endif %}
 {% set managing = route starts with 'xmu_manage_' %}
 {% set managingContest = managing and contest is defined and contest and contest.cid %}
 {% set inProblemset = route starts with 'xmu_problemset' %}
-{% set inContest = activeContest and not managing and not inProblemset and route not in ['xmu_contests','xmu_rating','xmu_profile','xmu_submissions','public_team','team_team'] %}
+{% set inContest = activeContest and not managing and not inProblemset and route not in ['xmu_contests','xmu_rating','xmu_seasons','xmu_profile','xmu_submissions','public_team','team_team'] %}
 {% set started = inContest and activeContest.freezeData.started %}
 {% set finished = inContest and activeContest.freezeData.stopped %}
 {% set section = tab|default(route in ['team_problems','public_problems','team_submit','xmu_after_statement','xmu_team_problem','xmu_public_problem'] ? 'upsolve' :
@@ -164,23 +165,33 @@
 {% else %}
 {# ==================== Exact YbtOJ / SYZOJ Fixed Menu (header.ejs) ==================== #}
 <header class="xmu-navigation xmu-loj-header">
-<div class="ui fixed borderless menu xmu-loj-menu" id="menuDefault"{% if teamView %} data-update-url="{{ path('team_ajax_updates') }}"{% endif %}>
+<div class="ui fixed borderless menu xmu-loj-menu{{ juryArea ? ' fixed-top' }}" id="menuDefault"
+    {% if juryArea and (jury or is_granted('ROLE_BALLOON')) %}data-update-url="{{ path('jury_ajax_updates') }}"
+    {% elseif teamView %}data-update-url="{{ path('team_ajax_updates') }}"{% endif %}>
     <div class="ui container">
         <a class="header item" href="{{ path('xmu_contests') }}">
             <span style="font-size: 1.5em; font-weight: 600;">XMU Judge</span>
         </a>
-        <a class="item{{ managing or route == 'xmu_contests' ? ' active' }}" href="{{ path('xmu_contests') }}">
-            <i class="calendar icon"></i> 比赛
+        <a class="item{{ managing or route == 'xmu_contests' ? ' active' }}" href="{{ path('xmu_contests') }}"{% if managing or route == 'xmu_contests' %} aria-current="page"{% endif %}>
+            <i class="calendar icon" aria-hidden="true"></i> 比赛
         </a>
-        <a class="item{{ inProblemset ? ' active' }}" href="{{ path('xmu_problemset') }}">
-            <i class="list icon"></i> 题库
+        <a class="item{{ inProblemset ? ' active' }}" href="{{ path('xmu_problemset') }}"{% if inProblemset %} aria-current="page"{% endif %}>
+            <i class="list icon" aria-hidden="true"></i> 题库
         </a>
-        <a class="item{{ route == 'xmu_submissions' ? ' active' }}" href="{{ path('xmu_submissions') }}">
-            <i class="tasks icon"></i> 评测
+        <a class="item{{ route == 'xmu_submissions' ? ' active' }}" href="{{ path('xmu_submissions') }}"{% if route == 'xmu_submissions' %} aria-current="page"{% endif %}>
+            <i class="tasks icon" aria-hidden="true"></i> 评测
         </a>
-        <a class="item{{ route == 'xmu_rating' ? ' active' }}" href="{{ path('xmu_rating') }}">
-            <i class="signal icon"></i> 积分榜
+        <a class="item{{ route == 'xmu_rating' ? ' active' }}" href="{{ path('xmu_rating') }}"{% if route == 'xmu_rating' %} aria-current="page"{% endif %}>
+            <i class="signal icon" aria-hidden="true"></i> 积分榜
         </a>
+        <a class="item{{ route == 'xmu_seasons' ? ' active' }}" href="{{ path('xmu_seasons') }}"{% if route == 'xmu_seasons' %} aria-current="page"{% endif %}>
+            <i class="trophy icon" aria-hidden="true"></i> 赛季成绩
+        </a>
+        {% if jury or is_granted('ROLE_BALLOON') or is_granted('ROLE_CLARIFICATION_RW') %}
+            <a class="item xmu-jury-link{{ juryArea ? ' active' }}" href="{{ path('jury_index') }}" title="Jury"{% if juryArea %} aria-current="page"{% endif %}>
+                <i class="gavel icon" aria-hidden="true"></i> 评委后台
+            </a>
+        {% endif %}
 
         <div class="right menu xmu-account">
             {% if is_granted('IS_AUTHENTICATED_FULLY') %}
@@ -190,8 +201,18 @@
                         {% if member %}
                             <a class="item" href="{{ path('xmu_profile') }}" data-ajax-modal aria-haspopup="dialog"><i class="edit icon"></i>修改资料</a>
                         {% endif %}
-                        {% if jury or is_granted('ROLE_BALLOON') %}
-                            <a class="item" href="{{ path('jury_index') }}"><i class="settings icon"></i>后台管理</a>
+                        {% if juryArea %}
+                            {% if member %}<a class="item" href="{{ path('team_index') }}"><i class="user icon"></i>参赛端</a>{% endif %}
+                            <button type="button" class="item d-none" id="notify_enable"><i class="bell icon"></i>开启通知</button>
+                            <button type="button" class="item d-none" id="notify_disable"><i class="bell slash icon"></i>关闭通知</button>
+                            {% if refresh is defined and refresh %}
+                                <button type="button" class="item" id="refresh-navitem" data-enable="开启自动刷新" data-disable="关闭自动刷新">
+                                    <i class="refresh icon" aria-hidden="true"></i>
+                                    <span id="refresh-toggle">{{ refresh_flag ? '关闭自动刷新' : '开启自动刷新' }}</span>（{{ refresh.after }} 秒）
+                                </button>
+                            {% endif %}
+                            <button type="button" class="item d-none" id="keys_enable"><i class="keyboard icon"></i>开启快捷键</button>
+                            <button type="button" class="item d-none" id="keys_disable"><i class="keyboard icon"></i>关闭快捷键</button>
                         {% endif %}
                         <a class="item" href="{{ path('logout') }}"><i class="power icon"></i>注销</a>
                     </div>

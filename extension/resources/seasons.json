@@ -1,0 +1,5299 @@
+{
+  "2009": [
+    {
+      "key": "icpc2009wuhan",
+      "site": "武汉",
+      "date": "2009-11-01",
+      "host": "武汉大学",
+      "schoolRank": 6,
+      "lines": null,
+      "teams": [
+        {
+          "name": "Rubik",
+          "members": [
+            "项光特",
+            "田文涛",
+            "夏洋"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 975,
+          "rank": 8,
+          "award": "金牌"
+        }
+      ]
+    }
+  ],
+  "2010": [
+    {
+      "key": "icpc2010harbin",
+      "site": "哈尔滨",
+      "date": "2010-09-26",
+      "host": "哈尔滨工程大学",
+      "schoolRank": 18,
+      "lines": null,
+      "teams": [
+        {
+          "name": "奋斗",
+          "members": [
+            "方振鹏",
+            "赖玉斌",
+            "钟轶"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 546,
+          "rank": 28,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2010tianjin",
+      "site": "天津",
+      "date": "2010-10-17",
+      "host": "天津大学",
+      "schoolRank": 69,
+      "lines": [
+        13,
+        39,
+        78
+      ],
+      "teams": [
+        {
+          "name": "404 Error",
+          "members": [],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 271,
+          "rank": 104,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2010hangzhou",
+      "site": "杭州",
+      "date": "2010-10-24",
+      "host": "浙江理工大学",
+      "schoolRank": 56,
+      "lines": [
+        12,
+        36,
+        72
+      ],
+      "teams": [
+        {
+          "name": "Challenger",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 287,
+          "rank": 86,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2010chengdu",
+      "site": "成都",
+      "date": "2010-11-07",
+      "host": "四川大学",
+      "schoolRank": 46,
+      "lines": [
+        12,
+        36,
+        73
+      ],
+      "teams": [
+        {
+          "name": "onward",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 506,
+          "rank": 70,
+          "award": "铜牌"
+        },
+        {
+          "name": "stop",
+          "members": [],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 56,
+          "rank": 108,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2010fuzhou",
+      "site": "福州",
+      "date": "2010-11-21",
+      "host": "福州大学",
+      "schoolRank": 16,
+      "lines": [
+        14,
+        42,
+        83
+      ],
+      "teams": [
+        {
+          "name": "xmu_wywcgs",
+          "members": [],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1477,
+          "rank": 18,
+          "award": "银牌"
+        },
+        {
+          "name": "HomePage",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 734,
+          "rank": 55,
+          "award": "铜牌"
+        },
+        {
+          "name": "XMU_HenDanDing",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 372,
+          "rank": 102,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2011": [
+    {
+      "key": "icpc2011dalian",
+      "site": "大连",
+      "date": "2011-09-25",
+      "host": "大连理工大学",
+      "schoolRank": 38,
+      "lines": [
+        14,
+        42,
+        84
+      ],
+      "teams": [
+        {
+          "name": "伙伴系统",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 209,
+          "rank": 59,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2011shanghai",
+      "site": "上海",
+      "date": "2011-10-16",
+      "host": "复旦大学",
+      "schoolRank": 59,
+      "lines": [
+        15,
+        45,
+        90
+      ],
+      "teams": [
+        {
+          "name": "UsingNamespace RP",
+          "members": [],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 549,
+          "rank": 94,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2011beijing",
+      "site": "北京",
+      "date": "2011-10-23",
+      "host": "北京邮电大学",
+      "schoolRank": 42,
+      "lines": [
+        14,
+        42,
+        84
+      ],
+      "teams": [
+        {
+          "name": "SSFZ",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 433,
+          "rank": 60,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2011chengdu",
+      "site": "成都",
+      "date": "2011-11-06",
+      "host": "成都东软学院",
+      "schoolRank": 44,
+      "lines": [
+        14,
+        42,
+        85
+      ],
+      "teams": [
+        {
+          "name": "March on",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 574,
+          "rank": 61,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2011fuzhou",
+      "site": "福州",
+      "date": "2011-11-20",
+      "host": "福建师范大学",
+      "schoolRank": 14,
+      "lines": [
+        15,
+        43,
+        86
+      ],
+      "teams": [
+        {
+          "name": "XMU_3Youth",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 497,
+          "rank": 18,
+          "award": "银牌"
+        },
+        {
+          "name": "xmu_arsenal",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 617,
+          "rank": 31,
+          "award": "银牌"
+        },
+        {
+          "name": "xmu_007",
+          "members": [],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 119,
+          "rank": 93,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2012": [
+    {
+      "key": "icpc2012changchun",
+      "site": "长春",
+      "date": "2012-10-14",
+      "host": "东北师范大学",
+      "schoolRank": 31,
+      "lines": [
+        17,
+        52,
+        103
+      ],
+      "teams": [
+        {
+          "name": "xmu_bobo",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 573,
+          "rank": 45,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2012tianjin",
+      "site": "天津",
+      "date": "2012-10-21",
+      "host": "天津理工大学",
+      "schoolRank": 40,
+      "lines": [
+        15,
+        46,
+        90
+      ],
+      "teams": [
+        {
+          "name": "seekers/探索者",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 280,
+          "rank": 64,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2012jinhua",
+      "site": "金华",
+      "date": "2012-10-28",
+      "host": "浙江师范大学",
+      "schoolRank": 58,
+      "lines": [
+        14,
+        42,
+        84
+      ],
+      "teams": [
+        {
+          "name": "压路机 (steamroller)",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 337,
+          "rank": 80,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2012hangzhou",
+      "site": "杭州",
+      "date": "2012-11-04",
+      "host": "浙江理工大学",
+      "schoolRank": 50,
+      "lines": [
+        15,
+        43,
+        86
+      ],
+      "teams": [
+        {
+          "name": "XMU_bobo2",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 424,
+          "rank": 77,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2012chengdu",
+      "site": "成都",
+      "date": "2012-11-11",
+      "host": "成都东软学院",
+      "schoolRank": 63,
+      "lines": [
+        15,
+        45,
+        90
+      ],
+      "teams": [
+        {
+          "name": "Xmu_bobo2",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 65,
+          "rank": 94,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2013": [
+    {
+      "key": "icpc2013nanjing",
+      "site": "南京",
+      "date": "2013-11-03",
+      "host": "南京理工大学",
+      "schoolRank": 77,
+      "lines": [
+        15,
+        46,
+        94
+      ],
+      "teams": [
+        {
+          "name": "134",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 624,
+          "rank": 122,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2013changsha",
+      "site": "长沙",
+      "date": "2013-11-17",
+      "host": "湖南大学",
+      "schoolRank": 47,
+      "lines": [
+        15,
+        53,
+        115
+      ],
+      "teams": [
+        {
+          "name": "Black Tide",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 697,
+          "rank": 73,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2013changchun",
+      "site": "长春",
+      "date": "2013-12-08",
+      "host": "吉林大学",
+      "schoolRank": 84,
+      "lines": [
+        16,
+        47,
+        111
+      ],
+      "teams": [
+        {
+          "name": "Black Tide",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 200,
+          "rank": 139,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2014": [
+    {
+      "key": "icpc2014xi_an",
+      "site": "西安",
+      "date": "2014-10-26",
+      "host": "西北工业大学",
+      "schoolRank": 113,
+      "lines": [
+        16,
+        46,
+        127
+      ],
+      "teams": [
+        {
+          "name": "Black Tide",
+          "members": [
+            "陈登科",
+            "Deng Cai",
+            "XinShi Lin"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 144,
+          "rank": 186,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2014beijing",
+      "site": "北京",
+      "date": "2014-11-16",
+      "host": "北京师范大学",
+      "schoolRank": 83,
+      "lines": [
+        17,
+        48,
+        105
+      ],
+      "teams": [
+        {
+          "name": "默码",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 352,
+          "rank": 129,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2014guangzhou",
+      "site": "广州",
+      "date": "2014-11-23",
+      "host": "华南理工大学",
+      "schoolRank": 75,
+      "lines": [
+        18,
+        50,
+        102
+      ],
+      "teams": [
+        {
+          "name": "默码",
+          "members": [
+            "chen jianfeng",
+            "Yibin Lin",
+            "zhihao wang"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 713,
+          "rank": 117,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2014shanghai",
+      "site": "上海",
+      "date": "2014-12-07",
+      "host": "上海大学",
+      "schoolRank": 94,
+      "lines": [
+        20,
+        52,
+        142
+      ],
+      "teams": [
+        {
+          "name": "Black Tide",
+          "members": [],
+          "coaches": [],
+          "solved": 0,
+          "penalty": 0,
+          "rank": 156,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2015": [
+    {
+      "key": "ccpc2015nanyang",
+      "site": "南阳",
+      "date": "2015-10-18",
+      "host": "南阳理工学院",
+      "schoolRank": 81,
+      "lines": [
+        24,
+        74,
+        145
+      ],
+      "teams": [
+        {
+          "name": "前行队",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 325,
+          "rank": 138,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2015beijing",
+      "site": "北京",
+      "date": "2015-11-15",
+      "host": "北京大学",
+      "schoolRank": 40,
+      "lines": [
+        15,
+        46,
+        91
+      ],
+      "teams": [
+        {
+          "name": "Silent Code",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 444,
+          "rank": 58,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2015shanghai",
+      "site": "上海",
+      "date": "2015-11-22",
+      "host": "华东理工大学",
+      "schoolRank": 76,
+      "lines": [
+        20,
+        60,
+        120
+      ],
+      "teams": [
+        {
+          "name": "Amoy_Accepted",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 162,
+          "rank": 130,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2015ecfinal",
+      "site": "EC Final",
+      "date": "2015-12-13",
+      "host": "上海大学",
+      "schoolRank": 81,
+      "lines": [
+        26,
+        76,
+        196
+      ],
+      "teams": [
+        {
+          "name": "厦大十队",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 843,
+          "rank": 149,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2016": [
+    {
+      "key": "ccpc2016changchun",
+      "site": "长春",
+      "date": "2016-09-27",
+      "host": "吉林大学",
+      "schoolRank": 47,
+      "lines": [
+        19,
+        55,
+        108
+      ],
+      "teams": [
+        {
+          "name": "干掉一队是一",
+          "members": [],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 492,
+          "rank": 64,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2016dalian",
+      "site": "大连",
+      "date": "2016-10-16",
+      "host": "大连海事大学",
+      "schoolRank": 30,
+      "lines": [
+        24,
+        68,
+        134
+      ],
+      "teams": [
+        {
+          "name": "最后一越",
+          "members": [],
+          "coaches": [],
+          "solved": 8,
+          "penalty": 1043,
+          "rank": 38,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2016hefei",
+      "site": "合肥",
+      "date": "2016-10-16",
+      "host": "安徽大学",
+      "schoolRank": 50,
+      "lines": [
+        18,
+        48,
+        93
+      ],
+      "teams": [
+        {
+          "name": "以上各队",
+          "alias": "The above teams",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 695,
+          "rank": 70,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2016hangzhou",
+      "site": "杭州",
+      "date": "2016-10-19",
+      "host": "杭州电子科技大学",
+      "schoolRank": 93,
+      "lines": [
+        18,
+        54,
+        108
+      ],
+      "teams": [
+        {
+          "name": "厦大十队",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 963,
+          "rank": 140,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2016shenyang",
+      "site": "沈阳",
+      "date": "2016-10-23",
+      "host": "东北大学",
+      "schoolRank": 67,
+      "lines": [
+        19,
+        57,
+        114
+      ],
+      "teams": [
+        {
+          "name": "取个正经点的名字吧",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 512,
+          "rank": 101,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2016beijing",
+      "site": "北京",
+      "date": "2016-11-13",
+      "host": "北京大学",
+      "schoolRank": 55,
+      "lines": [
+        13,
+        43,
+        93
+      ],
+      "teams": [
+        {
+          "name": "XMU_Beijing2016",
+          "members": [
+            "Wu Shengsen",
+            "Deng ShiYan",
+            "Chen Yihong"
+          ],
+          "coaches": [
+            "Lin Wenshui"
+          ],
+          "solved": 4,
+          "penalty": 469,
+          "rank": 76,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2016qingdao",
+      "site": "青岛",
+      "date": "2016-11-13",
+      "host": "中国石油大学",
+      "schoolRank": 73,
+      "lines": [
+        32,
+        96,
+        192
+      ],
+      "teams": [
+        {
+          "name": "XMU_Qingdao2016",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 152,
+          "rank": 104,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2016final",
+      "site": "总决赛",
+      "date": "2016-11-27",
+      "host": "浙江大学宁波理工学院",
+      "schoolRank": 55,
+      "lines": [
+        15,
+        39,
+        76
+      ],
+      "teams": [
+        {
+          "name": "干掉一队是一",
+          "members": [],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 879,
+          "rank": 73,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2016cnfinal",
+      "site": "China Final",
+      "date": "2016-12-11",
+      "host": "上海大学",
+      "schoolRank": 91,
+      "lines": [
+        33,
+        93,
+        214
+      ],
+      "teams": [
+        {
+          "name": "说好的退役呢",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 176,
+          "rank": 165,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2017": [
+    {
+      "key": "icpc2017shenyang",
+      "site": "沈阳",
+      "date": "2017-10-22",
+      "host": "东北大学",
+      "schoolRank": 42,
+      "lines": null,
+      "teams": [
+        {
+          "name": "以下各队",
+          "members": [],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 689,
+          "rank": 56,
+          "award": null
+        }
+      ]
+    },
+    {
+      "key": "ccpc2017harbin",
+      "site": "哈尔滨",
+      "date": "2017-10-22",
+      "host": "哈尔滨理工大学",
+      "schoolRank": 38,
+      "lines": [
+        18,
+        55,
+        109
+      ],
+      "teams": [
+        {
+          "name": "厉害呀",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 372,
+          "rank": 53,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2017xi_an",
+      "site": "西安",
+      "date": "2017-10-29",
+      "host": "西北工业大学",
+      "schoolRank": 177,
+      "lines": null,
+      "teams": [
+        {
+          "name": "麻瓜队",
+          "alias": "Muggles",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 455,
+          "rank": 312,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2017qinhuangdao",
+      "site": "秦皇岛",
+      "date": "2017-10-29",
+      "host": "东北大学秦皇岛分校",
+      "schoolRank": 45,
+      "lines": [
+        25,
+        75,
+        150
+      ],
+      "teams": [
+        {
+          "name": "以下各队",
+          "members": [
+            "吴生森",
+            "吴穹",
+            "陈亦弘"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 525,
+          "rank": 70,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2017qingdao",
+      "site": "青岛",
+      "date": "2017-11-05",
+      "host": "中国石油大学",
+      "schoolRank": 11,
+      "lines": [
+        36,
+        108,
+        216
+      ],
+      "teams": [
+        {
+          "name": "Sharp",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 395,
+          "rank": 15,
+          "award": "金牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2017hangzhou",
+      "site": "杭州",
+      "date": "2017-11-05",
+      "host": "浙江理工大学",
+      "schoolRank": 104,
+      "lines": [
+        18,
+        55,
+        110
+      ],
+      "teams": [
+        {
+          "name": "Newborns",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 353,
+          "rank": 163,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2017beijing",
+      "site": "北京",
+      "date": "2017-11-19",
+      "host": "北京大学",
+      "schoolRank": 34,
+      "lines": [
+        15,
+        45,
+        110
+      ],
+      "teams": [
+        {
+          "name": "Sharp",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 364,
+          "rank": 52,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2017nanning",
+      "site": "南宁",
+      "date": "2017-11-26",
+      "host": "广西大学",
+      "schoolRank": 38,
+      "lines": [
+        23,
+        69,
+        138
+      ],
+      "teams": [
+        {
+          "name": "以下各队",
+          "alias": "Teams Below",
+          "members": [],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 994,
+          "rank": 56,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2017final",
+      "site": "总决赛",
+      "date": "2017-12-03",
+      "host": "哈尔滨工业大学",
+      "schoolRank": 94,
+      "lines": null,
+      "teams": [
+        {
+          "name": "怕怕",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 516,
+          "rank": 107,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2017ecfinal",
+      "site": "EC Final",
+      "date": "2017-12-17",
+      "host": "上海大学",
+      "schoolRank": 73,
+      "lines": [
+        35,
+        93,
+        183
+      ],
+      "teams": [
+        {
+          "name": "厉害啊",
+          "members": [],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 490,
+          "rank": 131,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2018": [
+    {
+      "key": "ccpc2018jilin",
+      "site": "吉林",
+      "date": "2018-09-22",
+      "host": "北华大学",
+      "schoolRank": 52,
+      "lines": [
+        23,
+        69,
+        137
+      ],
+      "teams": [
+        {
+          "name": "你可真是个取名宝才,厦大捡到鬼了",
+          "members": [
+            "李远航",
+            "洪佩怡",
+            "王炳森"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 619,
+          "rank": 79,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2018qinhuangdao",
+      "site": "秦皇岛",
+      "date": "2018-09-28",
+      "host": "东北大学秦皇岛分校",
+      "schoolRank": 48,
+      "lines": [
+        25,
+        73,
+        146
+      ],
+      "teams": [
+        {
+          "name": "东北风",
+          "members": [
+            "李远航",
+            "洪佩怡",
+            "王炳森"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 723,
+          "rank": 70,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2018nanjing",
+      "site": "南京",
+      "date": "2018-10-14",
+      "host": "南京航空航天大学",
+      "schoolRank": 85,
+      "lines": [
+        31,
+        93,
+        186
+      ],
+      "teams": [
+        {
+          "name": "南京南京",
+          "alias": "Nanjing",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 677,
+          "rank": 138,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2018xuzhou",
+      "site": "徐州",
+      "date": "2018-10-28",
+      "host": "中国矿业大学",
+      "schoolRank": 26,
+      "lines": [
+        27,
+        84,
+        167
+      ],
+      "teams": [
+        {
+          "name": "三位一体 (Trinity)",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 890,
+          "rank": 33,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2018guilin",
+      "site": "桂林",
+      "date": "2018-10-28",
+      "host": "桂林电子科技大学",
+      "schoolRank": 72,
+      "lines": [
+        19,
+        57,
+        113
+      ],
+      "teams": [
+        {
+          "name": "多吃菜",
+          "members": [
+            "岳宇超",
+            "张添翼",
+            "赵佳驰"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 1102,
+          "rank": 109,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2018qingdao",
+      "site": "青岛",
+      "date": "2018-11-04",
+      "host": "中国石油大学",
+      "schoolRank": 89,
+      "lines": [
+        36,
+        108,
+        216
+      ],
+      "teams": [
+        {
+          "name": "醉了",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 505,
+          "rank": 127,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2018beijing",
+      "standingsUrl": "https://icpc.global/regionals/finder/Beijing-2019/standings",
+      "site": "北京",
+      "date": "2018-11-11",
+      "host": "北京大学",
+      "schoolRank": 58,
+      "lines": [
+        15,
+        45,
+        105
+      ],
+      "teams": [
+        {
+          "name": "ZYZ",
+          "members": [
+            "岳宇超",
+            "张添翼",
+            "赵佳驰"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 555,
+          "rank": 80,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2018jiaozuo",
+      "site": "焦作",
+      "date": "2018-11-25",
+      "host": "河南理工大学",
+      "schoolRank": 85,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "三位一体 (Trinity)",
+          "members": [],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 231,
+          "rank": 134,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2018final",
+      "site": "总决赛",
+      "date": "2018-11-25",
+      "host": "哈尔滨工业大学（深圳）",
+      "schoolRank": 88,
+      "lines": [
+        12,
+        37,
+        69
+      ],
+      "teams": [
+        {
+          "name": "多吃菜",
+          "members": [
+            "岳宇超",
+            "张添翼",
+            "赵佳驰"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 411,
+          "rank": 97,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2018ecfinal",
+      "site": "EC Final",
+      "date": "2018-12-16",
+      "host": "西北工业大学",
+      "schoolRank": 129,
+      "lines": [
+        38,
+        114,
+        228
+      ],
+      "teams": [
+        {
+          "name": "三位一体",
+          "alias": "Trinity",
+          "members": [],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 590,
+          "rank": 252,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2019": [
+    {
+      "key": "ccpc2019qinhuangdao",
+      "site": "秦皇岛",
+      "date": "2019-09-22",
+      "host": "东北大学秦皇岛分校",
+      "schoolRank": 69,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "17发你能AC？",
+          "members": [
+            "邱宇航",
+            "赖彦丞",
+            "陈潇"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 554,
+          "rank": 92,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2019haerbin",
+      "site": "哈尔滨",
+      "date": "2019-10-13",
+      "host": "东北林业大学",
+      "schoolRank": 85,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "趁热",
+          "members": [
+            "李远航",
+            "洪佩怡",
+            "王炳森"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 304,
+          "rank": 123,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019yinchuan",
+      "site": "银川",
+      "date": "2019-10-20",
+      "host": "宁夏理工学院",
+      "schoolRank": 95,
+      "lines": [
+        40,
+        120,
+        240
+      ],
+      "teams": [
+        {
+          "name": "曾厝垵幼儿园",
+          "members": [
+            "常少哲",
+            "王环",
+            "吴朱冠宇"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 294,
+          "rank": 135,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2019xiamen",
+      "site": "厦门",
+      "date": "2019-10-20",
+      "host": "厦门理工学院",
+      "schoolRank": 55,
+      "lines": [
+        21,
+        62,
+        123
+      ],
+      "teams": [
+        {
+          "name": "嗷嗷嗷",
+          "members": [
+            "赖睿朗",
+            "刘久一",
+            "李泽政"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 745,
+          "rank": 73,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019nanjing",
+      "site": "南京",
+      "date": "2019-10-27",
+      "host": "南京航空航天大学",
+      "schoolRank": 48,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "趁热",
+          "members": [
+            "王炳森",
+            "李远航",
+            "洪佩怡"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 458,
+          "rank": 71,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019xuzhou",
+      "site": "徐州",
+      "date": "2019-11-03",
+      "host": "中国矿业大学",
+      "schoolRank": 12,
+      "lines": [
+        28,
+        85,
+        171
+      ],
+      "teams": [
+        {
+          "name": "趁热",
+          "alias": "Trinity",
+          "members": [
+            "李远航",
+            "王炳森",
+            "洪佩怡"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 867,
+          "rank": 17,
+          "award": "金牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019nanchang",
+      "site": "南昌",
+      "date": "2019-11-10",
+      "host": "江西师范大学",
+      "schoolRank": 53,
+      "lines": [
+        34,
+        101,
+        201
+      ],
+      "teams": [
+        {
+          "name": "多吃菜",
+          "alias": "vegetables",
+          "members": [
+            "张浩然",
+            "张添翼",
+            "赵佳驰"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 301,
+          "rank": 76,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019shenyang",
+      "site": "沈阳",
+      "date": "2019-11-17",
+      "host": "东北大学",
+      "schoolRank": 84,
+      "lines": [
+        20,
+        60,
+        120
+      ],
+      "teams": [
+        {
+          "name": "17发你能AC？",
+          "members": [
+            "邱宇航",
+            "陈潇",
+            "赖彦丞"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 355,
+          "rank": 129,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2019final",
+      "site": "总决赛",
+      "date": "2019-11-17",
+      "host": "中国传媒大学",
+      "schoolRank": 65,
+      "lines": [
+        13,
+        36,
+        69
+      ],
+      "teams": [
+        {
+          "name": "曾厝垵幼儿园",
+          "members": [
+            "王环",
+            "吴朱冠宇",
+            "常少哲"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 1073,
+          "rank": 76,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019shanghai",
+      "site": "上海",
+      "date": "2019-11-24",
+      "host": "上海大学",
+      "schoolRank": 49,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "多吃菜",
+          "members": [
+            "赵佳驰",
+            "张浩然",
+            "张添翼"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 410,
+          "rank": 71,
+          "award": "银牌"
+        },
+        {
+          "name": "嗷嗷嗷",
+          "members": [
+            "刘久一",
+            "赖睿朗",
+            "李泽政"
+          ],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 42,
+          "rank": 208,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2019ecfinal",
+      "site": "EC Final",
+      "date": "2019-12-15",
+      "host": "西北工业大学",
+      "schoolRank": 78,
+      "lines": [
+        36,
+        108,
+        216
+      ],
+      "teams": [
+        {
+          "name": "趁热",
+          "alias": "Trinity",
+          "members": [
+            "王炳森",
+            "李远航",
+            "洪佩怡"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 443,
+          "rank": 147,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2020": [
+    {
+      "key": "ccpc2020qinhuangdao",
+      "site": "秦皇岛",
+      "date": "2020-10-18",
+      "host": "东北大学秦皇岛分校",
+      "schoolRank": 102,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "雨过天晴二重虹",
+          "members": [
+            "陈潇",
+            "邱宇航",
+            "赖彦丞"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 420,
+          "rank": null,
+          "award": "打星"
+        },
+        {
+          "name": "泰深",
+          "members": [
+            "王炳森",
+            "刘久一",
+            "赖睿朗"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 586,
+          "rank": 165,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2020weihai",
+      "site": "威海",
+      "date": "2020-10-25",
+      "host": "哈尔滨工业大学（威海）",
+      "schoolRank": 56,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "你又会了",
+          "members": [
+            "吴朱冠宇",
+            "王环",
+            "常少哲"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 249,
+          "rank": 90,
+          "award": "铜牌"
+        },
+        {
+          "name": "罚坐小黑屋",
+          "members": [
+            "高逸飞",
+            "王河山",
+            "方明俊"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 1058,
+          "rank": 146,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2020mianyang",
+      "site": "绵阳",
+      "date": "2020-11-01",
+      "host": "西南科技大学",
+      "schoolRank": 85,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "泰深",
+          "members": [
+            "王炳森",
+            "刘久一",
+            "赖睿朗"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 921,
+          "rank": null,
+          "award": "打星"
+        },
+        {
+          "name": "有一说三",
+          "members": [
+            "颜集源",
+            "李嘉龙",
+            "高言峰"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 479,
+          "rank": 131,
+          "award": "铜牌"
+        },
+        {
+          "name": "雨过天晴二重虹",
+          "members": [
+            "陈潇",
+            "邱宇航",
+            "赖彦丞"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 574,
+          "rank": 145,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2020changchun",
+      "site": "长春",
+      "date": "2020-11-08",
+      "host": "长春理工大学",
+      "schoolRank": 86,
+      "lines": [
+        24,
+        72,
+        146
+      ],
+      "teams": [
+        {
+          "name": "你又会了",
+          "members": [
+            "吴朱冠宇",
+            "王环",
+            "常少哲"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 728,
+          "rank": null,
+          "award": "打星"
+        },
+        {
+          "name": "雨过天晴二重虹",
+          "members": [
+            "陈潇",
+            "赖彦丞",
+            "邱宇航"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 2,
+          "penalty": 72,
+          "rank": 124,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020shanghai",
+      "site": "上海",
+      "date": "2020-12-13",
+      "host": "上海大学",
+      "schoolRank": 28,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "你又会了",
+          "members": [
+            "吴朱冠宇",
+            "常少哲",
+            "王环"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1209,
+          "rank": 40,
+          "award": "银牌"
+        },
+        {
+          "name": "有一说三",
+          "members": [
+            "李嘉龙",
+            "颜集源",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 599,
+          "rank": 182,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020nanjing",
+      "site": "南京",
+      "date": "2020-12-20",
+      "host": "南京航空航天大学",
+      "schoolRank": 66,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "一杯卡布奇诺",
+          "members": [
+            "上官玄",
+            "周正",
+            "徐铭逸"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 407,
+          "rank": 107,
+          "award": "铜牌"
+        },
+        {
+          "name": "我艾希不讲武德",
+          "members": [
+            "赖彦丞",
+            "邱宇航",
+            "陈潇"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 546,
+          "rank": 161,
+          "award": "铜牌"
+        },
+        {
+          "name": "我大E了没有WA",
+          "members": [
+            "郭佳睿",
+            "郭立敏",
+            "韩麒鸿"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 213,
+          "rank": 419,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020jinan",
+      "site": "济南",
+      "date": "2020-12-27",
+      "host": "齐鲁工业大学",
+      "schoolRank": 108,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "可不敢胡交",
+          "members": [
+            "方明俊",
+            "王河山",
+            "高逸飞"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 195,
+          "rank": 198,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020kunming",
+      "site": "昆明",
+      "date": "2021-04-03",
+      "host": "昆明理工大学",
+      "schoolRank": 46,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "叹为观止！",
+          "members": [
+            "刘久一",
+            "赖睿朗",
+            "王炳森"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 668,
+          "rank": 73,
+          "award": "银牌"
+        },
+        {
+          "name": "键键变秃",
+          "members": [
+            "张俊杰",
+            "周和",
+            "上官玄"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 609,
+          "rank": 138,
+          "award": "铜牌"
+        },
+        {
+          "name": "完美谢幕",
+          "members": [
+            "邱宇航",
+            "陈潇",
+            "赖彦丞"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 221,
+          "rank": 188,
+          "award": "铜牌"
+        },
+        {
+          "name": "样例全队",
+          "members": [
+            "李嘉龙",
+            "颜集源",
+            "向晨"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 133,
+          "rank": 403,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020ecfinal",
+      "site": "EC Final",
+      "date": "2021-04-18",
+      "host": "西北工业大学",
+      "schoolRank": 18,
+      "lines": [
+        29,
+        87,
+        174
+      ],
+      "teams": [
+        {
+          "name": "叹为观止！",
+          "members": [
+            "王炳森",
+            "刘久一",
+            "赖睿朗"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 1391,
+          "rank": 25,
+          "award": "金牌"
+        },
+        {
+          "name": "你又会了",
+          "members": [
+            "吴朱冠宇",
+            "常少哲",
+            "王环"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 498,
+          "rank": 69,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020yinchuan",
+      "site": "银川",
+      "date": "2021-05-16",
+      "host": "宁夏理工学院",
+      "schoolRank": 31,
+      "lines": [
+        50,
+        150,
+        300
+      ],
+      "teams": [
+        {
+          "name": "叹为观止！",
+          "members": [],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 550,
+          "rank": 46,
+          "award": "金牌"
+        },
+        {
+          "name": "你又会了",
+          "members": [],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 850,
+          "rank": 76,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2020shenyang",
+      "site": "沈阳",
+      "date": "2021-07-18",
+      "host": "东北大学",
+      "schoolRank": 23,
+      "lines": [
+        26,
+        78,
+        156
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "alias": "Centroid Decomposition Decomposes a Tree",
+          "members": [
+            "周正",
+            "高言峰",
+            "徐铭逸"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 6,
+          "penalty": 968,
+          "rank": 30,
+          "award": "银牌"
+        },
+        {
+          "name": "键键变秃",
+          "alias": "Click to Bald",
+          "members": [
+            "张俊杰",
+            "周和",
+            "杨鑫"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 101,
+          "rank": 88,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2021": [
+    {
+      "key": "ccpc2021guilin",
+      "site": "桂林",
+      "date": "2021-11-07",
+      "host": "桂林电子科技大学",
+      "schoolRank": 44,
+      "lines": [
+        24,
+        72,
+        143
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 792,
+          "rank": 55,
+          "award": "银牌"
+        },
+        {
+          "name": "键键变秃",
+          "members": [
+            "上官玄",
+            "周和",
+            "张俊杰"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 98,
+          "rank": 176,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2021jinan",
+      "site": "济南",
+      "date": "2021-11-14",
+      "host": "齐鲁工业大学",
+      "schoolRank": 71,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "柳下桃蹊",
+          "members": [
+            "韩可可",
+            "黄凯佳",
+            "黄勖"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 271,
+          "rank": 115,
+          "award": "铜牌"
+        },
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "杨鑫",
+            "陈一鸣",
+            "麦润埔"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 353,
+          "rank": 163,
+          "award": "铜牌"
+        },
+        {
+          "name": "悠米出动！",
+          "members": [
+            "方明俊",
+            "王河山",
+            "颜集源"
+          ],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 38,
+          "rank": 227,
+          "award": "未获奖"
+        },
+        {
+          "name": "羽未炒饭",
+          "members": [
+            "石伟宁",
+            "陈奕州",
+            "韩麒鸿"
+          ],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 63,
+          "rank": 362,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2021shenyang",
+      "site": "沈阳",
+      "date": "2021-11-21",
+      "host": "东北大学",
+      "schoolRank": 32,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "alias": "Centroid Decomposition Decomposes a Tree",
+          "members": [
+            "周正",
+            "高言峰",
+            "徐铭逸"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 7,
+          "penalty": 1009,
+          "rank": 46,
+          "award": "银牌"
+        },
+        {
+          "name": "键键变秃",
+          "alias": "Click to Bald",
+          "members": [
+            "张俊杰",
+            "周和",
+            "上官玄"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 587,
+          "rank": 238,
+          "award": "未获奖"
+        },
+        {
+          "name": "羽未炒饭",
+          "alias": "Umi's fried rice",
+          "members": [
+            "韩麒鸿",
+            "陈奕州",
+            "石伟宁"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 416,
+          "rank": 349,
+          "award": "未获奖"
+        },
+        {
+          "name": "AC钙奶爽歪歪",
+          "alias": "AC Milk to Fly",
+          "members": [
+            "王蓉",
+            "林雨欣",
+            "孟媛"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 2,
+          "penalty": 79,
+          "rank": 436,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2021weihai",
+      "site": "威海",
+      "date": "2021-11-21",
+      "host": "哈尔滨工业大学（威海）",
+      "schoolRank": 65,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "悠米出动！",
+          "members": [
+            "方明俊",
+            "王河山",
+            "颜集源"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 137,
+          "rank": 95,
+          "award": "铜牌"
+        },
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "杨鑫",
+            "陈一鸣",
+            "麦润埔"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 568,
+          "rank": 170,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2021shanghai",
+      "site": "上海",
+      "date": "2021-11-28",
+      "host": "上海大学",
+      "schoolRank": 29,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "悠米出动！",
+          "members": [
+            "王河山",
+            "方明俊",
+            "颜集源"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 723,
+          "rank": 42,
+          "award": "银牌"
+        },
+        {
+          "name": "拴狗型队伍",
+          "members": [
+            "纪奎彬",
+            "向晨",
+            "郭承辉"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 637,
+          "rank": 323,
+          "award": "未获奖"
+        },
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "陈一鸣",
+            "麦润埔",
+            "杨鑫"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 289,
+          "rank": 407,
+          "award": "未获奖"
+        },
+        {
+          "name": "乐观向上",
+          "members": [
+            "刘政柱",
+            "苏荣朋",
+            "张晋铭"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 174,
+          "rank": 543,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2021harbin",
+      "site": "哈尔滨",
+      "date": "2021-11-28",
+      "host": "哈尔滨工程大学",
+      "schoolRank": 130,
+      "lines": [
+        24,
+        72,
+        145
+      ],
+      "teams": [
+        {
+          "name": "羽未炒饭",
+          "members": [
+            "石伟宁",
+            "陈奕州",
+            "韩麒鸿"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 304,
+          "rank": 206,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2021nanjing",
+      "site": "南京",
+      "date": "2021-12-04",
+      "host": "南京航空航天大学",
+      "schoolRank": 29,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 700,
+          "rank": 38,
+          "award": "银牌"
+        },
+        {
+          "name": "键键变秃",
+          "members": [
+            "上官玄",
+            "周和",
+            "张俊杰"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 746,
+          "rank": 139,
+          "award": "铜牌"
+        },
+        {
+          "name": "拴狗型队伍",
+          "members": [
+            "向晨",
+            "纪奎彬",
+            "郭承辉"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 353,
+          "rank": 345,
+          "award": "未获奖"
+        },
+        {
+          "name": "攻城狮",
+          "members": [
+            "张文韬",
+            "邱佳伟",
+            "顾畅"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 278,
+          "rank": 569,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2021kunming",
+      "site": "昆明",
+      "date": "2022-04-17",
+      "host": "昆明理工大学",
+      "schoolRank": 96,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "柳下桃蹊",
+          "members": [
+            "韩可可",
+            "黄凯佳",
+            "黄勖"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 832,
+          "rank": 160,
+          "award": "铜牌"
+        },
+        {
+          "name": "乐观向上",
+          "members": [
+            "刘政柱",
+            "苏荣朋",
+            "张晋铭"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 400,
+          "rank": 296,
+          "award": "未获奖"
+        },
+        {
+          "name": "比奇堡三恶霸",
+          "members": [
+            "陈玮坚",
+            "陈江旺",
+            "宋笑宇"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 599,
+          "rank": 384,
+          "award": "未获奖"
+        },
+        {
+          "name": "攻城狮",
+          "members": [
+            "邱佳伟",
+            "顾畅",
+            "张文韬"
+          ],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 52,
+          "rank": 430,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2021ecfinal",
+      "site": "EC Final",
+      "date": "2022-07-20",
+      "host": "西北工业大学",
+      "schoolRank": 54,
+      "lines": [
+        36,
+        108,
+        216
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "高言峰",
+            "徐铭逸"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 248,
+          "rank": 97,
+          "award": "银牌"
+        },
+        {
+          "name": "惊鸿过隙",
+          "members": [
+            "麦润埔",
+            "张俊杰",
+            "周和"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 422,
+          "rank": 134,
+          "award": "铜牌"
+        },
+        {
+          "name": "悠米出动！",
+          "members": [
+            "颜集源",
+            "王河山",
+            "方明俊"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 217,
+          "rank": 268,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2021final",
+      "site": "总决赛",
+      "date": "2022-07-27",
+      "schoolRank": 74,
+      "lines": [
+        12,
+        33,
+        68
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 476,
+          "rank": 83,
+          "award": "未获奖"
+        }
+      ]
+    }
+  ],
+  "2022": [
+    {
+      "key": "ccpc2022guilin",
+      "site": "桂林",
+      "date": "2022-10-30",
+      "host": "桂林电子科技大学",
+      "schoolRank": 74,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "更漏子",
+          "members": [
+            "邹品聪",
+            "韩可可",
+            "黄凯佳"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 444,
+          "rank": 113,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022shenyang",
+      "site": "沈阳",
+      "date": "2022-11-06",
+      "host": "东北大学",
+      "schoolRank": 168,
+      "lines": [
+        35,
+        106,
+        210
+      ],
+      "teams": [
+        {
+          "name": "比奇堡三恶霸",
+          "members": [
+            "宋笑宇",
+            "陈江旺",
+            "陈玮坚"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 316,
+          "rank": 308,
+          "award": "未获奖"
+        },
+        {
+          "name": "乐观向上",
+          "members": [
+            "刘政柱",
+            "张晋铭",
+            "纪奎彬"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 396,
+          "rank": 375,
+          "award": "未获奖"
+        },
+        {
+          "name": "攻城狮",
+          "members": [
+            "张文韬",
+            "邱佳伟",
+            "黄勖"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 452,
+          "rank": 386,
+          "award": "未获奖"
+        },
+        {
+          "name": "WA 酷 WA 酷",
+          "members": [
+            "孟媛",
+            "张璐冰",
+            "王蓉"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 50,
+          "rank": 436,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2022weihai",
+      "site": "威海",
+      "date": "2022-11-06",
+      "host": "哈尔滨工业大学（威海）",
+      "schoolRank": 63,
+      "lines": [
+        24,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "惊鸿过隙",
+          "members": [
+            "周和",
+            "张俊杰",
+            "麦润埔"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 1028,
+          "rank": 93,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022xi_an",
+      "site": "西安",
+      "date": "2022-11-13",
+      "host": "西北工业大学",
+      "schoolRank": 22,
+      "lines": [
+        35,
+        71,
+        105
+      ],
+      "teams": [
+        {
+          "name": "更漏子",
+          "members": [
+            "邹品聪",
+            "韩可可",
+            "黄凯佳"
+          ],
+          "coaches": [],
+          "solved": 8,
+          "penalty": 785,
+          "rank": 33,
+          "award": "金牌"
+        },
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "杨鑫",
+            "郭承辉",
+            "陈一鸣"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 641,
+          "rank": 64,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2022guangzhou",
+      "site": "广州",
+      "date": "2022-11-13",
+      "host": "华南师范大学",
+      "schoolRank": 34,
+      "lines": [
+        24,
+        72,
+        143
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 233,
+          "rank": 42,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022hefei",
+      "site": "合肥",
+      "date": "2022-11-20",
+      "host": "中国科学技术大学",
+      "schoolRank": 46,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1804,
+          "rank": 67,
+          "award": "银牌"
+        },
+        {
+          "name": "惊鸿过隙",
+          "members": [
+            "周和",
+            "张俊杰",
+            "麦润埔"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 750,
+          "rank": 76,
+          "award": "银牌"
+        },
+        {
+          "name": "攻城狮",
+          "members": [
+            "张文韬",
+            "邱佳伟",
+            "黄勖"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 273,
+          "rank": 238,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2022mianyang",
+      "site": "绵阳",
+      "date": "2022-11-20",
+      "host": "西南科技大学",
+      "schoolRank": 109,
+      "lines": [
+        24,
+        71,
+        142
+      ],
+      "teams": [
+        {
+          "name": "乐观向上",
+          "members": [
+            "刘政柱",
+            "张晋铭",
+            "纪奎彬"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 443,
+          "rank": 168,
+          "award": "未获奖"
+        },
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "杨鑫",
+            "郭承辉",
+            "陈一鸣"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 245,
+          "rank": 212,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022jinan",
+      "site": "济南",
+      "date": "2022-11-27",
+      "host": "齐鲁工业大学",
+      "schoolRank": 122,
+      "lines": [
+        36,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "杨鑫",
+            "郭承辉",
+            "陈一鸣"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 455,
+          "rank": 193,
+          "award": "铜牌"
+        },
+        {
+          "name": "乐观向上",
+          "members": [
+            "刘政柱",
+            "张晋铭",
+            "纪奎彬"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 322,
+          "rank": 356,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022hangzhou",
+      "site": "杭州",
+      "date": "2022-12-04",
+      "host": "杭州师范大学",
+      "schoolRank": 17,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "惊鸿过隙",
+          "members": [
+            "周和",
+            "张俊杰",
+            "麦润埔"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 978,
+          "rank": 22,
+          "award": "金牌"
+        },
+        {
+          "name": "比奇堡三恶霸",
+          "members": [
+            "宋笑宇",
+            "陈江旺",
+            "陈玮坚"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 796,
+          "rank": 242,
+          "award": "未获奖"
+        },
+        {
+          "name": "OI 时长两年半",
+          "members": [
+            "李哲彦",
+            "林帅",
+            "陈臻"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 228,
+          "rank": 256,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022nanjing",
+      "site": "南京",
+      "date": "2022-12-18",
+      "host": "南京航空航天大学",
+      "schoolRank": 23,
+      "lines": [
+        35,
+        105,
+        210
+      ],
+      "teams": [
+        {
+          "name": "银分治分银",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "高言峰"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 707,
+          "rank": 33,
+          "award": "金牌"
+        },
+        {
+          "name": "更漏子",
+          "members": [
+            "邹品聪",
+            "韩可可",
+            "黄凯佳"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 749,
+          "rank": 37,
+          "award": "银牌"
+        },
+        {
+          "name": "OI 时长两年半",
+          "members": [
+            "李哲彦",
+            "林帅",
+            "陈臻"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 268,
+          "rank": 175,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2022ecfinal",
+      "site": "EC Final",
+      "date": "2023-03-25",
+      "host": "上海大学",
+      "schoolRank": 70,
+      "lines": [
+        28,
+        84,
+        168
+      ],
+      "teams": [
+        {
+          "name": "更漏子",
+          "members": [
+            "韩可可",
+            "邹品聪",
+            "黄凯佳"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 1075,
+          "rank": 114,
+          "award": "铜牌"
+        },
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "高言峰",
+            "徐铭逸"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 508,
+          "rank": 130,
+          "award": "铜牌"
+        },
+        {
+          "name": "惊鸿过隙",
+          "members": [
+            "张俊杰",
+            "周和",
+            "麦润埔"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 351,
+          "rank": 192,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2022final",
+      "site": "总决赛",
+      "date": "2023-05-14",
+      "host": "中山大学",
+      "schoolRank": 23,
+      "lines": [
+        13,
+        37,
+        72
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "邹品聪"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 560,
+          "rank": 29,
+          "award": "银牌"
+        }
+      ]
+    }
+  ],
+  "2023": [
+    {
+      "key": "ccpc2023qinhuangdao",
+      "site": "秦皇岛",
+      "date": "2023-10-15",
+      "host": "东北大学秦皇岛分校",
+      "schoolRank": 93,
+      "lines": [
+        25,
+        72,
+        144
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "邹品聪"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 263,
+          "rank": 140,
+          "award": "铜牌"
+        },
+        {
+          "name": "我推的Acmer！",
+          "members": [
+            "黄成选",
+            "刘之流",
+            "赵子越"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 294,
+          "rank": 145,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023xi_an",
+      "site": "西安",
+      "date": "2023-10-22",
+      "host": "西北工业大学",
+      "schoolRank": 154,
+      "lines": [
+        41,
+        123,
+        246
+      ],
+      "teams": [
+        {
+          "name": "word-神里绫华-圣15-满昏",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 218,
+          "rank": 262,
+          "award": "未获奖"
+        },
+        {
+          "name": "攻城狮",
+          "members": [],
+          "coaches": [],
+          "solved": 1,
+          "penalty": 66,
+          "rank": 314,
+          "award": "未获奖"
+        },
+        {
+          "name": "菜狗驿站",
+          "members": [],
+          "coaches": [],
+          "solved": 0,
+          "penalty": 0,
+          "rank": 368,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2023guilin",
+      "site": "桂林",
+      "date": "2023-10-29",
+      "host": "桂林电子科技大学",
+      "schoolRank": 98,
+      "lines": [
+        24,
+        73,
+        144
+      ],
+      "teams": [
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "陈一鸣",
+            "黄凯佳",
+            "邱佳伟"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 462,
+          "rank": 147,
+          "award": "未获奖"
+        },
+        {
+          "name": "既不说话又不动,我们都是木头人",
+          "members": [
+            "蔡培",
+            "连亮瑜",
+            "林育立"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 2,
+          "penalty": 435,
+          "rank": 194,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023nanjing",
+      "site": "南京",
+      "date": "2023-11-05",
+      "host": "南京航空航天大学",
+      "schoolRank": 22,
+      "lines": [
+        33,
+        99,
+        198
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "邹品聪",
+            "徐铭逸"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 961,
+          "rank": 33,
+          "award": "金牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2023harbin",
+      "site": "哈尔滨",
+      "date": "2023-11-05",
+      "host": "哈尔滨工程大学",
+      "schoolRank": 52,
+      "lines": [
+        24,
+        70,
+        140
+      ],
+      "teams": [
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "陈一鸣",
+            "黄凯佳",
+            "邱佳伟"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 764,
+          "rank": 69,
+          "award": "银牌"
+        },
+        {
+          "name": "攻城狮",
+          "members": [
+            "张文韬",
+            "黄勖",
+            "马承乾"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 0,
+          "penalty": 0,
+          "rank": 234,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023shenyang",
+      "site": "沈阳",
+      "date": "2023-11-12",
+      "host": "东北大学",
+      "schoolRank": 135,
+      "lines": [
+        29,
+        87,
+        174
+      ],
+      "teams": [
+        {
+          "name": "既不说话又不动，我们都是木头人",
+          "members": [
+            "蔡培",
+            "连亮瑜",
+            "林育立"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 453,
+          "rank": 205,
+          "award": "未获奖"
+        },
+        {
+          "name": "我推的Acmer！",
+          "members": [
+            "黄成选",
+            "刘之流",
+            "赵子越"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 148,
+          "rank": 250,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2023shenzhen",
+      "site": "深圳",
+      "date": "2023-11-12",
+      "host": "深圳技术大学",
+      "schoolRank": 21,
+      "lines": [
+        24,
+        70,
+        139
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "邹品聪"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 6,
+          "penalty": 762,
+          "rank": 29,
+          "award": "银牌"
+        },
+        {
+          "name": "瞎打XCPC",
+          "members": [
+            "栾英石",
+            "倪家乐",
+            "马承乾"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 6,
+          "penalty": 984,
+          "rank": 37,
+          "award": "银牌"
+        },
+        {
+          "name": "word-神里绫华-圣15-满昏",
+          "members": [
+            "林帅",
+            "陈臻",
+            "李哲彦"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 875,
+          "rank": 176,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023macau",
+      "site": "澳门",
+      "date": "2023-11-19",
+      "host": "澳门大学、香港中文大学",
+      "schoolRank": 41,
+      "lines": [
+        8,
+        24,
+        48
+      ],
+      "teams": [
+        {
+          "name": "Love Cut List Cut Love",
+          "members": [],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 304,
+          "rank": 45,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023hefei",
+      "site": "合肥",
+      "date": "2023-11-26",
+      "host": "中国科学技术大学",
+      "schoolRank": 80,
+      "lines": [
+        36,
+        104,
+        208
+      ],
+      "teams": [
+        {
+          "name": "瞎打XCPC",
+          "members": [
+            "栾英石",
+            "李哲彦",
+            "林帅"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 705,
+          "rank": 153,
+          "award": "铜牌"
+        },
+        {
+          "name": "我推的Acmer！",
+          "members": [
+            "黄成选",
+            "刘之流",
+            "赵子越"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 211,
+          "rank": 303,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023jinan",
+      "site": "济南",
+      "date": "2023-12-03",
+      "host": "齐鲁工业大学",
+      "schoolRank": 33,
+      "lines": [
+        34,
+        102,
+        201
+      ],
+      "teams": [
+        {
+          "name": "瞎打XCPC",
+          "members": [
+            "栾英石",
+            "蔡培",
+            "倪家乐"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1229,
+          "rank": 46,
+          "award": "银牌"
+        },
+        {
+          "name": "攻城狮",
+          "members": [
+            "黄勖",
+            "张文韬",
+            "马承乾"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 329,
+          "rank": 258,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023hangzhou",
+      "site": "杭州",
+      "date": "2023-12-10",
+      "host": "杭州师范大学",
+      "schoolRank": 63,
+      "lines": [
+        45,
+        135,
+        270
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "邹品聪"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 631,
+          "rank": 103,
+          "award": "银牌"
+        },
+        {
+          "name": "恋剖分剖恋",
+          "members": [
+            "邱佳伟",
+            "陈一鸣",
+            "黄凯佳"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 916,
+          "rank": 148,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2023ecfinal",
+      "site": "EC Final",
+      "date": "2024-01-13",
+      "host": "上海大学",
+      "schoolRank": 30,
+      "lines": [
+        28,
+        84,
+        168
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "邹品聪",
+            "徐铭逸"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 801,
+          "rank": 45,
+          "award": "银牌"
+        },
+        {
+          "name": "瞎打XCPC",
+          "members": [
+            "栾英石",
+            "倪家乐",
+            "蔡培"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 204,
+          "rank": 268,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2023final",
+      "site": "总决赛",
+      "date": "2024-03-31",
+      "host": "电子科技大学",
+      "schoolRank": 32,
+      "lines": [
+        12,
+        36,
+        73
+      ],
+      "teams": [
+        {
+          "name": "点分治分点",
+          "members": [
+            "周正",
+            "徐铭逸",
+            "邹品聪"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 889,
+          "rank": 38,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2024": [
+    {
+      "key": "ccpc2024harbin",
+      "site": "哈尔滨",
+      "date": "2024-10-20",
+      "host": "东北林业大学",
+      "schoolRank": 43,
+      "lines": [
+        28,
+        84,
+        168
+      ],
+      "teams": [
+        {
+          "name": "我的神里凌华圣15满分",
+          "members": [
+            "李哲彦",
+            "林帅",
+            "李林泽"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 6,
+          "penalty": 607,
+          "rank": 66,
+          "award": "银牌"
+        },
+        {
+          "name": "辣味的烧卖",
+          "members": [
+            "赵子越",
+            "林育立",
+            "季裕杰"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 816,
+          "rank": 161,
+          "award": "铜牌"
+        },
+        {
+          "name": "这个队太菜，什么都没留下",
+          "members": [
+            "连亮瑜",
+            "陈亚峰",
+            "李纪原"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 407,
+          "rank": 200,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024chengdu",
+      "site": "成都",
+      "date": "2024-10-27",
+      "host": "电子科技大学",
+      "schoolRank": 110,
+      "lines": [
+        31,
+        93,
+        187
+      ],
+      "teams": [
+        {
+          "name": "辣味的烧卖",
+          "members": [
+            "赵子越",
+            "林育立",
+            "季裕杰"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 903,
+          "rank": 182,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2024jinan",
+      "site": "济南",
+      "date": "2024-10-27",
+      "host": "山东大学",
+      "schoolRank": 17,
+      "lines": [
+        28,
+        84,
+        168
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "陈朱迪"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 7,
+          "penalty": 908,
+          "rank": 23,
+          "award": "金牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024nanjing",
+      "site": "南京",
+      "date": "2024-11-03",
+      "host": "南京航空航天大学",
+      "schoolRank": 133,
+      "lines": [
+        33,
+        99,
+        198
+      ],
+      "teams": [
+        {
+          "name": "我是取名困难症",
+          "members": [
+            "彭泽喜",
+            "王业盛",
+            "何后天"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 427,
+          "rank": 204,
+          "award": "未获奖"
+        },
+        {
+          "name": "暗黑影色舞",
+          "members": [
+            "谢舜天",
+            "季裕杰",
+            "杨晟明"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 447,
+          "rank": 211,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024hangzhou",
+      "site": "杭州",
+      "date": "2024-11-10",
+      "host": "杭州师范大学",
+      "schoolRank": 113,
+      "lines": [
+        37,
+        111,
+        222
+      ],
+      "teams": [
+        {
+          "name": "传奇援桌骑士0x0d00",
+          "members": [
+            "刘之流",
+            "蔡培",
+            "黄成选"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 474,
+          "rank": 170,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2024chongqing",
+      "site": "重庆",
+      "date": "2024-11-10",
+      "host": "重庆大学",
+      "schoolRank": 14,
+      "lines": [
+        28,
+        84,
+        167
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "陈朱迪"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 8,
+          "penalty": 656,
+          "rank": 19,
+          "award": "金牌"
+        },
+        {
+          "name": "暗黑影色舞",
+          "members": [
+            "谢舜天",
+            "季裕杰",
+            "杨晟明"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 7,
+          "penalty": 619,
+          "rank": 55,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024shanghai",
+      "site": "上海",
+      "date": "2024-11-17",
+      "host": "上海大学",
+      "schoolRank": 49,
+      "lines": [
+        34,
+        102,
+        204
+      ],
+      "teams": [
+        {
+          "name": "我是取名困难症",
+          "members": [
+            "彭泽喜",
+            "王业盛",
+            "何后天"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 762,
+          "rank": 78,
+          "award": "银牌"
+        },
+        {
+          "name": "我的神里凌华圣15满分",
+          "members": [
+            "李哲彦",
+            "林帅",
+            "李林泽"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 1203,
+          "rank": 121,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2024zhengzhou",
+      "site": "郑州",
+      "date": "2024-11-17",
+      "host": "郑州轻工业大学",
+      "schoolRank": 94,
+      "lines": [
+        28,
+        83,
+        166
+      ],
+      "teams": [
+        {
+          "name": "传奇援桌骑士0x0d00",
+          "members": [
+            "蔡培",
+            "黄成选",
+            "刘之流"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 685,
+          "rank": 144,
+          "award": "铜牌"
+        },
+        {
+          "name": "BYD",
+          "members": [
+            "庄昀",
+            "宋浩元",
+            "吴俊豪"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 1151,
+          "rank": 226,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024shenyang",
+      "site": "沈阳",
+      "date": "2024-11-24",
+      "host": "东北大学",
+      "schoolRank": 11,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "陈朱迪"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1369,
+          "rank": 15,
+          "award": "金牌"
+        },
+        {
+          "name": "我的神里凌华圣15满分",
+          "members": [
+            "李哲彦",
+            "林帅",
+            "李林泽"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 676,
+          "rank": 112,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024kunming",
+      "site": "昆明",
+      "date": "2024-12-01",
+      "host": "云南大学",
+      "schoolRank": 75,
+      "lines": [
+        45,
+        135,
+        270
+      ],
+      "teams": [
+        {
+          "name": "暗黑影色舞",
+          "members": [
+            "谢舜天",
+            "陈浩泽",
+            "杨晟明"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 1285,
+          "rank": 120,
+          "award": "银牌"
+        },
+        {
+          "name": "辣味的烧卖",
+          "members": [
+            "林育立",
+            "赵子越",
+            "郑榜韬"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 843,
+          "rank": 170,
+          "award": "铜牌"
+        },
+        {
+          "name": "传奇援桌骑士0x0d00",
+          "members": [
+            "蔡培",
+            "刘之流",
+            "黄成选"
+          ],
+          "coaches": [],
+          "solved": 5,
+          "penalty": 890,
+          "rank": 175,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024hongkong",
+      "site": "香港",
+      "date": "2024-12-22",
+      "host": "香港理工大学、香港城市大学",
+      "schoolRank": 71,
+      "lines": [
+        15,
+        45,
+        90
+      ],
+      "teams": [
+        {
+          "name": "Sparkling Spring Sunlight",
+          "members": [
+            "Zhudi Chen",
+            "Yingshi Luan",
+            "Pincong Zou"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 138,
+          "rank": 86,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2024ecfinal",
+      "site": "EC Final",
+      "date": "2024-12-28",
+      "host": "西北工业大学",
+      "schoolRank": 12,
+      "lines": [
+        28,
+        84,
+        168
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "陈朱迪"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 923,
+          "rank": 17,
+          "award": "金牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2024final",
+      "site": "总决赛",
+      "date": "2025-05-11",
+      "host": "香港科技大学（广州）",
+      "schoolRank": 17,
+      "lines": [
+        12,
+        33,
+        67
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "陈朱迪",
+            "邹品聪",
+            "栾英石"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 926,
+          "rank": 19,
+          "award": "银牌"
+        }
+      ]
+    }
+  ],
+  "2025": [
+    {
+      "key": "icpc2025xi_an",
+      "site": "西安",
+      "date": "2025-10-19",
+      "host": "西北工业大学",
+      "schoolRank": 30,
+      "lines": [
+        40,
+        120,
+        240
+      ],
+      "teams": [
+        {
+          "name": "随机增量",
+          "alias": "random increment",
+          "members": [
+            "杨晟明",
+            "戴思杰",
+            "季裕杰"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 739,
+          "rank": 47,
+          "award": "银牌"
+        },
+        {
+          "name": "月夜见海月",
+          "alias": "TsukiyomiKurage",
+          "members": [
+            "宋浩元",
+            "陈嘉硕",
+            "江彦韬"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 324,
+          "rank": 271,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2025chengdu",
+      "site": "成都",
+      "date": "2025-10-26",
+      "host": "电子科技大学",
+      "schoolRank": 23,
+      "lines": [
+        32,
+        96,
+        192
+      ],
+      "teams": [
+        {
+          "name": "随机增量",
+          "members": [
+            "杨晟明",
+            "戴思杰",
+            "季裕杰"
+          ],
+          "coaches": [],
+          "solved": 8,
+          "penalty": 1135,
+          "rank": 38,
+          "award": "银牌"
+        },
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "李林泽"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 815,
+          "rank": 50,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2025wuhan",
+      "site": "武汉",
+      "date": "2025-11-02",
+      "host": "武汉大学",
+      "schoolRank": 51,
+      "lines": [
+        45,
+        135,
+        271
+      ],
+      "teams": [
+        {
+          "name": "请输入文本",
+          "members": [
+            "谢舜天",
+            "陈浩泽",
+            "郑榜韬"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 669,
+          "rank": 77,
+          "award": "银牌"
+        },
+        {
+          "name": "握草，绝密icpc保险出金了",
+          "members": [
+            "彭泽喜",
+            "王业盛",
+            "吴俊豪"
+          ],
+          "coaches": [
+            "蔡炳跃"
+          ],
+          "solved": 3,
+          "penalty": 206,
+          "rank": 227,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2025nanjing",
+      "site": "南京",
+      "date": "2025-11-09",
+      "host": "南京航空航天大学",
+      "schoolRank": 24,
+      "lines": [
+        33,
+        99,
+        199
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "李林泽"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1313,
+          "rank": 36,
+          "award": "银牌"
+        },
+        {
+          "name": "绝密icpc保险出金了",
+          "members": [
+            "彭泽喜",
+            "王业盛",
+            "吴俊豪"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 391,
+          "rank": 83,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2025harbin",
+      "site": "哈尔滨",
+      "date": "2025-11-09",
+      "host": "哈尔滨工业大学",
+      "schoolRank": 33,
+      "lines": [
+        26,
+        76,
+        152
+      ],
+      "teams": [
+        {
+          "name": "请输入文本",
+          "members": [
+            "陈浩泽",
+            "谢舜天",
+            "郑榜韬"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 1183,
+          "rank": 46,
+          "award": "银牌"
+        },
+        {
+          "name": "喝咖啡不要拿铁",
+          "members": [
+            "陈宣羽",
+            "胡瀚文",
+            "张宏民"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 434,
+          "rank": 218,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2025shenyang",
+      "site": "沈阳",
+      "date": "2025-11-16",
+      "host": "东北大学",
+      "schoolRank": 77,
+      "lines": [
+        40,
+        120,
+        240
+      ],
+      "teams": [
+        {
+          "name": "没能成为人",
+          "members": [
+            "谢舜天",
+            "郑榜韬",
+            "陈浩泽"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 482,
+          "rank": 119,
+          "award": "银牌"
+        },
+        {
+          "name": "我也想跟你们一样厉害",
+          "members": [
+            "蔡欣琪",
+            "张锦雯",
+            "孙欣怡"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 514,
+          "rank": 331,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2025jinan",
+      "site": "济南",
+      "date": "2025-11-16",
+      "host": "山东大学",
+      "schoolRank": 86,
+      "lines": [
+        26,
+        78,
+        156
+      ],
+      "teams": [
+        {
+          "name": "AAA牌子批发",
+          "members": [
+            "朱明楠",
+            "赵姜旭",
+            "周泰儒"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 243,
+          "rank": 125,
+          "award": "铜牌"
+        },
+        {
+          "name": "一缸石榴",
+          "members": [
+            "庄嘉豪",
+            "李海滨",
+            "陈健宇"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 271,
+          "rank": 234,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2025shanghai",
+      "site": "上海",
+      "date": "2025-11-23",
+      "host": "上海大学",
+      "schoolRank": 138,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "一缸石榴",
+          "members": [
+            "庄嘉豪",
+            "李海滨",
+            "陈健宇"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 502,
+          "rank": 221,
+          "award": "未获奖"
+        },
+        {
+          "name": "羽生萌萌香",
+          "members": [
+            "李纪原",
+            "庄昀",
+            "张楠煌"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 760,
+          "rank": 228,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2025zhengzhou",
+      "site": "郑州",
+      "date": "2025-11-23",
+      "host": "郑州轻工业大学",
+      "schoolRank": 16,
+      "lines": [
+        25,
+        75,
+        150
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "李林泽"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 886,
+          "rank": 21,
+          "award": "金牌"
+        },
+        {
+          "name": "随机增量",
+          "members": [
+            "杨晟明",
+            "季裕杰",
+            "戴思杰"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 960,
+          "rank": 25,
+          "award": "金牌"
+        },
+        {
+          "name": "绝密ccpc保险出金了",
+          "members": [
+            "王业盛",
+            "彭泽喜",
+            "吴俊豪"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 476,
+          "rank": 106,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2025chongqing",
+      "site": "重庆",
+      "date": "2025-11-30",
+      "host": "重庆大学",
+      "schoolRank": 15,
+      "lines": [
+        26,
+        78,
+        155
+      ],
+      "teams": [
+        {
+          "name": "随机增量",
+          "members": [
+            "杨晟明",
+            "季裕杰",
+            "戴思杰"
+          ],
+          "coaches": [],
+          "solved": 7,
+          "penalty": 944,
+          "rank": 20,
+          "award": "金牌"
+        },
+        {
+          "name": "闪光春日影",
+          "members": [
+            "邹品聪",
+            "栾英石",
+            "李林泽"
+          ],
+          "coaches": [],
+          "solved": 6,
+          "penalty": 712,
+          "rank": 38,
+          "award": "银牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2025ecfinal",
+      "site": "EC Final",
+      "date": "2026-02-02",
+      "host": "杭州师范大学、浙江大学",
+      "schoolRank": 48,
+      "lines": [
+        28,
+        84,
+        168
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "栾英石",
+            "戴思杰",
+            "邹品聪"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 5,
+          "penalty": 930,
+          "rank": 86,
+          "award": "铜牌"
+        },
+        {
+          "name": "随机增量",
+          "members": [
+            "杨晟明",
+            "季裕杰",
+            "李林泽"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 448,
+          "rank": 106,
+          "award": "铜牌"
+        },
+        {
+          "name": "请输入文本",
+          "members": [
+            "郑榜韬",
+            "陈浩泽",
+            "谢舜天"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 1,
+          "penalty": 190,
+          "rank": 270,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2025final",
+      "site": "总决赛",
+      "date": "2026-04-26",
+      "host": "南阳理工学院",
+      "schoolRank": 30,
+      "lines": [
+        14,
+        37,
+        76
+      ],
+      "teams": [
+        {
+          "name": "闪光春日影",
+          "members": [
+            "栾英石",
+            "李林泽",
+            "戴思杰"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 468,
+          "rank": 37,
+          "award": "银牌"
+        },
+        {
+          "name": "熬夜打CF导致心源性猝死",
+          "members": [
+            "杨晟明",
+            "谢舜天",
+            "陈浩泽"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 594,
+          "rank": 54,
+          "award": "铜牌"
+        }
+      ]
+    }
+  ],
+  "2026": [
+    {
+      "key": "icpc2026xi_an",
+      "site": "西安",
+      "date": "2026-10-18",
+      "host": "西北工业大学",
+      "schoolRank": 63,
+      "lines": [
+        41,
+        123,
+        246
+      ],
+      "teams": [
+        {
+          "name": "涅槃涅槃涅槃",
+          "alias": "Ph0en1x",
+          "members": [
+            "庄嘉豪",
+            "陈健宇",
+            "李海滨"
+          ],
+          "coaches": [],
+          "solved": 4,
+          "penalty": 594,
+          "rank": 101,
+          "award": "银牌"
+        },
+        {
+          "name": "no,commander",
+          "members": [
+            "赵姜旭",
+            "茹乐尧",
+            "周泰儒"
+          ],
+          "coaches": [],
+          "solved": 3,
+          "penalty": 561,
+          "rank": 225,
+          "award": "铜牌"
+        },
+        {
+          "name": "线下面麻3q1来就打",
+          "alias": "4m game waiting 1",
+          "members": [
+            "韩子言",
+            "翁坤",
+            "张云哲"
+          ],
+          "coaches": [],
+          "solved": 2,
+          "penalty": 297,
+          "rank": 278,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2026changchun",
+      "site": "长春",
+      "date": "2026-10-18",
+      "host": "东北师范大学",
+      "schoolRank": 13,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "原原的神人",
+          "alias": "Genshin Impact Overdose",
+          "members": [
+            "谢舜天",
+            "戴思杰",
+            "甘君阳"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 8,
+          "penalty": 921,
+          "rank": 16,
+          "award": "金牌"
+        },
+        {
+          "name": "厦大银魔王",
+          "alias": "Amoy’s Argent King",
+          "members": [
+            "杨晟明",
+            "陈浩泽",
+            "季裕杰"
+          ],
+          "coaches": [
+            "戴平阳",
+            "林文水"
+          ],
+          "solved": 5,
+          "penalty": 469,
+          "rank": 100,
+          "award": "铜牌"
+        },
+        {
+          "name": "模式识别",
+          "alias": "Pattern Recognition",
+          "members": [
+            "陈嘉硕",
+            "江彦韬",
+            "胡光明"
+          ],
+          "coaches": [
+            "戴平阳",
+            "林文水"
+          ],
+          "solved": 4,
+          "penalty": 599,
+          "rank": 182,
+          "award": "未获奖"
+        },
+        {
+          "name": "小蛋糕吃芙宁娜",
+          "alias": "Team CEF",
+          "members": [
+            "曾榆翔",
+            "蔡书灏",
+            "卢梓浩"
+          ],
+          "coaches": [
+            "戴平阳",
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 554,
+          "rank": 262,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2026chengdu",
+      "site": "成都",
+      "date": "2026-10-25",
+      "host": "电子科技大学",
+      "schoolRank": 55,
+      "lines": [
+        32,
+        96,
+        192
+      ],
+      "teams": [
+        {
+          "name": "无敌旮旯给木原神明日方舟鸣潮大王我没意见",
+          "members": [
+            "陈宣羽",
+            "甘新正",
+            "郑榜韬"
+          ],
+          "coaches": [
+            "高岩"
+          ],
+          "solved": 5,
+          "penalty": 745,
+          "rank": 90,
+          "award": "银牌"
+        },
+        {
+          "name": "模式识别",
+          "members": [
+            "陈嘉硕",
+            "江彦韬",
+            "胡光明"
+          ],
+          "coaches": [
+            "蔡炳跃"
+          ],
+          "solved": 3,
+          "penalty": 543,
+          "rank": 206,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "icpc2026wuhan",
+      "site": "武汉",
+      "date": "2026-11-01",
+      "host": "武汉大学",
+      "schoolRank": 107,
+      "lines": [
+        37,
+        111,
+        222
+      ],
+      "teams": [
+        {
+          "name": "不可以,总司令",
+          "members": [
+            "茹乐尧",
+            "周泰儒",
+            "赵姜旭"
+          ],
+          "coaches": [
+            "林颖"
+          ],
+          "solved": 3,
+          "penalty": 319,
+          "rank": 176,
+          "award": "铜牌"
+        },
+        {
+          "name": "小蛋糕吃芙宁娜",
+          "members": [
+            "蔡书灏",
+            "曾榆翔",
+            "卢梓浩"
+          ],
+          "coaches": [
+            "林文水"
+          ],
+          "solved": 3,
+          "penalty": 384,
+          "rank": 197,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2026nanjing",
+      "site": "南京",
+      "date": "2026-11-08",
+      "host": "南京航空航天大学",
+      "schoolRank": 160,
+      "lines": [
+        33,
+        99,
+        198
+      ],
+      "teams": [
+        {
+          "name": "RE: 从零开始的ICPC生活",
+          "members": [
+            "林天宇",
+            "张楠煌",
+            "姚祖涵"
+          ],
+          "coaches": [
+            "蔡炳跃"
+          ],
+          "solved": 2,
+          "penalty": 557,
+          "rank": 290,
+          "award": "未获奖"
+        },
+        {
+          "name": "线下面麻3q1来就打",
+          "members": [
+            "韩子言",
+            "翁坤",
+            "张云哲"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 1,
+          "penalty": 113,
+          "rank": 309,
+          "award": "未获奖"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2026leshan",
+      "site": "乐山",
+      "date": "2026-11-08",
+      "host": "乐山师范学院",
+      "schoolRank": 34,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "厦大银魔王",
+          "alias": "Amoy’s Argent King",
+          "members": [
+            "杨晟明",
+            "陈浩泽",
+            "季裕杰"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 6,
+          "penalty": 716,
+          "rank": 53,
+          "award": "银牌"
+        },
+        {
+          "name": "人终会二度入梦",
+          "alias": "We Shall Dream Again",
+          "members": [
+            "陈嘉硕",
+            "江彦韬",
+            "蔡书灏"
+          ],
+          "coaches": [
+            "蔡炳跃"
+          ],
+          "solved": 5,
+          "penalty": 702,
+          "rank": 127,
+          "award": "铜牌"
+        },
+        {
+          "name": "无敌旮旯给木原神明日方舟鸣潮大王我没意见",
+          "alias": "ilovegalgame",
+          "members": [
+            "甘新正",
+            "陈宣羽",
+            "郑榜韬"
+          ],
+          "coaches": [
+            "高岩"
+          ],
+          "solved": 5,
+          "penalty": 812,
+          "rank": 138,
+          "award": "铜牌"
+        },
+        {
+          "name": "不可以,总司令",
+          "alias": "no,commander",
+          "members": [
+            "朱明楠",
+            "茹乐尧",
+            "周泰儒"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 4,
+          "penalty": 487,
+          "rank": 180,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "icpc2026shenyang",
+      "site": "沈阳",
+      "date": "2026-11-15",
+      "host": "东北大学",
+      "schoolRank": 127,
+      "lines": [
+        40,
+        120,
+        240
+      ],
+      "teams": [
+        {
+          "name": "模式识别",
+          "members": [
+            "陈嘉硕",
+            "陈健宇",
+            "江彦韬"
+          ],
+          "coaches": [
+            "蔡炳跃"
+          ],
+          "solved": 4,
+          "penalty": 565,
+          "rank": 197,
+          "award": "铜牌"
+        },
+        {
+          "name": "RE: 从零开始的ICPC生活",
+          "members": [
+            "张楠煌",
+            "姚祖涵",
+            "林天宇"
+          ],
+          "coaches": [
+            "高岩"
+          ],
+          "solved": 4,
+          "penalty": 622,
+          "rank": 210,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2026jingzhou",
+      "site": "荆州",
+      "date": "2026-11-15",
+      "host": "长江大学、武汉大学",
+      "schoolRank": 9,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "若叶姬的大睦巴",
+          "alias": "Wakaba Mutsuta",
+          "members": [
+            "戴思杰",
+            "谢舜天",
+            "甘君阳"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 7,
+          "penalty": 810,
+          "rank": 12,
+          "award": "金牌"
+        },
+        {
+          "name": "无敌旮旯给木原神明日方舟鸣潮大王我没意见",
+          "alias": "ilovegalgame",
+          "members": [
+            "甘新正",
+            "陈宣羽",
+            "郑榜韬"
+          ],
+          "coaches": [
+            "高岩"
+          ],
+          "solved": 4,
+          "penalty": 403,
+          "rank": 108,
+          "award": "铜牌"
+        },
+        {
+          "name": "线下面麻3q1来就打",
+          "alias": "4m game waiting 1",
+          "members": [
+            "张云哲",
+            "翁坤",
+            "韩子言"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 4,
+          "penalty": 475,
+          "rank": 128,
+          "award": "铜牌"
+        }
+      ]
+    },
+    {
+      "key": "ccpc2026xiamen",
+      "site": "厦门",
+      "date": "2026-11-22",
+      "host": "厦门大学",
+      "schoolRank": null,
+      "lines": [
+        30,
+        90,
+        180
+      ],
+      "teams": [
+        {
+          "name": "哪怕只有海风",
+          "members": [
+            "谢舜天",
+            "戴思杰",
+            "甘君阳"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 6,
+          "penalty": 867,
+          "rank": null,
+          "award": "打星"
+        }
+      ]
+    },
+    {
+      "key": "icpc2026shanghai",
+      "site": "上海",
+      "date": "2026-12-06",
+      "host": "上海大学",
+      "schoolRank": 13,
+      "lines": [
+        36,
+        108,
+        216
+      ],
+      "teams": [
+        {
+          "name": "这一刻请万物都倒回无关爱恨的岁月",
+          "members": [
+            "戴思杰",
+            "谢舜天",
+            "甘君阳"
+          ],
+          "coaches": [
+            "戴平阳"
+          ],
+          "solved": 6,
+          "penalty": 770,
+          "rank": 19,
+          "award": "金牌"
+        },
+        {
+          "name": "厦大银魔王",
+          "members": [
+            "杨晟明",
+            "季裕杰",
+            "陈浩泽"
+          ],
+          "coaches": [
+            "林颖"
+          ],
+          "solved": 5,
+          "penalty": 553,
+          "rank": 55,
+          "award": "银牌"
+        }
+      ]
+    }
+  ]
+}

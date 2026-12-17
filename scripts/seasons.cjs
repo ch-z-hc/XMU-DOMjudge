@@ -1,0 +1,148 @@
+// 离线更新赛季成绩，标准输出为 JSON。仅导出公开赛果中厦门大学的成绩和署名。
+const { createHash } = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
+const { convertToStaticRanklist, formatTimeDuration, resolveText } = require('@algoux/standard-ranklist-utils');
+
+const hosts = require('./season-hosts.json');
+const supplements = require('./season-results.json');
+
+const api = 'https://rl.algoux.cn/api/v2/public/';
+const text = value => value ? resolveText(value, ['zh-CN']).trim() : '';
+const school = user => ['厦门大学', 'Xiamen University'].includes(text(user.organization || user.name));
+
+// 旧目录中的几份无日期副本与有日期的正式榜重复。保留后者。
+const copies = new Set([
+    'icpc2016harbin', 'icpc2016xi_an', 'icpc2016shanghai',
+    'ccpc2016shenyang', 'ccpc2017shenyang', 'ccpc2017xi_an', 'ccpc2017qingdao',
+]);
+
+async function download(url) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+            if (!response.ok) throw new Error(url + ' HTTP ' + response.status);
+            return Buffer.from(await response.arrayBuffer());
+        } catch (error) {
+            if (attempt === 2) throw error;
+            await delay(1000 * (attempt + 1));
+        }
+    }
+}
+
+async function metadata(path) {
+    const result = JSON.parse(await download(api + path));
+    if (!result.success || !result.data) throw new Error(path);
+    return result.data;
+}
+
+async function ranklist(id) {
+    const file = await metadata('files/' + id);
+    if (!file.url.startsWith('https://cdn.algoux.cn/rankland/file/') || file.hashType !== 'sha256') {
+        throw new Error('未知的 RankLand 文件来源 ' + id);
+    }
+    const bytes = await download(file.url);
+    if (createHash('sha256').update(bytes).digest('hex') !== file.hashValue) {
+        throw new Error('榜单校验失败 ' + id);
+    }
+    return JSON.parse(bytes);
+}
+
+function team({ user, score, rankValues }, hasAwards) {
+    const name = text(user.name);
+    const alt = user.name.en || user.name['en-US'] || user.name.fallback;
+    const members = user.teamMembers || [];
+    const { rank, segmentIndex } = rankValues[0];
+    const medal = ['金牌', '银牌', '铜牌'][segmentIndex] || '未获奖';
+    return {
+        name, alias: alt && alt !== name ? alt : undefined,
+        members: members.filter(m => m.role !== 'coach').map(m => text(m.name)),
+        coaches: members.filter(m => m.role === 'coach').map(m => text(m.name)),
+        solved: score.value, penalty: formatTimeDuration(score.time, 'min', Math.floor),
+        rank, award: rank === null ? '打星' : (hasAwards ? medal : null),
+    };
+}
+
+function result(srk, key, site, day) {
+    if (!srk.rows.some(r => school(r.user))) return null;
+    // 分组总决赛取本科榜，队排与奖牌均使用同一列。校排只读取 S#，不拿 R# 代替。
+    const { rows, series } = convertToStaticRanklist(srk);
+    if (series[0].rule.preset !== 'ICPC' || series[0].segments.map(s => s.style).join() !== 'gold,silver,bronze') {
+        throw new Error('需要核对奖项 ' + key);
+    }
+    const selected = rows.filter(r => school(r.user));
+    const schoolIndex = series.findIndex(s => s.title === 'S#');
+    const schoolRank = selected.map(r => r.rankValues[schoolIndex]?.rank).find(Boolean) ?? null;
+    // 按实际奖项累计队数，包含压线并列。旧榜的 0/0/0 表示没有提供奖项。
+    const lines = [0, 1, 2].map(index => rows.filter(r => {
+        const { segmentIndex } = r.rankValues[0];
+        return segmentIndex !== null && segmentIndex <= index;
+    }).length);
+    if (selected.some(r => r.user.official !== false && r.rankValues[0].rank === null)) {
+        throw new Error('需要核对分组 ' + key);
+    }
+    // 2022 东亚区总决赛的单场文件年份有误，使用合集记录的实际比赛日期。
+    const date = key === 'icpc2022ecfinal' ? day : srk.contest.startAt.slice(0, 10);
+    const host = text(srk.contest.title).match(/(?: （|-)([^（）-]+(?:大学|学院)(?:秦皇岛分校|（深圳）)?)）?$/)?.[1];
+    return {
+        key, site, date, host: hosts[key]?.host || host, schoolRank, lines: lines[2] ? lines : null,
+        teams: selected.map(row => team(row, lines[2] > 0)),
+    };
+}
+
+// 按赛站、队名和正式队排核对公开资料。同名队跨站可能换人。
+function supplement(seasons) {
+    const index = new Map(Object.values(seasons).flat().map(event => [event.key, event]));
+    for (const [key, { sources, rosterSource, ...extra }] of Object.entries(supplements)) {
+        // 名单单独标明本场出处。其他站的资料只能辅助核对姓名写法。
+        if (extra.teams.some(t => t.members?.length) && !rosterSource?.startsWith('https://')) {
+            throw new Error('缺少本场队员名单来源 ' + key);
+        }
+        const event = index.get(key);
+        if (!event && extra.standingsUrl) {
+            // RankLand 暂未收录的赛站直接链接赛事原榜。
+            seasons[key.slice(4, 8)].push({ key, ...extra });
+            continue;
+        }
+        if (!event || extra.standingsUrl) throw new Error('需要核对赛站 ' + key);
+        if (extra.lines) {
+            if (event.lines && event.lines.join() !== extra.lines.join()) throw new Error('需要核对奖牌线 ' + key);
+            event.lines ??= extra.lines;
+        }
+        event.schoolRank ??= extra.schoolRank ?? null;
+        for (const { name, rank, members, award } of extra.teams) {
+            const team = event.teams.find(t => t.name === name && t.rank === rank);
+            if (!team || rank === null) throw new Error('需要核对队伍 ' + key + ' ' + name);
+            if (members && !team.members.length) team.members = members;
+            if (award && team.award && team.award !== award) throw new Error('需要核对奖牌 ' + key);
+            team.award ??= award ?? null;
+        }
+    }
+}
+
+async function main() {
+    const { content } = await metadata('collections/official');
+    const { contests } = await metadata('contests');
+    const files = new Map(contests.map(c => [c.uk, c.srkFileID]));
+    const seasons = {};
+    for (const category of content.root.children) {
+        if (!['ICPC', 'CCPC'].includes(category.name)) continue;
+        for (const season of category.children) {
+            const year = season.name.match(/\d{4}/)[0];
+            for (const item of season.children) {
+                const [day, ...label] = item.name.split(' ');
+                const title = label.join(' ');
+                const key = item.uniqueKey === 'ccpc2019harbin' ? 'ccpc2019haerbin' : item.uniqueKey;
+                if (copies.has(key) || /邀请赛|网络赛|女生赛|高职/.test(title)) continue;
+                if (!files.has(key)) throw new Error('缺少榜单 ' + key);
+                const site = key === 'ccpc2015nanyang' ? '南阳' : title.replace(/站$/, '').replace(/^Final$/, '总决赛');
+                const entry = result(await ranklist(files.get(key)), key, site, day);
+                if (entry) (seasons[year] ??= []).push(entry);
+            }
+        }
+    }
+    supplement(seasons);
+    for (const events of Object.values(seasons)) events.sort((a, b) => a.date.localeCompare(b.date));
+    process.stdout.write(JSON.stringify(seasons, null, 2) + '\n');
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

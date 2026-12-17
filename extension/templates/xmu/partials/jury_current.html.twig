@@ -1,0 +1,24 @@
+{% set jury = is_granted('ROLE_JURY') %}
+{% set balloon = is_granted('ROLE_BALLOON') %}
+{% if current_contest or (current_contests and (jury or balloon)) %}
+  <div class="xjury-current">
+    {% if jury or balloon %}
+      <div class="ui dropdown" tabindex="0" role="group" aria-label="切换比赛" data-current-contest="{{ current_contest_id }}">
+        <span class="text" title="{{ current_contest.name|default('选择比赛') }}">{{ current_contest.shortname|default('选择比赛') }}</span>
+        <i class="dropdown icon" aria-hidden="true"></i>
+        <div class="menu">
+          {% for c in current_contests %}
+            <a class="item{{ c == current_contest ? ' active' }}" href="{{ path('jury_change_contest', {contestId: c.cid}) }}">{{ c.name }}</a>
+          {% endfor %}
+          {% if current_contest %}
+            <div class="divider"></div>
+            <a class="item" href="{{ path('jury_change_contest', {contestId: -1}) }}">取消选择</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <span>{{ current_contest.name }}</span>
+    {% endif %}
+    {% if current_contest %}{% include 'partials/menu_countdown.html.twig' with {contest: current_contest} %}{% endif %}
+  </div>
+{% endif %}

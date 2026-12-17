@@ -52,9 +52,9 @@ php tests/images.php "$WEBAPP"
 
 导航扩展通过 `config/packages/xmu_navigation.yaml` 加载公开页和参赛页的菜单，原生菜单文件保留。升级脚本仅清理与已发布版本内容一致的旧扩展文件。登录后可点击顶栏的姓名或队名查看资料，在「比赛」选择比赛或打开「积分榜」。点击比赛名进入 **Problemset**，通过 **Home** 和 **Scoreboard** 查看赛时提交与榜单。
 
-安装时，`scripts/branding.php` 从原版 9.0.2 模板生成 `templates/xmu/` 下的 XMU Judge 模板，保留上游模板。标签页图标使用 `images/xmu-egret-small.svg`。安装脚本会替换 `public/favicon.ico`，供独立题面等页面使用。若部署在子路径，浏览器仍会从域名根目录请求 `/favicon.ico`。Jury 首页的校名和校徽组合取自[厦门大学官网](https://www.xmu.edu.cn/images/logo2.png)。
+安装时，`scripts/branding.php` 和 `scripts/jury.php` 从原版 9.0.2 模板生成 `templates/xmu/` 下的 XMU Judge 模板，保留上游模板。普通页面与独立题面沿用白鹭图标 `images/xmu-egret-small.svg` 和 `public/favicon.ico`。若部署在子路径，请同时检查域名根目录的 `/favicon.ico`。
 
-**已有 XMU 专用实例请跳过初始化。** 升级后，已启用的 Team 登录账号恢复提交权限。上线前请核对 **Jury → Users** 中的队伍账号，收回不用的登录权限。曾经共享过的密码应当重新设置。没有登录账号的队伍可在队伍详情中点击 **add user** 补建。原有名单、提交和成绩保留。
+**已有 XMU 专用实例请跳过初始化。** 升级后，已启用的 Team 登录账号恢复提交权限。上线前请核对 **人员 → 登录账号** 中的队伍账号，收回不用的登录权限。曾经共享过的密码应当重新设置。没有登录账号的队伍可在队伍详情中点击 **add user** 补建。原有名单、提交和成绩保留。
 
 ## 初始化新实例
 
@@ -78,17 +78,17 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 ## 创建账号与开赛
 
-1. 在 **Jury → Teams** 中为每名选手创建 Individual，为每支队伍创建 Team。分别选择 “Create new user”，保存后在 **Jury → Users** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
-2. 在队伍详情中点击「管理团队成员」，或从 Jury 首页打开「团队成员与个人资料」（`/jury/xmu-members`）。从个人账号中指定 1 名队长和最多 2 名队员。同一人可以同时加入多支队伍，每队只能占一个席位。
+1. 在 **人员 → 选手与队伍** 中为每名选手创建 Individual，为每支队伍创建 Team。分别选择 「创建新账号」，保存后在 **人员 → 登录账号** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
+2. 在队伍详情中点击「管理团队成员」，或从评委工作台打开「绑定队员」（`/jury/xmu-members`）。从个人账号中指定 1 名队长和最多 2 名队员。同一人可以同时加入多支队伍，每队只能占一个席位。
 3. 个人赛用 Individual 账号登录，首次提交前填写学号、学院、姓名和性别。姓名、学院和性别对游客公开，学号仅本人和管理员可见。升级后，已有资料也按此范围展示。网站仅检查资料是否完整及学号是否唯一，未对接校方学籍系统。
 4. 团队赛用 Team 账号登录。点顶栏队名或团队榜单中的队名查看名单，显示队内角色和比赛昵称。更改名单不改变登录权限。要限定队长操作，请只向队长发放队伍密码，换队长时更新密码。
 5. 更换账号需先退出，再用另一个账号登录。检查个人账号和队伍账号各自只能提交到同组比赛，且不能打开对方的私有提交。原生 DOMjudge 提交 API 也使用对应账号，`team_id` 如有填写，必须与当前账号的参赛者外部 ID 一致。
 
 ## 比赛设置
 
-- 在 **Jury → Contests** 中创建比赛，选择 Individual 或 Team，再配置本场题目。同类型账号自动获得参赛资格。原生比赛 JSON 导入不支持指定这一类型，请用后台表单建赛。
+- 在 **比赛 → 比赛管理** 中创建比赛，选择 Individual 或 Team，再配置本场题目。同类型账号自动获得参赛资格。原生比赛 JSON 导入不支持指定这一类型，请用后台表单建赛。
 - 「计入赛季积分」默认不勾选。可在开赛前勾选或取消并保存。开赛时间必须晚于指定为积分赛的时间。到达开赛时间后，后台表单会锁定此选项，也不能再将开赛时间改到未来。
-- 按[官方 Judgehost 文档](https://www.domjudge.org/docs/manual/9.0/install-judgehost.html)单独部署评测机，确认 G++ 与 PyPy 3 可用。正式开赛前，请验证两种账号的参赛权限，以及提交、评测、重判、封榜和解冻流程。官方评测机尚未在目标服务器上验证。
+- 在新服务器上按[官方 Judgehost 文档](https://www.domjudge.org/docs/manual/9.0/install-judgehost.html)部署评测机，逐种试判开放的语言。正式开赛前，请验证两种账号的参赛权限，以及提交、评测、重判、封榜和解冻流程。
 
 如果测试机上已有 Python Playwright 和 Chromium，可在有归档示例题的实例上运行 `python3 tests/preview.py http://127.0.0.1:3188`。把地址换成目标入口。脚本以访客身份检查导航、筛选、搜索和题号查询，不写入测试提交。
 
@@ -96,7 +96,7 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 安装或更新扩展前，请先执行 `scripts/practice.sql`。该脚本只创建用于标记补题提交的 `xmu_upsolve` 表，保留已有表和数据。
 
-公开比赛结束并解冻后，从 `/public/contests` 按 Individual 或 Team 筛选后进入原比赛。旧书签 `/public/practice` 和 `/public?contests=1` 会跳转至比赛列表。超过停用时间后仍可练习，取消公开或禁用比赛会关闭入口。
+公开比赛结束并解冻后，从 `/contests` 按 Individual 或 Team 筛选后进入原比赛。超过停用时间后仍可练习，取消公开或禁用比赛会关闭入口。
 
 在 **Problemset** 查看题面，用 **Submit** 提交补题。比赛须允许提交，题目和语言须允许提交并开启评测。补题成功后直接打开提交详情。**Home** 中单独提供本场补题记录入口，赛时榜单不显示补题标记。赛后任务使用低优先级的原生评测队列，由独立的 Judgehost 执行。赛后提交不产生比赛气球，不写入正式赛事事件流，也不影响赛时过题数、罚时或 Rating。
 
@@ -110,7 +110,7 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 ## 赛季积分
 
-个人榜和团队榜分别位于 `/public/rating/solo` 和 `/public/rating/team`。两组独立排名，每个自然年为一个赛季。跨年比赛计入开赛年份，以北京时间为准。
+个人榜和团队榜分别位于 `/rating/solo` 和 `/rating/team`。两组独立排名，每个自然年为一个赛季。跨年比赛计入开赛年份，以北京时间为准。
 
 积分规则的 LaTeX 公式已用 KaTeX 预渲染，样式和数学字体随扩展安装。修改公式时，在装有 `katex@0.19.1` 的开发环境运行 `node scripts/render-rating.cjs`，再更新扩展即可。服务器无需安装 Node.js。
 
@@ -137,4 +137,28 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 在原生后台逐个导入 `problem-packages/xmu-A.zip` 至 `xmu-J.zip`。如果已经运行初始化脚本，不需要重复导入。单独导题不会启用参赛类型限制或赛季积分榜。
 
-题库共 10 道示例题，含 14 组样例和 77 组非样例测试。HTML 题面保留 LaTeX 源码并内嵌 MathML。
+题库共 10 道示例题，含 14 组样例和 78 组非样例测试。D 题的 10 万场讲座输入从随包的 `problem-packages/xmu-D.zip` 读取，请保留目录结构。可运行 `python3 tests/problems.py` 核对。升级扩展不会改动已导入的题目。HTML 题面保留 LaTeX 源码并内嵌 MathML。
+
+## 评测机维护
+
+`xmuoj` 使用 DOMjudge 9.0.2，工作进程为 `xmuoj-3`，绑定逻辑 CPU 3。程序安装在 `/opt/domjudge/judgehost`，由 `djjudge` 运行，提交程序使用独立的 `domjudge-run-3` 账号和 `/chroot/domjudge`。评测机通过本机 `http://127.0.0.1:3188/api/v4` 回传结果。凭据在评测机的 `etc/restapi.secret`，不要写入仓库。
+
+```bash
+systemctl status xmu-judge-worker@3 xmu-judge-cgroups
+sudo journalctl -u xmu-judge-worker@3 -t php -n 30
+```
+
+[官方语言配置](https://github.com/DOMjudge/domjudge/blob/9.0.2/webapp/src/DataFixtures/DefaultData/LanguageFixture.php)默认允许提交 C、C++、Java 和 Python 3。本站开放了全部 23 种预置语言。新建训练赛默认跟随全站设置，Jury 指定的比赛和题目语言限制仍然生效。在线编辑 Kotlin 顶层 `main` 时，默认文件名为 `Main.kt`，入口填 `MainKt`。
+
+更新编译器时，先在 Jury 暂停分配新任务，等在途评测结束后再维护隔离环境。除 `dj_make_chroot` 默认包外，本机在隔离环境内安装了以下软件包及其依赖。
+
+```text
+python3 gnat gawk mono-mcs libmono-system-core4.0-cil gfortran ghc libgmp-dev nodejs kotlin lua5.4 ocaml-nox fp-compiler perl swi-prolog-nox r-base-core ruby rustc scala clang libicu-dev libcurl4-openssl-dev libxml2-dev libsqlite3-dev libncurses-dev zlib1g-dev libedit-dev libz3-dev libpython3-dev libblocksruntime-dev libstdc++-13-dev libbsd-dev unzip file
+```
+
+- 使用 [Swift 官方工具链](https://www.swift.org/install/linux/tarball/)的 Ubuntu 24.04 x86_64 版本 6.1.2。校验发布签名后解压至隔离环境的 `/usr/local/swift`，在 `/usr/bin` 增加指向其 `usr/bin/swift` 和 `usr/bin/swiftc` 的链接。
+- GHC 更新后，从隔离环境的 `/var/lib/ghc/package.conf.d` 同步包索引到 `/usr/lib/ghc/lib/judge-package-db`，确认 `/usr/lib/ghc/lib/package.conf.d` 指向该目录。执行时仅挂载指定的只读子目录。
+- Kotlin 的 `/usr/share/kotlin/kotlinc/build.txt` 取自软件包上游版本号。POSIX shell 的 `/usr/share/doc/dash/judge-version` 由 `dpkg-query -W dash` 生成。
+- R 需要可写的临时目录。本站在 9.0.2 的评测机目录应用了 [补丁](scripts/judgehost-9.0.2.patch)，并在工作进程配置中设置 `DOMJUDGE_CREATE_WRITABLE_TEMP_DIR=1`。仅 R 启用该目录，每次运行后撤回访问权限。
+- [语言配置脚本](scripts/judge-languages.php)为 GNU Awk 新建编译脚本版本并调整部分版本查询命令。仅在目标实例具备上述运行环境、且需要全部开放时执行 `php scripts/judge-languages.php /path/to/domserver/webapp --enable-all`。脚本不修改已有比赛的语言白名单。
+- 更新后在独立测试实例逐种试判，确认全部测试点、编译记录和版本信息，再恢复线上任务分配。本站 2026 年 12 月的验证使用「鼓浪屿渡轮」，23 种语言各跑 10 个测试点。

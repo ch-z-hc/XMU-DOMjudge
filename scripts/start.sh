@@ -20,7 +20,7 @@ if ! managed web; then
 fi
 ready=0
 for _ in {1..24}; do
-  if [[ $(curl --noproxy '*' -s --max-time 5 "$DJ_URL/public/contests" -o /dev/null -w '%{http_code}') == 200 ]]; then
+  if [[ $(curl --noproxy '*' -s --max-time 5 "$DJ_URL/contests" -o /dev/null -w '%{http_code}') == 200 ]]; then
     ready=1
     break
   fi
@@ -31,5 +31,5 @@ if [[ $ready == 0 ]] || ! managed web; then
   exit 1
 fi
 
-echo "XMU Judge 本机预览已启动  $DJ_URL/public/contests"
+echo "XMU Judge 本机预览已启动  $DJ_URL/contests"
 echo "本机未连接评测机，新提交会一直排队。运行 Accounts.cmd 查看账号和初始密码。"

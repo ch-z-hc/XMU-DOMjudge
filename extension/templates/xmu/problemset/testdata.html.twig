@@ -1,11 +1,11 @@
 {% extends is_granted('ROLE_TEAM') and app.user and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}测试数据 - XMU Judge{% endblock %}
+{% block title %}测试数据 #{{ problem.probid }}{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
 {% endblock %}
 {% block content %}
-<main class="ui main container">
+<main class="ui main container xmu-testdata-page">
   <div class="padding">
     {% for label, messages in app.flashes %}
       {% for msg in messages %}
@@ -15,7 +15,7 @@
       {% endfor %}
     {% endfor %}
 
-    <h2 class="ui center aligned header"><a href="{{ path('xmu_problemset_show', {pid: problem.probid}) }}">#{{ problem.probid }}. {{ problem.name }}</a></h2>
+    <h2 class="ui center aligned header" style="margin-bottom: 1.5rem;"><a href="{{ path('xmu_problemset_show', {pid: problem.probid}) }}">#{{ problem.probid }}. {{ problem.name }}</a></h2>
     {% if canEdit and not (tcRows|filter(tc => not tc.sample)) %}
       <div class="ui warning message">尚无正式测试数据。发布比赛前，请上传至少一组非样例输入和答案。</div>
     {% endif %}

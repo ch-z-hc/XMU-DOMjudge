@@ -17,6 +17,10 @@ if [[ ! -f composer.json ]]; then
     esac
     export COMPOSER="$config"
 fi
+# DOMjudge 9.0.2 导出静态榜单时，在内部请求和离线链接替换中写死了 JSON 路径。
+if grep -qF '/public/submissions-data' src/Service/DOMJudgeService.php; then
+    sed -i 's|/public/submissions-data|/submissions-data|g' src/Service/DOMJudgeService.php
+fi
 php "$project/scripts/branding.php"
 while IFS= read -r -d '' file; do
     target=${file#"$project/extension/"}
@@ -29,6 +33,7 @@ while read -r digest legacy; do
     fi
 done <<'LEGACY'
 92b33cc34245fda746cdb52171289158e41ef82605bf3cfadaa3292aa6c152c0 public/images/xmu-x.svg
+2fc29b303c93131da5b515dfba4871a6e9e7f627fce5303d0fb0883dae5a918b public/images/xmu-mark.svg
 41bae043bc07528fd94ebd3822c63adaf1b098b60b75bfdb9789d5dcbb865276 src/Service/XmuCounterexample.php
 205228dc5c574c2db689d93d3f5120148830b724af886943001467c85fdc8cdf src/Service/XmuHack.php
 b1957bfd3d77a096a9d345fe84b67d90a0b2da2ad9b9ae5e814efa574637f538 src/Service/XmuHackQueue.php
