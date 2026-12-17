@@ -32,11 +32,11 @@
 
         <div class="two fields" style="margin-top: 15px;">
           <div class="field">
-            <label for="ep-tl">时间限制 (s)</label>
+            <label for="ep-tl">时间限制（s）</label>
             <input id="ep-tl" name="timelimit" type="number" value="{{ problem.timelimit + 0 }}" min="0.01" max="60" step="any" required>
           </div>
           <div class="field">
-            <label for="ep-ml">内存限制 (MB)</label>
+            <label for="ep-ml">内存限制（MB）</label>
             <input id="ep-ml" name="memlimit" type="number" value="{{ memLimitMb }}" min="1" max="2048" step="1" required>
           </div>
         </div>
@@ -47,7 +47,7 @@
         </div>
 
         <details class="field" style="margin-top: 15px;"{% if editableText is not null %} open{% endif %}>
-          <summary style="cursor: pointer; font-weight: bold;">在线重写题面正文（Markdown / 纯文本）</summary>
+          <summary>在线重写题面正文（Markdown / 纯文本）</summary>
           <div style="margin-top: 10px;">
             <input type="hidden" name="statement_format" value="{{ rawType == 'txt' ? 'txt' : 'markdown' }}">
             <div class="field">
@@ -56,7 +56,7 @@
                 <label for="ep-update">保存时覆盖原题面</label>
               </div>
             </div>
-            <textarea class="markdown-edit" name="statement_text" rows="10" placeholder="输入新的 Markdown / 纯文本题面…">{{ editableText ?? '' }}</textarea>
+            <textarea class="markdown-edit" name="statement_text" rows="10" placeholder="输入新的 Markdown / 纯文本题面 …">{{ editableText ?? '' }}</textarea>
           </div>
         </details>
 
@@ -94,7 +94,7 @@
             </tbody>
           </table>
         {% else %}
-          <p style="text-align: center; color: #999; margin: 1rem 0;">暂无测试点。</p>
+          <p style="text-align: center; color: #606a72; margin: 1rem 0;">暂无测试点。</p>
         {% endif %}
       </div>
     </div>

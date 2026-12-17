@@ -17,6 +17,7 @@
 .xjury-home .xmu-judge-notice a { white-space: nowrap; }
 .xjury-schedule { font-variant-numeric: tabular-nums; }
 .xjury-schedule td:first-child { overflow-wrap: anywhere; }
+.xjury-schedule td a:hover { text-decoration: underline; }
 @media (min-width: 992px) {
     .xjury-schedule td:first-child { width: 38%; }
 }
@@ -37,10 +38,12 @@
 .xjury-tools section > a:hover { text-decoration: underline; }
 .xjury-tools section > a:focus-visible,
 .xjury-tools .ui.dropdown:focus-visible,
+.xjury-current .ui.dropdown:focus-visible,
 .xjury-links .ui.dropdown:focus-visible,
 .xjury-links > a:focus-visible,
 .xjury-nav > a:focus-visible,
-.xjury-nav button:focus-visible {
+.xjury-nav button:focus-visible,
+.xjury-nav .dropdown-item:focus-visible {
     outline: 2px solid var(--jury-blue);
     outline-offset: 2px;
     border-radius: .2rem;
@@ -262,6 +265,19 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-content table.data-table tr.highlight > td:first-child { border-left: 3px solid var(--jury-blue); }
 .xjury-content table.data-table td.xjury-name > a:not(.btn) { color: #4183c4; }
 .xjury-content table.data-table td.xjury-name > a:hover { color: #1e70bf; text-decoration: underline; }
+.xjury-content .data-table td > a:has(> .fas:only-child) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: .25rem;
+    text-decoration: none;
+    transition: background-color .12s ease;
+}
+.xjury-content .data-table td > a:has(> .fas:only-child):hover { background: #eaf3fa; }
+.xjury-content .data-table td > a:has(> :is(.fa-trash,.fa-trash-alt):only-child):hover { background: #fdeeee; }
+.xjury-content .data-table td > a:has(> .fas:only-child):focus-visible { outline: 2px solid var(--jury-blue); outline-offset: 1px; }
 .xjury-content .data-table td > a > :is(.fa-edit,.fa-save,.fa-download) { color: #4183c4; }
 .xjury-content .data-table td > a > :is(.fa-trash,.fa-trash-alt) { color: #ac3535; }
 .xjury-content .xjury-form > section > h2 { padding-bottom: .65rem; border-bottom: var(--jury-rule); }
@@ -339,6 +355,15 @@ body:has(.xjury-shell) .modal-footer { background: #f9fafb; border-top: 1px soli
 body:has(.xjury-shell) .modal-body { line-height: 1.6; }
 body:has(.xjury-shell) .modal-dialog { max-width: min(48rem, 94vw); margin-inline: auto; }
 .xjury-page .select2-container, .xjury-page .form-control, .xjury-page .form-select { max-width: 100%; }
+.xjury-form details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #424c55;
+    padding: .35rem 0;
+    transition: color .15s ease;
+}
+.xjury-form details > summary:hover { color: var(--jury-blue); }
+.xjury-form details > summary:focus-visible { outline: 2px solid var(--jury-blue); outline-offset: 2px; border-radius: .2rem; }
 .xjury-form details[open] * { box-sizing: border-box; }
 .xjury-form details[open] .row > * { min-width: 0; }
 .xjury-form .select2-container { width: 100% !important; }

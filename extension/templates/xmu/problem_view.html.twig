@@ -79,7 +79,7 @@
         <div class="card-body">
             {% include 'xmu/partials/statement_content.html.twig' %}
         </div>
-        <div class="card-footer d-flex justify-content-between">
+        <div class="card-footer d-flex flex-wrap justify-content-between gap-2">
             <div>
                 {% if prevProblem and prevProblem.problem.problemstatementType %}
                     <a href="{{ path(problemRoute, isPreview ? {id:contest.cid, pid:prevProblem.probid} : {cid:contest.cid, pid:prevProblem.probid}) }}">← {{ prevProblem.shortname }}. {{ prevProblem.problem.name }}</a>

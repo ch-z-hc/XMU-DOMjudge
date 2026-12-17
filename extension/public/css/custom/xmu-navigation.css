@@ -89,6 +89,8 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-profile > .padding { max-width: 46rem; margin-inline: auto; }
 .xmu-profile .table th { width: 8rem; }
 .xmu-profile .table :is(th, td) { padding-block: .65rem; overflow-wrap: anywhere; }
+#xmu-person-form + .xmu-profile-table { margin-top: 1rem; }
+.xmu-profile-table label.btn:has(input:focus-visible) { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-problem-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
 .xmu-problem-tools .ui.search { width: 20rem; }
 .xmu-problem-tools .ui.search .prompt { transition: border-color .15s ease, box-shadow .15s ease; }
@@ -141,6 +143,14 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-submission-list td { overflow-wrap: anywhere; }
 .xmu-submission-list pre { overflow: auto; }
 .xmu-submission-list .xmu-detail-links { display: flex; flex-wrap: wrap; gap: .45rem; }
+.xmu-submission-list .xmu-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85rem;
+    font-variant-numeric: tabular-nums;
+}
+.xmu-submission-list .xmu-pagination > span { color: #56616b; font-size: .92rem; }
 .xmu-submission-detail pre {
     margin: 0;
     tab-size: 4;
@@ -152,9 +162,12 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     padding: 0;
     margin-right: 7.5rem;
     background: transparent;
+    border: 0;
+    border-radius: 0;
     min-height: 1.6rem;
     max-height: none;
 }
+.xmu-submission-detail .xmu-source pre:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; border-radius: 2px; }
 .xmu-submission-detail .xmu-source .ui.button {
     position: absolute;
     top: 0;
@@ -169,7 +182,10 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     margin-top: 1.5rem;
     padding-bottom: .65rem;
 }
+.xmu-case-tools a[download] { display: inline-flex; align-items: center; gap: .25rem; }
+.xmu-case-tools a[download]:hover { text-decoration: underline; }
 .xmu-case { border-top: 1px solid rgba(34,36,38,.12); }
+.xmu-case:last-of-type { border-bottom: 1px solid rgba(34,36,38,.12); }
 .xmu-case summary {
     box-sizing: border-box;
     display: grid;
@@ -192,9 +208,19 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-case summary .dropdown.icon { transition: transform .15s ease; }
 .xmu-case:not([open]) summary .dropdown.icon { transform: rotate(-90deg); }
 .xmu-case-body { padding: 1rem .5rem; }
-.xmu-case-body .ui.segment { margin: .55rem 0 1.1rem; }
-.xmu-case-body pre { max-height: 15rem; min-height: 1.5rem; }
-.xmu-case-body a[download] { display: inline-block; padding: .25rem .5rem; }
+.xmu-case-body .ui.segment { margin: .55rem 0 1.1rem; padding: .75rem 1rem; background: #fafbfc; box-shadow: none; }
+.xmu-case-body pre { max-height: 15rem; min-height: 1.5rem; line-height: 1.5; }
+.xmu-case-body a[download] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .25rem .45rem;
+    border-radius: .25rem;
+    transition: background-color .15s ease, color .15s ease;
+}
+.xmu-case-body a[download]:hover { background: #eaf3fa; color: #1678c2; }
+.xmu-case-body a[download]:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
+.xmu-case-body a[download] > .download.icon { margin: 0; }
 @media (max-width: 767.98px) {
     .xmu-case summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
     .xmu-case summary span:nth-child(n+3) { color: #596572; font-size: .9rem; }

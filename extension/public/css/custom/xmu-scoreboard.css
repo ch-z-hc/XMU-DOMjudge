@@ -21,10 +21,28 @@
 }
 .xmu-grid > :not(.xmu-attempts) {
     display: block;
+    padding: 0;
     text-align: center;
     font-size: 12px;
     line-height: 26px;
     font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
     border: 1px solid #ced4da;
+    border-radius: 3px;
+    transition: filter .12s ease;
 }
-.xmu-attempts { grid-column: 1 / -1; order: 1; text-align: left; font-size: 12px; }
+.xmu-grid > :is(a, button):hover { filter: brightness(.95); }
+.xmu-grid > :is(a, button):focus-visible { outline: 2px solid #0d6efd; outline-offset: 1px; }
+.xmu-attempts {
+    grid-column: 1 / -1;
+    order: 1;
+    text-align: left;
+    font-size: 12px;
+    margin-top: 2px;
+    padding: .3rem .45rem;
+    color: #495057;
+    background: #f8f9fa;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+}
