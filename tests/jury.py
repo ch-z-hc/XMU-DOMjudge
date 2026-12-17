@@ -13,10 +13,19 @@ def check(page, root, username, password):
     page.fill('#username', username)
     page.fill('#inputPassword', password)
     page.click('button#login')
+    # 在 jQuery 的 ready 回调前采样，检查表格、多选框和开关的初始状态。
+    page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+        window.juryUnstyled = [
+            ...document.querySelectorAll('[data-jury-table]:not(.dataTable)'),
+            ...($.fn.bootstrapToggle ? document.querySelectorAll('input[data-toggle="toggle"]:not(.toggle input)') : []),
+            ...($.fn.select2 ? document.querySelectorAll('.xjury-content select[multiple]:not(.select2-hidden-accessible)') : [])
+        ].map(el => el.id || el.tagName);
+    }, {once: true})""")
 
     def visit(path):
         response = page.goto(root + '/jury' + path)
         assert response.ok, (path, response.status)
+        assert page.evaluate('window.juryUnstyled') == [], path
         assert page.title() and not page.title().endswith((' · 评委后台', ' · XMU Judge')), path
         page.locator('nav.xjury-nav').wait_for()
         page.evaluate('document.fonts.ready')

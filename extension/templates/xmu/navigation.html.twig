@@ -126,6 +126,11 @@
                     <a class="nav-link d-none" id="notify_disable">
                         <span class="btn btn-secondary btn-sm"><i class="fas fa-bell-slash fa-fw"></i> Disable Notifications</span>
                     </a>
+                    <script>
+                        if ('Notification' in window) {
+                            document.getElementById(getCookie('domjudge_notify') == 1 ? 'notify_disable' : 'notify_enable').classList.remove('d-none');
+                        }
+                    </script>
                 </div>
             {% endif %}
 

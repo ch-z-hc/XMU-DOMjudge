@@ -257,6 +257,9 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-content .table:not(.scoreboard) > thead > tr > th { font-size: .97rem; vertical-align: middle; }
 .xjury-content .table > thead.table-light { --bs-table-bg: transparent; }
 .xjury-content .table:not(.scoreboard) > :not(caption) > tr > :is(th,td) { padding-block: .68rem; }
+.xjury-loading [data-jury-table]:not(.dataTable) { visibility: hidden; }
+.xjury-loading :is(select[multiple], input[data-toggle="toggle"]) { visibility: hidden; }
+.xjury-content:is(.xjury-loading, .xjury-editor-loading) .editor { visibility: hidden; }
 .xjury-content .dt-container .dt-layout-row { align-items: center; }
 .xjury-content .dt-container .dt-info { color: var(--jury-muted); }
 .xjury-content table.dataTable.table-striped > tbody > tr:not(.selected) > td { box-shadow: none; }

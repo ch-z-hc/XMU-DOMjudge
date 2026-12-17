@@ -7,6 +7,10 @@
 }
 .xmu-seasons .season-header { margin-bottom: 1rem; }
 .xmu-seasons .season-header h1 { margin: 0; font-size: 1.25rem; }
+/* 等宽字体载入前为标题留出同一行的空间。 */
+@media (max-width: 419.98px) {
+    .xmu-seasons .season-header .season-picker { max-width: 7.3em; white-space: nowrap; }
+}
 .xmu-seasons select.ui.dropdown {
     padding: .48rem .75rem;
     font-weight: 600;

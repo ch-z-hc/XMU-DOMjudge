@@ -114,6 +114,9 @@
       </div>
     </div>
 
+    {% if statement.mode == 'html-inline' %}
+      <script>window.xmuPrepareStatement?.(document.currentScript.parentElement);</script>
+    {% endif %}
     {% if canSubmit and languages is not empty %}
       <div class="row">
         <div class="column">
@@ -172,7 +175,7 @@
             </div>
             <div class="ui center aligned vertical segment" style="padding-bottom: 0;">
               <div id="xmu-submit-error" class="ui negative message" role="alert" hidden></div>
-              <div id="xmu-submit-summary" aria-live="polite"></div>
+              <div id="xmu-submit-summary" aria-live="polite">#{{ problem.probid }} · {{ labels[defaultLang] ?? (languages|filter(lang => lang.langid == defaultLang)|first).name }} · 在线编辑</div>
               <button type="submit" class="ui primary labeled icon button"><i class="ui edit icon"></i>提交</button>
             </div>
           </form>

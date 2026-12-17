@@ -210,7 +210,11 @@ def check(page, root):
         assert matches.all_inner_texts() == before
         search.fill('')
 
+    page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+        window.initialSamples = document.querySelectorAll('.xmu-sample-copy-btn').length;
+    }, {once: true})""")
     visit('/p/' + problem_id)
+    assert page.evaluate('window.initialSamples') == page.locator('.xmu-sample-copy-btn').count()
     assert page.title() == f'#{problem_id}. {title}'
     assert page.locator(f'a[href*="login?problem={problem_id}"]').count()
     data_path = f'/p/{problem_id}/testdata'

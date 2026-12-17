@@ -23,9 +23,9 @@
   {% endif %}
 </header>
 <script>
-    $(function () {
+    if (window.jQuery?.fn.DataTable) {
         $('#xjury-columns').on('change', function () {
-            $('.data-table').DataTable().columns('.xjury-extra').visible(this.checked);
+            $('.data-table.dataTable').DataTable().columns('.xjury-extra').visible(this.checked);
         });
-    });
+    }
 </script>

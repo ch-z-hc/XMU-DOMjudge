@@ -78,6 +78,9 @@
         </div>
         <div class="card-body">
             {% include 'xmu/partials/statement_content.html.twig' %}
+            {% if statement.mode == 'html-inline' %}
+                <script>window.xmuPrepareStatement?.(document.currentScript.parentElement);</script>
+            {% endif %}
         </div>
         <div class="card-footer d-flex flex-wrap justify-content-between gap-2">
             <div>

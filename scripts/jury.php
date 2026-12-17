@@ -52,8 +52,39 @@ TWIG,
                     {% include 'xmu/partials/jury_tools.html.twig' with {compact: true} %}
                 {% endif %}
                 <div class="xjury-content">
+                    <script>
+                        {
+                            const content = document.currentScript.parentElement;
+                            // 保持正文原有的 :first-child 和 :last-child 间距。
+                            document.currentScript.remove();
+                            content.classList.add('xjury-loading');
+                            document.addEventListener('DOMContentLoaded', () => content.classList.remove('xjury-loading'), {once: true});
+                        }
+                    </script>
                     {{ block('messages') }}
                     {{ block('content') }}
+                    <script>
+                        {
+                            const content = document.currentScript.parentElement;
+                            document.currentScript.remove();
+                            document.dispatchEvent(new Event('xmu:jury-content'));
+                            if (window.jQuery?.fn.bootstrapToggle) {
+                                $(content).find('input[data-toggle="toggle"]').not('[data-jury-table] input').bootstrapToggle();
+                            }
+                            if (window.jQuery && content.querySelector('.editor')) {
+                                content.classList.add('xjury-editor-loading');
+                                $(function () {
+                                    const reveal = () => content.classList.remove('xjury-editor-loading');
+                                    if (typeof window.require === 'function') {
+                                        window.require(['vs/editor/editor.main'], reveal, reveal);
+                                    } else {
+                                        reveal();
+                                    }
+                                });
+                            }
+                            content.classList.remove('xjury-loading');
+                        }
+                    </script>
                 </div>
                 {% include 'xmu/partials/jury_footer.html.twig' %}
             </div>
@@ -211,9 +242,17 @@ TWIG,
     'jury/problem_edit' => ['<th>Problem ID</th>' => '<th>题目编号</th>'],
     'jury/contest_edit' => ['<th>Contest ID</th>' => '<th>比赛编号</th>'],
     'jury/jury_macros' => [
+        <<<'TWIG'
+$(function () {
+            $.fn.select2.defaults.set("theme", "bootstrap-5");
+TWIG => <<<'TWIG'
+document.addEventListener('{{ app.request.attributes.get('_route') starts with 'jury_' ? 'xmu:jury-content' : 'DOMContentLoaded' }}', function () {
+            $.fn.select2.defaults.set("theme", "bootstrap-5");
+TWIG,
+        "$(function() {\n            bindColor();" => "document.addEventListener('xmu:jury-content', function() {\n            bindColor();",
         'class="{{ item.cssclass' => 'class="{% if key in [\'name\', \'username\', \'hostname\'] %}xjury-name {% endif %}{{ item.cssclass',
         '<div class="table-wrapper">' => '<div class="table-wrapper table-responsive d-block">',
-        '<table style="width:auto" class="data-table' => '<table style="width:100%" class="data-table',
+        '<table style="width:auto" class="data-table' => '<table style="width:100%" data-jury-table class="data-table',
         '"autoWidth": true,' => '"autoWidth": false,',
         '{% macro table(data, fields, options) %}' => <<<'TWIG'
 {% macro table(data, fields, options) %}
@@ -251,9 +290,22 @@ TWIG,
 }[action.title]|default(action.title) %}title="{{ actionLabel }}" aria-label="{{ actionLabel }}"
 TWIG,
         '"searchPlaceholder": "filter table",' => '"searchPlaceholder": "搜索列表", "emptyTable": "暂无记录", "zeroRecords": "没有匹配的记录",',
+        // 管理列表在每张表输出后立即初始化，避免等待页尾脚本时闪出完整表格。
+        <<<'TWIG'
+$().ready(function () {
+            $('.data-table').DataTable({
+TWIG => <<<'TWIG'
+$('[data-jury-table]:not(.dataTable)').each(function () {
+            if ($.fn.bootstrapToggle) {
+                $(this).find('input[data-toggle="toggle"]').bootstrapToggle();
+            }
+            $(this).DataTable({
+TWIG,
         "{aTargets: ['sortable'], bSortable: true}," => "{aTargets: ['xjury-extra'], bVisible: false},\n                    {aTargets: ['sortable'], bSortable: true},",
     ],
     'jury/import_export' => [
+        "{% endblock %}\n{% block extrafooter %}\n    {{ parent() }}\n    <script>\n        $(document).ready(function() {" =>
+            "<script>\n        document.addEventListener('xmu:jury-content', function() {",
         '<h1>Import and export</h1>' => '<h1>导入与导出</h1>',
         '{{ form(problem_form) }}' => <<<'TWIG'
 {{ form_start(problem_form) }}
@@ -507,6 +559,15 @@ $pages['jury/executable']['<h1>Content</h1>'] = '<h2>脚本内容</h2>';
 $pages['jury/problem_testcases']['<h2>Create new testcase</h2>'] = '<h2>添加测试点</h2>';
 $pages['jury/analysis/problem']['<h1>Problem {{ problem.probid }}: '] = '<h1>题目统计 · ';
 $pages['jury/analysis/contest_overview']['<h1>{{ current_contest.name }}</h1>'] = '<h1>比赛统计 · {{ current_contest.name }}</h1>';
+// 图表下载按钮会改变标题栏高度，与图表容器同时生成。
+$downloadGraphs = "{% include 'jury/analysis/download_graphs.html.twig' %}";
+foreach (['contest_overview', 'team', 'problem'] as $view) {
+    $boundary = "{% endblock %}\n\n{% block extrafooter %}";
+    $pages["jury/analysis/$view"][$boundary] = "$downloadGraphs\n$boundary";
+    $pages["jury/analysis/$view"][$downloadGraphs] = '';
+}
+$pages['jury/analysis/download_graphs']['$(function () {'] = "document.addEventListener('xmu:jury-content', function () {";
+$pages['jury/partials/submission_graph']['$(function () {'] = "document.addEventListener('xmu:jury-content', function () {";
 $pages['jury/rejudging'] = [
     '<h1>Rejudging r{{ rejudging.rejudgingid }} {% if not rejudging.valid %}(canceled){% endif %}</h1>' =>
         '<h1>重判 #{{ rejudging.rejudgingid }} {% if not rejudging.valid %}（已取消）{% endif %}</h1>',
@@ -525,6 +586,11 @@ foreach (['contest' => '<table class="table table-sm table-striped">', 'team' =>
     }
     $pages[$view] = [$prefix => "{% include 'xmu/partials/jury_{$kind}_fields.html.twig' %}\n"];
 }
+// 在正文解析完成时同步设置联动字段，避免刷新时先显示全部选项。
+foreach (['partials/team_form', 'partials/contest_form', 'partials/language_form', 'config'] as $form) {
+    $pages["jury/$form"]['$(function () {'] = "document.addEventListener('xmu:jury-content', function () {";
+}
+$pages['jury/config']["{% endblock %}\n\n{% block extrafooter %}\n    <script>"] = '<script>';
 $pages['jury/partials/contest_form'] += [
     '</table>' . "\n\n" . '<script type="text/html" data-prototype>' =>
         '</table></div></section>' . "\n" . '<script type="text/html" data-prototype>',

@@ -23,6 +23,14 @@ window.addEventListener('pageshow', event => {
     location.replace(location.pathname + location.search);
 });
 window.addEventListener('pagehide', event => {
+    // DOMjudge 首次启用自动刷新时写入 42，离开页面前保存实际滚动位置。
+    if (window.refreshEnabled && document.querySelector('.xjury-page')) {
+        try {
+            if (localStorage.getItem('lastUrl') === location.href) {
+                localStorage.setItem('scrollTop', String(window.scrollY));
+            }
+        } catch { /* 浏览器禁用存储时继续使用原生滚动恢复。 */ }
+    }
     if (event.persisted && document.querySelector('.xmu-navigation, #loginform')) {
         document.body.style.visibility = 'hidden';
     }

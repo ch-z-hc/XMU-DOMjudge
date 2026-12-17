@@ -218,7 +218,10 @@
             document.addEventListener('visibilitychange', refreshClock);
             window.addEventListener('online', refreshClock);
         }
+    });
 
+    // 题面解析完成就排版，避免先绘制未拆分的样例表格和公式。
+    window.xmuPrepareStatement = root => {
         function addCopyButton(heading, pre) {
             const inner = document.createElement('div');
             inner.className = 'xmu-sample-th-inner';
@@ -251,7 +254,7 @@
         }
 
         // YbtOJ 题目详情页：按顶层 <h2> 拆分为原版多卡片结构，并按 ybtoj utility.js 将样例表格转为 <h4> + ui existing segment。
-        const splitContainer = document.querySelector('[data-xmu-ybtoj-split]');
+        const splitContainer = root.querySelector('[data-xmu-ybtoj-split]');
         const hostRow = splitContainer?.closest('[data-xmu-ybtoj-section-host]');
         if (splitContainer && hostRow && hostRow.parentNode) {
             const convertYbtOjBlocks = root => {
@@ -353,11 +356,11 @@
         }
 
         if (typeof window.xmuRenderMath === 'function') {
-            document.querySelectorAll('.xmu-statement-body').forEach(el => window.xmuRenderMath(el));
+            root.querySelectorAll('.xmu-statement-body').forEach(el => window.xmuRenderMath(el));
         }
 
         // 题面样例表格：每个含 <pre> 的样例列添加简洁的「复制」按钮。
-        document.querySelectorAll('[data-xmu-statement] table').forEach(table => {
+        root.querySelectorAll('[data-xmu-statement] table').forEach(table => {
             const headers = [...table.querySelectorAll('thead tr:first-child th')];
             const cells = [...table.querySelectorAll('tbody tr:first-child td')];
             if (!headers.length || headers.length !== cells.length) return;
@@ -366,7 +369,9 @@
                 if (pre) addCopyButton(th, pre);
             });
         });
+    };
 
+    document.addEventListener('DOMContentLoaded', () => {
         // 比赛列表：分组筛选（All / Individual / Team）与实时过滤（兼容 ybtoj 单表和分节两种布局）。
         const contestRoot = document.querySelector('.xmu-contests');
         if (contestRoot) {
