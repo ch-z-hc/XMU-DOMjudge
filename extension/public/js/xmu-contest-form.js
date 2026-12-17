@@ -15,7 +15,7 @@ function initContestForm(editor) {
     const iso = day => day.toISOString().slice(0, 10);
     const parse = value => new Date(value + 'T00:00:00Z');
     const today = () => iso(new Date(Date.now() + 8 * 3600000));
-    const monthTitle = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+    const monthTitle = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', timeZone: 'UTC' });
     const formatDate = value => value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
     const formatTime = value => value.replace(/^(\d{1,2}):?(\d{2})$/, (_, h, m) => h.padStart(2, '0') + ':' + m);
 
@@ -143,7 +143,8 @@ function initProblemOrder(select) {
     if (!dropdown) return;
     const labels = () => Array.from(dropdown.querySelectorAll(':scope > .label[data-value]'));
     function renumber() {
-        labels().forEach((label, index) => {
+        const list = labels();
+        list.forEach((label, index) => {
             let number = index + 1, prefix = '';
             while (number) {
                 number--;
@@ -151,23 +152,29 @@ function initProblemOrder(select) {
                 number = Math.floor(number / 26);
             }
             label.dataset.letter = prefix;
-            if (label.querySelector('button')) return;
-            for (const direction of [-1, 1]) {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.textContent = direction < 0 ? '←' : '→';
-                button.setAttribute('aria-label', (direction < 0 ? '前移' : '后移') + ' #' + label.dataset.value);
-                button.addEventListener('click', event => {
-                    event.stopPropagation();
-                    const items = labels();
-                    const neighbor = items[items.indexOf(label) + direction];
-                    if (!neighbor) return;
-                    if (direction < 0) neighbor.before(label);
-                    else neighbor.after(label);
-                    button.focus();
-                });
-                label.querySelector('.delete').before(button);
+            if (!label.querySelector('button')) {
+                for (const direction of [-1, 1]) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.dataset.dir = String(direction);
+                    button.textContent = direction < 0 ? '←' : '→';
+                    button.setAttribute('aria-label', (direction < 0 ? '前移' : '后移') + ' #' + label.dataset.value);
+                    button.addEventListener('click', event => {
+                        event.stopPropagation();
+                        const items = labels();
+                        const neighbor = items[items.indexOf(label) + direction];
+                        if (!neighbor) return;
+                        if (direction < 0) neighbor.before(label);
+                        else neighbor.after(label);
+                        button.focus();
+                    });
+                    label.querySelector('.delete').before(button);
+                }
             }
+            const prevBtn = label.querySelector('button[data-dir="-1"]');
+            const nextBtn = label.querySelector('button[data-dir="1"]');
+            if (prevBtn) prevBtn.disabled = index === 0;
+            if (nextBtn) nextBtn.disabled = index === list.length - 1;
         });
     }
     new MutationObserver(renumber).observe(dropdown, {childList: true});

@@ -18,13 +18,26 @@
 .contest-duration { position: relative; }
 #contest-unit { position: absolute; right: .65rem; top: 50%; transform: translateY(-50%); color: #6c757d; pointer-events: none; }
 .xmu-duration-presets { display: flex; gap: .35rem; margin-top: .35rem; }
-#contest-calendar { padding: .6rem; margin-top: .6rem; border: 1px solid rgba(34, 36, 38, .15); border-radius: .2857rem; text-align: center; background: #fff; }
-.calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: .3rem; }
-.calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+#contest-calendar {
+    padding: .75rem;
+    margin-top: .6rem;
+    max-width: 20rem;
+    border: 1px solid rgba(34, 36, 38, .15);
+    border-radius: .2857rem;
+    box-shadow: 0 2px 8px rgba(34, 36, 38, .08);
+    text-align: center;
+    background: #fff;
+    font-variant-numeric: tabular-nums;
+}
+.calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+.calendar-nav button { width: 2rem; font-weight: 600; color: #424c55; }
+.calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.calendar-days[aria-hidden="true"] span { font-size: .82rem; font-weight: 600; color: #606a72; padding-bottom: .3rem; }
 #contest-calendar button { border: 0; background: transparent; min-height: 2rem; cursor: pointer; border-radius: 3px; transition: background-color .12s ease; }
 #contest-calendar button:hover:not([aria-pressed="true"]) { background: #eef5fb; }
 #contest-calendar button:focus-visible { outline: 2px solid #2185d0; outline-offset: 1px; }
-#contest-calendar button[aria-pressed="true"] { background: #2185d0; color: #fff; border-radius: 3px; }
+#contest-calendar button[aria-current="date"]:not([aria-pressed="true"]) { font-weight: 700; color: #1678c2; box-shadow: inset 0 0 0 1px #85b7d9; }
+#contest-calendar button[aria-pressed="true"] { background: #2185d0; color: #fff; font-weight: 600; border-radius: 3px; }
 
 .xmu-contest-form .dropdown .label[data-letter]::before {
     content: attr(data-letter) " · ";
@@ -39,8 +52,11 @@
     color: #244c72;
     border-radius: 2px;
     cursor: pointer;
+    transition: background-color .12s ease, opacity .12s ease;
 }
-.xmu-contest-form .dropdown .label button:hover { background: #fff; }
+.xmu-contest-form .dropdown .label button:hover:not(:disabled) { background: #fff; }
+.xmu-contest-form .dropdown .label button:focus-visible { outline: 2px solid #2185d0; outline-offset: 1px; }
+.xmu-contest-form .dropdown .label button:disabled { opacity: .35; cursor: default; pointer-events: none; }
 .xmu-contest-check { margin-top: 1.6rem; overflow-wrap: anywhere; }
 .xmu-contest-check .xmu-check-error { color: #b22727; }
 .xmu-contest-check > label { display: inline-block; margin-top: .85rem; cursor: pointer; }

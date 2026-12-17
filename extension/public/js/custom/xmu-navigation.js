@@ -56,7 +56,12 @@ document.addEventListener('change', event => {
     viewer.querySelectorAll('pre').forEach((pre, index) => {
         pre.hidden = index !== select.selectedIndex;
     });
-    viewer.querySelector('[data-copy-source] span').textContent = '复制';
+    const copyBtn = viewer.querySelector('[data-copy-source]');
+    if (copyBtn) {
+        clearTimeout(copyBtn._copyTimer);
+        copyBtn.classList.remove('is-copied');
+        copyBtn.querySelector('span').textContent = '复制';
+    }
 });
 
 document.addEventListener('click', async event => {
@@ -74,8 +79,11 @@ document.addEventListener('click', async event => {
         try { copied = document.execCommand('copy'); } catch { /* 保留选区供手动复制。 */ }
         if (copied) window.getSelection()?.removeAllRanges();
     }
+    clearTimeout(button._copyTimer);
+    button.classList.toggle('is-copied', copied);
     label.textContent = copied ? '已复制' : '已选中，请复制';
-    window.setTimeout(() => {
+    button._copyTimer = window.setTimeout(() => {
+        button.classList.remove('is-copied');
         label.textContent = button.closest('.xmu-submission-detail') ? '复制代码' : '复制';
     }, 1800);
 });

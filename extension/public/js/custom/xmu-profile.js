@@ -54,6 +54,7 @@
         }
         const buttons = new Set(form.querySelectorAll('button'));
         if (event.submitter) buttons.add(event.submitter);
+        form.setAttribute('aria-busy', 'true');
         buttons.forEach(button => button.disabled = true);
         try {
             const result = await fetch(form.action, {
@@ -68,6 +69,7 @@
         } catch {
             error.textContent = '保存失败，请刷新后重试。';
         } finally {
+            form.removeAttribute('aria-busy');
             buttons.forEach(button => button.disabled = false);
         }
     });

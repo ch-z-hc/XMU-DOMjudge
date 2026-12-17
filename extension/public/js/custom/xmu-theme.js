@@ -240,7 +240,8 @@
                     if (copied) window.getSelection().removeAllRanges();
                     btn.textContent = copied ? '已复制' : '已选中，请复制';
                 }
-                window.setTimeout(() => {
+                clearTimeout(btn._copyTimer);
+                btn._copyTimer = window.setTimeout(() => {
                     btn.classList.remove('is-copied');
                     btn.textContent = '复制';
                 }, 1600);
