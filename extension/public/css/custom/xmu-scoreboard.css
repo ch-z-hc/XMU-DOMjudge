@@ -1,4 +1,5 @@
 /* Native DOMjudge style_domjudge.css handles all scoreboard styling. Only XMU-specific upsolve & mobile grid helpers live here. */
+.scoreboard { font-variant-numeric: tabular-nums; }
 .scoreboard .scoreheader th { padding-left: .45rem; padding-right: .45rem; }
 .scoreboard td:has(.submcorrect) { white-space: nowrap; padding-left: .35rem; padding-right: .35rem; }
 .score_upsolved { background: #e4dcff; color: #3b0764; }
@@ -13,6 +14,9 @@
     height: 100%;
     min-height: 40px;
 }
+.xmu-board td.score_cell > a > div { transition: filter .12s ease; }
+.xmu-board td.score_cell > a:hover > div { filter: brightness(.95); }
+.xmu-board td.score_cell > a:focus-visible { display: block; outline: 2px solid #0d6efd; outline-offset: -2px; }
 .xmu-grid {
     display: grid;
     grid-template-columns: repeat(clamp(1, var(--problem-count), 10), minmax(0, 1fr));

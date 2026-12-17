@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'public/menu.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<main class="ui main container xmu-error-page" lang="zh-CN">
+  <div class="padding">
+    <div class="ui segment xmu-error-card">
+      <div class="xmu-error-code">{{ status_code }}</div>
+      <h1 class="ui header">无权访问</h1>
+      <p class="xmu-error-desc">当前账号没有权限查看此页面或执行该操作。</p>
+      {% if exception.message is defined and exception.message %}
+        <div class="ui message xmu-error-detail"><code>{{ exception.message }}</code></div>
+      {% endif %}
+      <div class="xmu-error-actions">
+        <a class="ui primary button" href="{{ path('xmu_contests') }}">返回比赛列表</a>
+        {% if not is_granted('IS_AUTHENTICATED_FULLY') %}
+          <a class="ui button" href="{{ path('login', {contests: 1}) }}">登录账号</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}
