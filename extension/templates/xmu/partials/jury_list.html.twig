@@ -5,16 +5,20 @@
     jury_users: ['登录账号', 'jury_user_add', '新建账号']
 } %}
 {% set page = routes[app.request.attributes.get('_route')] %}
-<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-  <div class="d-flex flex-wrap align-items-center gap-3">
+<header class="xjury-list-header">
+  <div class="xjury-list-title">
     <h1 class="my-0">{{ page[0] }}</h1>
+  </div>
+  <div class="xjury-list-filters">
+    <input class="form-control form-control-sm" id="xjury-search" type="search" autocomplete="off"
+           placeholder="搜索{{ page[0]|replace({'管理':''}) }}" aria-label="搜索{{ page[0]|replace({'管理':''}) }}">
     <div class="form-check mb-0">
       <input class="form-check-input" type="checkbox" id="xjury-columns" autocomplete="off">
       <label class="form-check-label" for="xjury-columns">显示全部列</label>
     </div>
   </div>
   {% if is_granted('ROLE_ADMIN') %}
-    <div class="d-flex flex-wrap gap-2">
+    <div class="xjury-list-actions">
       {{ button(path(page[1]), page[2], 'primary', 'plus') }}
       {% if page[3] is defined %}
         {{ button(path('jury_import_export', {_fragment: page[3]}), page[4], 'secondary', 'upload') }}
@@ -23,9 +27,52 @@
   {% endif %}
 </header>
 <script>
+    // 本场和其他题目共用搜索与列设置。筛选栏留在表格的横向滚动区外。
     if (window.jQuery?.fn.DataTable) {
-        $('#xjury-columns').on('change', function () {
-            $('.data-table.dataTable').DataTable().columns('.xjury-extra').visible(this.checked);
-        });
+        document.addEventListener('xmu:jury-content', () => {
+            const tables = $('[data-jury-table].dataTable').DataTable();
+            const search = document.getElementById('xjury-search');
+            search.addEventListener('input', () => tables.search(search.value).draw());
+            const columns = document.getElementById('xjury-columns');
+            const compact = matchMedia('(max-width: 767.98px)');
+            function updateColumns() {
+                tables.columns('.xjury-extra').visible(columns.checked, false);
+                tables.columns('.xjury-wide-field').visible(columns.checked || !compact.matches, false);
+                tables.columns.adjust();
+            }
+            columns.addEventListener('change', updateColumns);
+            compact.addEventListener('change', updateColumns);
+            if (search.value) tables.search(search.value).draw();
+
+            const remove = document.getElementById('delete-selected-button');
+            if (!remove) return;
+            // DOMjudge 只对当前在表中的记录执行批量操作。筛选后同步全选框和删除按钮。
+            function updateSelection() {
+                let count = 0;
+                tables.every(function () {
+                    const table = this.table().node();
+                    const all = table.querySelector('.select-all');
+                    if (!all) return;
+                    const boxes = table.querySelectorAll('tbody input[name="ids[]"]');
+                    const selected = table.querySelectorAll('tbody input[name="ids[]"]:checked').length;
+                    all.disabled = !boxes.length;
+                    all.checked = selected > 0 && selected === boxes.length;
+                    all.indeterminate = selected > 0 && !all.checked;
+                    count += selected;
+                });
+                remove.disabled = count === 0;
+                remove.querySelector('span').textContent = count ? '（' + count + '）' : '';
+            }
+            tables.on('draw', function () {
+                // 不让搜索已排除的选项在清空条件后悄悄恢复。
+                if (!remove.disabled) {
+                    $(this).DataTable().rows({search: 'removed'}).nodes().to$()
+                        .find('input[name="ids[]"]:checked').prop('checked', false);
+                }
+                updateSelection();
+            });
+            $(document).on('change', '[data-jury-table] input[type=checkbox]', () => queueMicrotask(updateSelection));
+            updateSelection();
+        }, {once: true});
     }
 </script>

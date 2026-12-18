@@ -5,6 +5,59 @@ from getpass import getpass
 from playwright.sync_api import sync_playwright
 
 
+def check_list(page, path):
+    search = page.locator('#xjury-search')
+    columns = page.locator('#xjury-columns')
+    tables = page.locator('[data-jury-table]')
+    assert search.is_visible() and not page.locator('.table-wrapper .dt-search').count(), path
+    assert tables.locator('tbody input[name="ids[]"]').evaluate_all("""boxes => boxes.every(box =>
+        box.labels.length && !box.closest('a'))"""), path
+    assert tables.locator('tbody tr:has(.xjury-name)').evaluate_all("""rows => rows.every(row =>
+        row.querySelector('.xjury-name a[href]:not([tabindex="-1"])'))"""), path
+    assert tables.locator('a[aria-label="查看题面"] i').evaluate_all("""icons => icons.every(icon =>
+        getComputedStyle(icon, '::before').content !== 'none')"""), path
+
+    # 窄屏只收起次要列。即使横向滚动完整的表格，搜索框仍留在原处。
+    page.set_viewport_size({'width': 320, 'height': 820})
+    wide = tables.locator('thead .xjury-wide-field').first
+    wide.wait_for(state='detached')
+    columns.press('Space')
+    assert tables.locator('thead .xjury-extra').count(), path
+    assert page.evaluate("""() => {
+        const input = document.getElementById('xjury-search');
+        const left = input.getBoundingClientRect().left;
+        for (const box of document.querySelectorAll('.table-wrapper')) {
+            box.scrollLeft = box.scrollWidth;
+            if (input.getBoundingClientRect().left !== left) return false;
+            box.scrollLeft = 0;
+        }
+        return document.documentElement.scrollWidth <= innerWidth;
+    }"""), path
+    columns.press('Space')
+    assert not tables.locator('thead .xjury-extra, thead .xjury-wide-field').count(), path
+
+    # 只变更本页的勾选状态，不触发删除或提交。
+    table = page.locator('[data-jury-table]:has(tbody input[name="ids[]"])').first
+    remove = page.locator('#delete-selected-button')
+    if table.count():
+        rows = table.locator('tbody input[name="ids[]"]')
+        select_all = table.locator('.select-all')
+        assert remove.is_hidden(), path
+        rows.first.press('Space')
+        assert remove.is_visible() and '（1）' in remove.inner_text(), path
+        assert select_all.evaluate('box => box.indeterminate') == (rows.count() > 1), path
+        select_all.check()
+        assert tables.locator('tbody input:checked[name="ids[]"]').count() == rows.count(), path
+
+    search.fill('xmu-no-such-record-5acbdb07')
+    assert tables.locator('tbody .dt-empty').count() == tables.count(), path
+    assert not tables.locator('.select-all:enabled').count() and remove.is_hidden(), path
+    search.press('Escape')
+    assert not search.input_value() and not tables.locator('tbody input:checked[name="ids[]"]').count(), path
+    page.set_viewport_size({'width': 1920, 'height': 1080})
+    wide.wait_for()
+
+
 def check(page, root, username, password):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -108,6 +161,7 @@ def check(page, root, username, password):
         assert headers.count() > before, path
         page.locator('#xjury-columns').uncheck()
         assert headers.count() == before, path
+        check_list(page, path)
 
     visit('/contests')
     contest = page.locator('a[href^="/jury/contests/"]').evaluate_all(

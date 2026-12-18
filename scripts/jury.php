@@ -143,6 +143,7 @@ TWIG,
         "'Lock', 'secondary'" => "'锁定比赛', 'secondary'",
         "'Judge remaining testcases'" => "'评测剩余测试点'",
         "'Heat up judgehosts with contest data'" => "'预加载比赛数据'",
+        'fa-file-{{ problem.problem.problemstatementType }}' => "fa-file-{{ problem.problem.problemstatementType == 'html' ? 'alt' : problem.problem.problemstatementType }}",
         'title="view problem statement"' => 'title="查看题面" aria-label="查看题面"',
         'title="Unlink problem from contest"' => 'title="移出比赛" aria-label="移出比赛"',
         'title="Judge remaining testcases"' => 'title="评测剩余测试点" aria-label="评测剩余测试点"',
@@ -164,7 +165,14 @@ TWIG,
     'jury/problems' => [
         '{% if current_contest %}' => "$list\n    {% if current_contest %}",
         '<h1>Problems in contest {{ current_contest.name }}</h1>' => '<h2 class="h5">{{ current_contest.name }}</h2>',
-        '<h1>Problems in other contests</h1>' => "<h2 class=\"h5\">{{ current_contest ? '其他题目' : '全部题目' }}</h2>",
+        '<h1>Problems in other contests</h1>' => "{% if current_contest %}<h2 class=\"h5\">其他题目</h2>{% endif %}",
+        '{{ macros.table(problems_other, table_fields) }}' =>
+            "{{ macros.table(problems_other, table_fields|filter((column, key) => key != 'badges')) }}",
+        "{'entities': problems_current}" => "{'entities': problems_current ?: problems_other}",
+        '{% if problems_other is not empty %}' => <<<'TWIG'
+{% if not current_contest and not problems_other %}<p class="nodata">暂无题目</p>{% endif %}
+    {% if problems_other is not empty %}
+TWIG,
         'There are no problems in this contest.' => '本场比赛还没有题目。',
         "{{ button(path('jury_problem_add'), 'Add new problem', 'primary', 'plus') }}" => '',
         "{{ button(path('jury_import_export', {'_fragment':'problemarchive'}), 'Import problem', 'primary', 'upload') }}" => '',
@@ -180,7 +188,7 @@ TWIG,
         "{{ button(path('jury_import_export', {'_fragment':'teams'}), 'Import teams', 'primary', 'upload') }}" => '',
     ],
     'jury/partials/_delete_button' => [
-        ' Delete selected</button>' => ' 删除所选</button>',
+        ' Delete selected</button>' => ' 删除所选<span aria-live="polite"></span></button>',
     ],
     'jury/partials/rejudge_form' => ['<i class="fas fa-sync"></i> Rejudge' => '<i class="fas fa-sync"></i> 重判'],
     'jury/partials/submission_list' => [
@@ -284,23 +292,48 @@ document.addEventListener('{{ app.request.attributes.get('_route') starts with '
             $.fn.select2.defaults.set("theme", "bootstrap-5");
 TWIG,
         "$(function() {\n            bindColor();" => "document.addEventListener('xmu:jury-content', function() {\n            bindColor();",
-        'class="{{ item.cssclass' => 'class="{% if key in [\'name\', \'username\', \'hostname\'] %}xjury-name {% endif %}{{ item.cssclass',
+        // 复选框不能嵌在详情链接里。其余列保留整行点击，键盘只需经过一次相同的链接。
+        '{%- if item.link is defined %}<a' => <<<'TWIG'
+{%- set rowLink = row.link is defined and key != 'checkbox' and item.toggle_partial is not defined %}
+                            {%- if item.link is defined %}<a
+TWIG,
+        '{%- elseif row.link is defined and not item.toggle_partial is defined %}<a href="{{ row.link }}">' => <<<'TWIG'
+{% elseif rowLink %}<a href="{{ row.link }}"{% if extra and key != primary %} tabindex="-1"{% endif %}>
+TWIG,
+        '(row.link is defined and not item.toggle_partial is defined)' => 'rowLink',
+        '{% if item.toggle_partial is defined %}' => <<<'TWIG'
+{% if key == 'checkbox' and item.value|default('') %}
+                                <label class="xjury-select"><span class="visually-hidden">选择 {{ row.data[primary].value|default('记录') }}</span>{{ item.value|raw }}</label>
+                            {% elseif item.toggle_partial is defined %}
+TWIG,
+        '{{- column.title|raw -}}' => <<<'TWIG'
+{% if key == 'checkbox' %}<label class="xjury-select" title="全选当前列表"><input type="checkbox" class="select-all" aria-label="全选当前列表"></label>{% else %}{{- column.title|raw -}}{% endif %}
+TWIG,
+        'class="{{ item.cssclass' => 'class="{% if key in [\'name\', \'effective_name\', \'username\', \'hostname\'] %}xjury-name {% elseif extra and key in [\'category\', \'user_roles\', \'team\'] %}xjury-info {% endif %}{{ item.cssclass',
         '<div class="table-wrapper">' => '<div class="table-wrapper table-responsive d-block">',
         '<table style="width:auto" class="data-table' => '<table style="width:100%" data-jury-table class="data-table',
         '"autoWidth": true,' => '"autoWidth": false,',
         '{% macro table(data, fields, options) %}' => <<<'TWIG'
 {% macro table(data, fields, options) %}
+    {% set route = app.request.attributes.get('_route') %}
+    {% set primary = {jury_users: 'username', jury_teams: 'effective_name'}[route]|default('name') %}
     {% set extra = {
-        jury_contests: ['externalid', 'scoreboard_type', 'activatetime', 'process_balloons', 'medals_enabled'],
+        jury_contests: ['externalid', 'shortname', 'scoreboard_type', 'activatetime', 'process_balloons', 'medals_enabled'],
         jury_problems: ['externalid', 'num_contests', 'outputlimit', 'type'],
-        jury_teams: ['externalid', 'num_contests', 'ip_address', 'location'],
-        jury_users: ['externalid', 'email', 'ip_address', 'last_ip_address']
-    }[app.request.attributes.get('_route')]|default([]) %}
+        jury_teams: ['externalid', 'label', 'num_contests', 'ip_address', 'location'],
+        jury_users: ['externalid', 'teamid', 'email', 'ip_address', 'last_ip_address']
+    }[route]|default([]) %}
+    {% set wide = {
+        jury_contests: ['cid', 'endtime', 'public', 'num_teams', 'num_problems'],
+        jury_problems: ['timelimit', 'memlimit', 'num_testcases']|merge(fields.badges is defined ? ['probid'] : []),
+        jury_teams: ['teamid', 'affiliation', 'status', 'stats'],
+        jury_users: ['name', 'team', 'status']
+    }[route]|default([]) %}
     {% set headings = {
         'CID':'编号', 'external ID':'外部 ID', 'shortname':'简称', 'name':'名称', 'scoreboard type':'赛制', 'activate':'开放',
         'start':'开赛', 'end':'结束', 'process balloons?':'气球', 'medals?':'奖牌', 'public?':'公开',
         '# teams':'参赛数', '# problems':'题数', 'label':'编号', 'category':'组别', 'affiliation':'学校',
-        '# contests':'比赛数', 'last IP':'上次登录 IP', 'location':'座位', 'stats':'统计', 'username':'登录名',
+        '# contests':'比赛数', 'autologin IP':'自动登录 IP', 'last IP':'上次登录 IP', 'location':'座位', 'stats':'统计', 'username':'登录名',
         'email':'邮箱', 'roles':'角色', 'team':'选手或队伍', 'time limit':'时限', 'memory limit':'内存限制',
         'output limit':'输出限制', '# test cases':'测试点', 'type':'类型', 'enabled':'启用', 'status':'状态',
         'hostname':'主机名', 'last judging':'最近评测', 'language':'语言', 'time':'时间', 'problem':'题目',
@@ -309,13 +342,20 @@ TWIG,
     } %}
 TWIG,
         '{%- if column.sort is defined and column.sort %}sortable{%- endif %}' =>
-            "{% if key in extra %}xjury-extra {% endif %}{% if key == 'timelimit' %}text-end {% endif %}{% if column.sort is defined and column.sort %}sortable{% endif %}",
-        '{{- column.title|nl2br -}}' => "{{- key == 'badges' ? '题号' : headings[column.title]|default(column.title)|nl2br -}}",
+            "{% if key in extra %}xjury-extra {% elseif key in wide %}xjury-wide-field {% endif %}{% if key == 'timelimit' %}text-end {% endif %}{% if column.sort is defined and column.sort %}sortable{% endif %}",
+        '{{- column.title|nl2br -}}' => <<<'TWIG'
+{% if key == 'badges' %}题号
+                        {%- elseif extra and key == 'status' %}状态
+                        {%- elseif route == 'jury_users' and key == 'teamid' %}队伍 ID
+                        {%- else %}{{- headings[column.title]|default(column.title)|nl2br -}}{% endif %}
+TWIG,
         '{% elseif key == "country" %}' => <<<'TWIG'
-{% elseif app.request.attributes.get('_route') == 'jury_languages' and key == 'entrypoint' %}
+{% elseif key == 'num_teams' and item.value == 'all' %}
+                                全部
+                            {% elseif route == 'jury_languages' and key == 'entrypoint' %}
                                 {{- item.value == 'yes' ? '需要' : '无需指定' -}}
-                            {% elseif app.request.attributes.get('_route') == 'jury_contests' and key in ['activatetime', 'starttime', 'endtime'] and item.sortvalue is not null and item.value matches '/^[0-9]{1,2}:[0-9]{2}/' %}
-                                {{- item.title|slice(0, 10) }} {{ item.value -}}
+                            {% elseif route == 'jury_contests' and key in ['activatetime', 'starttime', 'endtime'] and item.sortvalue is not null and item.value matches '/^[0-9]{1,2}:[0-9]{2}/' %}
+                                <time><span>{{ item.title|slice(0, 10) }}</span> {{ item.value }}</time>
                             {% elseif key == "country" %}
 TWIG,
         'title="{{ action.title }}"' => <<<'TWIG'
@@ -323,10 +363,20 @@ TWIG,
     'edit this contest':'编辑比赛', 'delete this contest':'删除比赛', 'edit this team':'编辑参赛者',
     'delete this team':'删除参赛者', 'send clarification to this team':'发送消息', 'edit this user':'编辑账号',
     'delete this user':'删除账号', 'view problem statement':'查看题面', 'export problem as zip-file':'导出题包',
-    'edit this problem':'编辑题目', 'delete this problem':'删除题目'
+    'edit this problem':'编辑题目', 'delete this problem':'删除题目',
+    'delete this problem - problem belongs to a locked contest':'题目属于已锁定的比赛，无法删除',
+    'view contest problemset document':'查看比赛题面'
 }[action.title]|default(action.title) %}title="{{ actionLabel }}" aria-label="{{ actionLabel }}"
 TWIG,
-        '"searchPlaceholder": "filter table",' => '"searchPlaceholder": "搜索列表", "emptyTable": "暂无记录", "zeroRecords": "没有匹配的记录",',
+        'fa-{{ action.icon }}' => "fa-{{ action.icon == 'file-html' ? 'file-alt' : action.icon }}",
+        '"paging": false,' => <<<'TWIG'
+"paging": false,
+                {% if extra %}"layout": {"topStart": null, "topEnd": null, "bottomStart": null, "bottomEnd": null},{% endif %}
+TWIG,
+        '"searchPlaceholder": "filter table",' => <<<'TWIG'
+"searchPlaceholder": "搜索列表", "emptyTable": "暂无记录", "zeroRecords": "没有匹配的记录",
+                    "aria": {"orderable": "，排序", "orderableReverse": "，反向排序", "orderableRemove": "，取消排序"},
+TWIG,
         // 管理列表在每张表输出后立即初始化，避免等待页尾脚本时闪出完整表格。
         <<<'TWIG'
 $().ready(function () {
@@ -338,7 +388,8 @@ $('[data-jury-table]:not(.dataTable)').each(function () {
             }
             $(this).DataTable({
 TWIG,
-        "{aTargets: ['sortable'], bSortable: true}," => "{aTargets: ['xjury-extra'], bVisible: false},\n                    {aTargets: ['sortable'], bSortable: true},",
+        "{aTargets: ['sortable'], bSortable: true}," => "{aTargets: ['xjury-extra'], bVisible: false},\n                    {% if wide %}{aTargets: ['xjury-wide-field'], bVisible: !matchMedia('(max-width: 767.98px)').matches || $('#xjury-columns').is(':checked')},{% endif %}
+                    {aTargets: ['sortable'], bSortable: true},",
     ],
     'jury/import_export' => [
         "{% endblock %}\n{% block extrafooter %}\n    {{ parent() }}\n    <script>\n        $(document).ready(function() {" =>

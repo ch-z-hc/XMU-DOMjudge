@@ -362,6 +362,72 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-loading [data-jury-table]:not(.dataTable) { visibility: hidden; }
 .xjury-loading :is(select[multiple], input[data-toggle="toggle"]) { visibility: hidden; }
 .xjury-content:is(.xjury-loading, .xjury-editor-loading) .editor { visibility: hidden; }
+/* 标题只包含页面入口和创建操作。搜索和列选择不随宽表横向滚动。 */
+.xjury-list-header, .xjury-list-title, .xjury-list-actions, .xjury-list-filters {
+    display: flex;
+    align-items: center;
+    gap: .7rem 1rem;
+}
+.xjury-list-header, .xjury-list-title { flex-wrap: wrap; }
+.xjury-list-header { justify-content: space-between; margin-bottom: 1rem; }
+.xjury-list-header ~ h2.h5 { margin-block: 1rem .35rem; color: #394858; font-size: 1.08rem; font-weight: 600; }
+.xjury-list-actions { gap: .5rem; }
+.xjury-list-filters { margin-left: auto; }
+.xjury-list-filters .form-control { width: 16rem; }
+.xjury-list-filters .form-check { white-space: nowrap; }
+.xjury-list-filters .form-check > *, .xjury-content .xjury-select, .xjury-content [data-jury-table] input[type=checkbox] {
+    cursor: pointer;
+}
+.xjury-content .xjury-select { display: inline-grid; place-items: center; min-width: 1.55rem; min-height: 1.8rem; }
+.xjury-content .xjury-select input, .xjury-content input.select-all { accent-color: var(--jury-blue); }
+.xjury-content th:has(input.select-all) { text-align: center; }
+.xjury-content:not(.xjury-loading):not(:has([data-jury-table])) .xjury-list-filters,
+.xjury-content:not(.xjury-loading):not(:has([data-jury-table].dataTable)) #xjury-search,
+.xjury-list-header ~ p #delete-selected-button:disabled { display: none; }
+.xjury-list-header ~ p:has(#delete-selected-button) { display: flex; flex-wrap: wrap; gap: .5rem; }
+.xjury-list-header ~ .table-wrapper .dt-layout-table { margin-block: 0 !important; }
+.xjury-list-header ~ .table-wrapper [data-jury-table] th .dt-column-header { gap: .25rem; justify-content: flex-start; }
+.xjury-list-header ~ .table-wrapper [data-jury-table] .dt-column-title { flex-grow: 0; }
+.xjury-list-header ~ .table-wrapper [data-jury-table] th.text-end .dt-column-header { flex-direction: row-reverse; }
+.xjury-list-header ~ .table-wrapper [data-jury-table] th:has(.select-all) .dt-column-header { justify-content: center; }
+.xjury-list-header ~ .table-wrapper :is(td.xjury-name, td.xjury-info) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 24rem;
+}
+.xjury-list-header ~ .table-wrapper td.xjury-name { min-width: 10rem; }
+.xjury-list-header ~ .table-wrapper td.xjury-info { min-width: 5rem; }
+.xjury-list-header ~ .table-wrapper .dt-column-order { opacity: .75; }
+.xjury-list-header ~ .table-wrapper :is([aria-sort], th:hover, th:focus-within) .dt-column-order { opacity: 1; }
+.xjury-list-header ~ .table-wrapper :is(th:has(.dt-column-order:focus-visible), td.xjury-name a:focus-visible) {
+    outline: 2px solid var(--jury-blue);
+    outline-offset: -1px;
+}
+@media (max-width: 991.98px) {
+    .xjury-list-filters { order: 1; width: 100%; }
+    .xjury-list-header ~ .table-wrapper { --jury-cell-padding: .65rem .4rem; }
+    .xjury-content:has(#xjury-columns:not(:checked)) [data-jury-table] time { white-space: normal; }
+    .xjury-list-header ~ .table-wrapper time span { white-space: nowrap; }
+}
+@media (max-width: 767.98px) {
+    .xjury-list-header { column-gap: .5rem; margin-bottom: .8rem; }
+    .xjury-list-title { column-gap: .85rem; }
+    .xjury-list-header .xjury-list-title h1 { font-size: 1.3rem; }
+    .xjury-list-header .xjury-list-actions .btn { padding-inline: .8em; white-space: nowrap; }
+    .xjury-list-filters .form-control { flex: 1; min-width: 0; }
+    .xjury-list-filters .form-check { flex: none; }
+    .xjury-list-header ~ .table-wrapper td.xjury-name { min-width: 8rem; max-width: 14rem; }
+}
+@media (max-width: 575.98px) {
+    .xjury-list-actions .btn > i { display: none; }
+    .xjury-list-header .xjury-list-actions .btn { padding-inline: .58em; }
+    .xjury-list-actions { gap: .35rem; }
+    .xjury-list-header ~ .table-wrapper { --jury-cell-padding: .55rem .2rem; }
+    .xjury-content:has(#xjury-columns:not(:checked)) [data-jury-table] td.xjury-name { min-width: 5rem; }
+}
+@media (max-width: 359.98px) {
+    .xjury-list-header ~ .table-wrapper { --jury-cell-padding: .55rem .1rem; }
+}
 .xjury-content .dt-container .dt-layout-row { align-items: center; }
 .xjury-content .dt-container .dt-info { color: var(--jury-muted); }
 .xjury-content table.dataTable.table-striped > tbody > tr:not(.selected) > td { box-shadow: none; }
@@ -393,7 +459,7 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 }
 .xjury-page .table-wrapper { overflow-x: auto; }
 .xjury-page .table-wrapper .data-table:not(.table-full-clickable-cell) > :is(thead, tbody) > tr > :is(td, th) {
-    padding: .72rem .55rem;
+    padding: var(--jury-cell-padding, .72rem .55rem);
     vertical-align: middle;
 }
 @media (max-width: 767.98px) {
