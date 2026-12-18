@@ -136,37 +136,40 @@
         }
     });
 
-    document.addEventListener('change', event => {
-        const input = event.target.closest('[data-xmu-dropzone] input[type="file"]');
-        if (!input) return;
-        const zone = input.closest('[data-xmu-dropzone]');
-        const label = zone.querySelector('[data-xmu-drop-label]');
-        const meta = zone.querySelector('[data-xmu-drop-meta]');
-        const file = input.files?.[0];
-        if (file) {
-            const mb = (file.size / (1024 * 1024)).toFixed(2);
-            zone.classList.add('has-file');
-            if (label) label.textContent = file.name;
-            if (meta) meta.textContent = `${mb} MB`;
-        } else {
-            zone.classList.remove('has-file');
-            if (label) label.textContent = '选择或拖拽 .zip 题包';
-            if (meta) meta.textContent = '单个压缩包 ≤ 8 MB';
-        }
-    });
+    // 保留原生文件输入，点击、键盘、拖放及表单校验仍交给浏览器。
+    function setupFileChoice(input) {
+        const choice = document.createElement('span');
+        choice.className = 'xmu-file-choice';
+        choice.classList.toggle('is-invalid', input.classList.contains('is-invalid'));
+        const source = input.id === 'answer';
+        const trigger = document.createElement('span');
+        trigger.className = 'xmu-file-trigger';
+        trigger.setAttribute('aria-hidden', 'true');
+        trigger.textContent = source ? '选择源文件' : '选择文件';
+        const name = document.createElement('bdi');
+        name.setAttribute('aria-hidden', 'true');
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.textContent = '清空';
+        clear.setAttribute('aria-label', '清空选择，' + (input.labels[0]?.textContent.trim() || '文件'));
+        input.before(choice);
+        choice.append(input, trigger, name, clear);
 
-    ['dragenter', 'dragover'].forEach(evtName => {
-        document.addEventListener(evtName, event => {
-            const zone = event.target.closest?.('[data-xmu-dropzone]');
-            if (zone) zone.classList.add('is-dragover');
+        const sync = () => {
+            const file = input.files[0];
+            name.textContent = file ? file.name : '未选择文件';
+            clear.hidden = !file;
+        };
+        clear.addEventListener('click', () => {
+            input.value = '';
+            input.dispatchEvent(new Event('change', {bubbles: true}));
+            input.focus();
         });
-    });
-    ['dragleave', 'drop'].forEach(evtName => {
-        document.addEventListener(evtName, event => {
-            const zone = event.target.closest?.('[data-xmu-dropzone]');
-            if (zone) zone.classList.remove('is-dragover');
-        });
-    });
+        input.addEventListener('change', sync);
+        input.form?.addEventListener('reset', () => requestAnimationFrame(sync));
+        window.addEventListener('pageshow', () => requestAnimationFrame(sync));
+        sync();
+    }
 
     // 展开菜单仍使用原生 Tab 顺序。横屏或页面滚动后，避开固定导航再决定展开方向。
     function setupActionMenu(root) {
@@ -238,6 +241,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('details.xmu-action-menu').forEach(setupActionMenu);
+        document.querySelectorAll(
+            '.ui.main :is(#xmu-file-panel, .ui.form .field, .xjury-form, .xjury-import, .xjury-transfer, form:has(.testcases)) ' +
+            'input[type=file]:not([multiple], [hidden], .visually-hidden, .d-none)'
+        ).forEach(setupFileChoice);
         // 初始化 YbtOJ 原版 Semantic UI 下拉组件（恢复被 Bootstrap 5 在 DOMContentLoaded 覆盖的 $.fn.dropdown）。
         if (window.jQuery && typeof window.__suiDropdown === 'function') {
             window.jQuery.fn.dropdown = window.__suiDropdown;

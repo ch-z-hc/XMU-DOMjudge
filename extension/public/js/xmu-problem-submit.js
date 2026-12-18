@@ -125,7 +125,7 @@
         }
         file.disabled = !useFile;
         updateSize();
-        file.parentElement.hidden = !useFile;
+        form.querySelector('#xmu-file-panel').hidden = !useFile;
         code.disabled = useFile;
         code.hidden = useFile || !!editor;
         mount.hidden = useFile || !editor;

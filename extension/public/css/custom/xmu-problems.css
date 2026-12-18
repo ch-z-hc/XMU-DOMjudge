@@ -135,7 +135,10 @@
     text-align: left;
 }
 #xmu-file-panel label { display: block; font-weight: 600; color: #394858; }
-#xmu-file-panel input { display: block; margin-top: .75rem; max-width: 100%; }
+#xmu-file-panel > input { display: block; margin-top: .75rem; max-width: 100%; }
+#submit_code #xmu-file-panel:has(.xmu-file-choice) { padding: 0; background: transparent; border: 0; }
+#xmu-file-panel:has(.xmu-file-choice) > label { position: absolute; clip-path: inset(50%); }
+#xmu-file-panel .xmu-file-choice { max-width: 42rem; }
 .xmu-submit-actions { justify-content: space-between; margin-top: .8rem; }
 .xmu-submit-actions .ui.button { margin: 0 0 0 auto; }
 #xmu-source-size { font-size: .92rem; color: #576476; font-variant-numeric: tabular-nums; }

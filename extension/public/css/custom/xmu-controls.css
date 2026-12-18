@@ -50,6 +50,86 @@
     .xmu-segmented > :is(a, button, label) { min-height: 38px; }
 }
 
+/* 原生输入覆盖选择区，长文件名可以换行，清空按钮独立于选择区。 */
+.xmu-file-choice {
+    position: relative;
+    container: upload / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(2.62rem + 2px);
+    border: 1px solid rgba(34,36,38,.18);
+    border-radius: .35rem;
+    background: #fff;
+    color: #253749;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+.ui.main .xmu-file-choice > input[type=file] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.xmu-file-choice input::file-selector-button { cursor: pointer; }
+.xmu-file-choice .xmu-file-trigger {
+    display: flex;
+    align-items: center;
+    padding: .45rem .75rem;
+    border-right: 1px solid #d8dfe6;
+    border-radius: .35rem 0 0 .35rem;
+    background: #f4f7fa;
+    color: #334d63;
+    font-size: .94rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.xmu-file-choice bdi { min-width: 0; flex: 1; overflow-wrap: anywhere; padding: .55rem .75rem; align-self: center; }
+.xmu-file-choice:has(button[hidden]) bdi { color: #647181; }
+.xmu-file-choice button {
+    position: relative;
+    margin-left: auto;
+    padding: 0 .75rem;
+    color: #1769aa;
+    background: transparent;
+    border: 0;
+    border-radius: .3rem;
+    font: inherit;
+    font-size: .92rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.xmu-file-choice button:hover { background: #f3f7fb; }
+.xmu-file-choice button:focus-visible { outline: 2px solid #2185d0; outline-offset: -2px; }
+.xmu-file-choice:has(input:enabled:hover) { border-color: #85b7d9; }
+.xmu-file-choice:has(input:focus-visible) { outline: 2px solid #2185d0; outline-offset: 1px; }
+.xmu-file-choice:is(.is-invalid, :has(input:user-invalid)) { border-color: #db726e; }
+.xmu-file-choice:has(input:disabled) { opacity: .65; pointer-events: none; }
+@media (pointer: coarse) {
+    .xmu-file-choice, .xmu-file-choice button { min-height: 44px; }
+}
+@container upload (width < 28rem) {
+    .xmu-file-choice:has(button:not([hidden])) bdi {
+        order: 1;
+        flex: 0 0 100%;
+        border-top: 1px solid #e0e5eb;
+        box-sizing: border-box;
+    }
+    .xmu-file-choice:has(button:not([hidden])) .xmu-file-trigger {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        color: #1769aa;
+        min-height: 2.55rem;
+    }
+}
+
 /* 保留原生单选框的键盘导航、表单校验和触屏选择器。多选与 Select2 自行管理展开列表。 */
 @supports (appearance: base-select) and selector(select::picker(select)) {
     @media (pointer: fine) and (forced-colors: none) {

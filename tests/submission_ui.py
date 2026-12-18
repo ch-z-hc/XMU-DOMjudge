@@ -25,7 +25,7 @@ def layout(page, form):
         assert form.evaluate("""async form => {
             await new Promise(requestAnimationFrame);
             const controls = form.querySelectorAll(
-                '.xmu-submit-method, .xmu-submit-actions, select, #xmu-entry-field, #editor, #xmu-submit-code, #answer'
+                '.xmu-submit-method, .xmu-submit-actions, select, #xmu-entry-field, #editor, #xmu-submit-code, #answer, .xmu-file-choice, .xmu-file-choice bdi'
             );
             return document.documentElement.scrollWidth <= innerWidth && form.scrollWidth <= form.clientWidth + 1 &&
                 [...controls].every(e => !e.offsetWidth || (e.getBoundingClientRect().left >= 0 &&
@@ -187,6 +187,16 @@ def check(page, root, user, password, pid):
         assert upload.is_enabled() and text.is_disabled() and editor.is_hidden()
         size('0 B')
         rejected('源文件')
+        filename = '测试文件' * 12 + '.cpp'
+        upload.set_input_files({'name': filename, 'mimeType': 'text/plain', 'buffer': b'123'})
+        choice = form.locator('.xmu-file-choice')
+        assert choice.locator('bdi').inner_text() == filename
+        size('3 B')
+        layout(page, form)
+        choice.get_by_role('button', name='清空选择').press('Enter')
+        assert upload.evaluate('el => el === document.activeElement && !el.files.length')
+        assert choice.locator('button').is_hidden()
+        size('0 B')
         choose_file(b'')
         size('0 B')
         rejected('源文件')
