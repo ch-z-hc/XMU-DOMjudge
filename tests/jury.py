@@ -58,6 +58,65 @@ def check_list(page, path):
     wide.wait_for()
 
 
+def check_views(page, visit):
+    page.set_viewport_size({'width': 320, 'height': 568})
+    for path in ['/submissions', '/clarifications']:
+        visit(path)
+        views = page.locator('.xjury-views')
+        if path == '/clarifications' and not views.count():
+            assert page.locator('.xjury-empty').is_visible()
+            continue
+        assert views.locator('a').evaluate_all("""links => links.length === 4 &&
+            links.every(a => a.offsetTop === links[0].offsetTop && a.getBoundingClientRect().right <= innerWidth)"""), path
+        assert views.locator('[aria-current="page"]').count() == 1, path
+        if path == '/clarifications':
+            assert page.locator('.xjury-empty').count() <= 1
+            assert page.locator('#newrequests, #oldrequests, #clarifications').count() == 3
+            continue
+        toggle = page.locator('#filter-toggle')
+        if toggle.get_attribute('aria-expanded') == 'false':
+            toggle.press('Space')
+        panel = page.locator('#filter-card.show')
+        panel.wait_for()
+        assert panel.locator('label').all_inner_texts() == ['题目', '编程语言', '参赛分组', '学校与机构', '选手或队伍', '评测结果']
+        assert panel.locator('button').all_inner_texts() == ['应用筛选', '清空筛选']
+        assert panel.locator('label').evaluate_all("""labels => labels.every(label => {
+            const search = label.control.nextElementSibling.querySelector('.select2-search__field');
+            return label.id && search?.getAttribute('aria-labelledby') === label.id && search.offsetWidth > 0;
+        })""")
+        toggle.press('Space')
+        page.locator('#filter-card').wait_for(state='hidden')
+    page.set_viewport_size({'width': 1920, 'height': 1080})
+
+
+def check_rejudge_dialog(page, table, identifier):
+    # 仅检查表单的目标和布局，始终按 Escape 退出。
+    original = page.viewport_size
+    trigger = page.locator('[data-bs-target="#rejudge-modal"]')
+    dialog = page.locator('#rejudge-modal')
+    for width, height in [(320, 568), (667, 320)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        assert page.locator('.button-row').evaluate("""row =>
+            getComputedStyle(row).display === 'flex' && parseFloat(getComputedStyle(row).rowGap) > 0 &&
+            row.scrollWidth <= row.clientWidth + 1""")
+        trigger.press('Enter')
+        page.locator('#rejudge-modal.show').wait_for()
+        dialog.evaluate("el => Promise.all(el.getAnimations({subtree: true}).map(a => a.finished))")
+        assert dialog.locator('form').get_attribute('method') == 'post'
+        assert dialog.locator('input[name=table]').input_value() == table
+        assert dialog.locator('input[name=id]').input_value() == identifier
+        assert dialog.locator('#priority').input_value() == 'default'
+        assert dialog.locator('#repeat').input_value() == '1'
+        assert dialog.locator('#overshoot').input_value() == '0'
+        assert dialog.locator('.modal-footer').evaluate("""footer => {
+            const [cancel, submit] = [...footer.children].map(el => el.getBoundingClientRect());
+            return cancel.top === submit.top && submit.bottom <= innerHeight && submit.right <= innerWidth;
+        }"""), (table, width)
+        page.keyboard.press('Escape')
+        page.locator('[data-bs-target="#rejudge-modal"]:focus').wait_for()
+    page.set_viewport_size(original)
+
+
 def check(page, root, username, password):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -163,11 +222,13 @@ def check(page, root, username, password):
         assert headers.count() == before, path
         check_list(page, path)
 
+    check_views(page, visit)
     visit('/contests')
     contest = page.locator('a[href^="/jury/contests/"]').evaluate_all(
         r'''links => links.map(a => a.pathname).find(path => /^\/jury\/contests\/\d+$/.test(path))''')
     if contest:
         visit(contest.removeprefix('/jury'))
+        check_rejudge_dialog(page, 'contest', contest.split('/')[-1])
         settings = page.locator('details.xjury-contest')
         settings.locator(':scope > summary').press('Enter')
         assert settings.locator('.xjury-times dt').count() == 7
@@ -194,6 +255,8 @@ def check(page, root, username, password):
     problem = page.locator('a[href^="/jury/problems/"]').evaluate_all(
         r'''links => links.map(a => a.pathname).find(path => /^\/jury\/problems\/\d+$/.test(path))''')
     if problem:
+        visit(problem.removeprefix('/jury'))
+        check_rejudge_dialog(page, 'problem', problem.split('/')[-1])
         visit(problem.removeprefix('/jury') + '/testcases')
         delete = page.locator('button[data-xmu-delete-testcase]').first
         if page.locator('table.testcases input[name^="sample"]').count():

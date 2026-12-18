@@ -30,7 +30,7 @@
   {{ form_row(form.starttimeEnabled, {label:'按时开赛', help:'选择「否」会暂停倒计时，比赛不会自动开始。'}) }}
 </section>
 <details class="mb-3" {{ not form.vars.valid ? 'open' }}>
-  <summary class="mb-2">更多设置 · 名单、奖牌、附件与提醒</summary>
+  <summary class="mb-2">更多设置 <small class="text-muted fw-normal ms-2">名单、奖牌、附件与提醒</small></summary>
   <div class="row row-cols-1 row-cols-md-2">
     {{ form_row(form.externalid, {label:'外部 ID', help:'留空自动生成。'}) }}
     {{ form_row(form.scoreboardType) }}

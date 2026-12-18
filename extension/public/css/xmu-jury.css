@@ -297,6 +297,7 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 
 /* 沿用 DOMjudge 控件的行为，把按钮、输入框、表头和分隔线对齐到 Semantic UI。 */
 .xjury-content h1:not(.ui) { font-size: 1.55rem; margin: 0 0 1.2rem; }
+.xjury-content .xjury-kind { font-size: .74em; font-weight: 500; color: var(--jury-muted); margin-right: .25rem; }
 .xjury-content h2:not(.ui) { font-size: 1.25rem; }
 .xjury-content h3:not(.ui) { font-size: 1.13rem; }
 .xjury-content :is(h1,h2,h3,h4,h5) { font-weight: 700; overflow-wrap: anywhere; }
@@ -488,9 +489,48 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-page [data-configuration-info] code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .xjury-page .xjury-content > .row > div:has(> .data-table), .xjury-options { overflow-x: auto; }
 .xjury-questions + .row table { white-space: nowrap; }
-.xjury-page .button-row, .xjury-page .btn-group { flex-wrap: wrap; }
-.xjury-page .importexport .tile { margin-inline: 0; }
+.xjury-page .button-row, .xjury-statusbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+.xjury-page .btn-group { flex-wrap: wrap; }
+.xjury-statusbar { justify-content: space-between; margin-bottom: 1rem; }
+.xjury-statusbar .xjury-views { flex-wrap: nowrap; }
+.xjury-statusbar .xjury-views a { white-space: nowrap; }
+.xjury-statusbar :is(.xjury-views a, #filter-toggle):focus-visible {
+    outline: 2px solid var(--jury-blue);
+    outline-offset: 2px;
+    box-shadow: none;
+    z-index: 3;
+}
+.xjury-statusbar #filter-toggle[aria-expanded="true"] { color: #17639b; border-color: #85b7d9; background: #eef7ff; }
+.xjury-content .xjury-empty { color: var(--jury-muted); margin: 1rem 0; }
+.xjury-page #filter-card .form-label { margin-bottom: .3rem; }
 .xjury-page #filter-card .select2-container { width: 100% !important; }
+/* Select2 在收起的筛选区中初始化时，会把搜索框宽度设为 0。 */
+.xjury-page #filter-card .select2-search__field:placeholder-shown { min-width: 4em; }
+.xjury-page #filter-card .select2-selection__choice { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.xjury-page #filter-card .select2-selection__choice__display { min-width: 0; }
+body:has(.xjury-shell) .select2-dropdown .select2-results > .select2-results__options {
+    max-height: min(17rem, 42dvh);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #bdcbd8 transparent;
+}
+body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wrap: anywhere; }
+@media (max-width: 575.98px) {
+    .xjury-statusbar .xjury-views { flex: 1; }
+    .xjury-statusbar .xjury-views a.btn { padding: .65em .45em; }
+    .xjury-statusbar #filter-toggle { padding: .65em .6em; }
+    .xjury-page .button-row > .btn { padding-inline: .75em; }
+}
+@media (max-width: 419.98px) {
+    .xjury-page .button-row > .btn { padding-inline: .45em; }
+    .xjury-page .button-row > .btn > i { display: none; }
+}
+.xjury-page .importexport .tile { margin-inline: 0; }
 @media (min-width: 576px) {
     .xjury-page form:has(.testcases) .col-sm-4 { width: 83.333333%; }
 }
@@ -525,6 +565,22 @@ body:has(.xjury-shell) .modal-title { font-weight: 700; }
 body:has(.xjury-shell) .modal-footer { background: #f9fafb; border-top: 1px solid rgba(34,36,38,.12); }
 body:has(.xjury-shell) .modal-body { line-height: 1.6; }
 body:has(.xjury-shell) .modal-dialog { max-width: min(48rem, 94vw); margin-inline: auto; }
+.xjury-page #rejudge-modal .modal-dialog { max-width: min(34rem, 94vw); margin-block: var(--bs-modal-margin); }
+.xjury-page #rejudge-modal form { display: flex; flex-direction: column; min-height: 0; }
+.xjury-page #rejudge-modal .modal-body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .7rem 1rem;
+}
+.xjury-page #rejudge-modal :is(.form-check, .xjury-scope) { grid-column: 1 / -1; }
+.xjury-page #rejudge-modal .xjury-scope { margin-top: -.35rem; color: var(--jury-muted); }
+.xjury-page #rejudge-modal .modal-body > div { margin-bottom: 0 !important; }
+.xjury-page #rejudge-modal .modal-body > div:not(.form-check) label { margin-bottom: .25rem; }
+@media (max-height: 400px) {
+    .xjury-page #rejudge-modal .modal-dialog { --bs-modal-margin: .5rem; }
+    .xjury-page #rejudge-modal :is(.modal-header, .modal-footer) { padding-block: .4rem; }
+    .xjury-page #rejudge-modal .modal-body { row-gap: .4rem; padding-block: .55rem; }
+}
 .xjury-page .select2-container, .xjury-page .form-control, .xjury-page .form-select { max-width: 100%; }
 .xjury-form details > summary {
     cursor: pointer;

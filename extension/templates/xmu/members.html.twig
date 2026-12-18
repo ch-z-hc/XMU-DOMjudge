@@ -12,7 +12,7 @@
                 <select id="xmu-team" name="teamId" class="form-select" required>
                     <option value="">请选择队伍</option>
                     {% for id, name in teams %}
-                        <option value="{{ id }}"{% if teamId == id %} selected{% endif %}>{{ name }} · #{{ id }}</option>
+                        <option value="{{ id }}"{% if teamId == id %} selected{% endif %}>#{{ id }} {{ name }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -41,7 +41,7 @@
                                 {% for id, player in players %}
                                     {% if eligible[id] is defined %}
                                         <option value="{{ id }}"{% if current == id %} selected{% endif %}>
-                                            {{ player.username }} · {{ player.full_name|default(player.nickname) }}
+                                            {{ player.full_name|default(player.nickname) }}（{{ player.username }}）
                                         </option>
                                     {% endif %}
                                 {% endfor %}

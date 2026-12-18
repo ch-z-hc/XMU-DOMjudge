@@ -75,7 +75,11 @@
                 {% if contest.medalsEnabled %}
                     <div>
                         <dt>奖牌名额</dt>
-                        <dd>金牌 {{ contest.goldMedals }} · 银牌 {{ contest.silverMedals }} · 铜牌 {{ contest.bronzeMedals }}</dd>
+                        <dd class="d-flex flex-wrap gap-3">
+                            <span>金牌 {{ contest.goldMedals }}</span>
+                            <span>银牌 {{ contest.silverMedals }}</span>
+                            <span>铜牌 {{ contest.bronzeMedals }}</span>
+                        </dd>
                     </div>
                     {% if contest.medalCategories is not empty %}
                         <div>
