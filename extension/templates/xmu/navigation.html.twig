@@ -25,7 +25,11 @@
 {% endif %}
 
 {% if inContest %}
-{# ==================== 100% Original DOMjudge 9.0.2 Navbar (Stay inside DOMjudge) ==================== #}
+{# 赛中队伍菜单还包含通知、提交及可选工具，为倒计时预留空间。 #}
+{% set expand = teamView and not training ? 'xl' : 'lg' %}
+{% if teamView and not training and (show_languages_to_teams or have_printing or doc_links is not empty) %}
+    {% set expand = 'xxl' %}
+{% endif %}
 <header class="xmu-navigation xmu-dj-header"{% if not training %} data-current-contest="{{ cid }}"{% endif %}
     {% if not training and not jury %}
         {% set freeze = activeContest.freezetime %}
@@ -33,15 +37,15 @@
             (section == 'board' and freeze and freeze > 'now'|date('U') ? freeze : activeContest.endtime)) %}
         {% if next %}data-phase-change="{{ next - ('now'|date('U')) }}"{% endif %}
     {% endif %}>
-<nav class="navbar navbar-expand-md {{ teamView ? 'navbar-dark bg-dark' : 'navbar-light bg-light' }} fixed-top">
+<nav class="navbar navbar-expand-{{ expand }} {{ teamView ? 'navbar-dark bg-dark' : 'navbar-light bg-light' }} fixed-top">
   <div class="container-fluid">
     <a class="navbar-brand hidden-sm-down" href="{{ member ? recordsUrl : boardUrl }}">XMU Judge</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuDefault"
+    <button class="navbar-toggler order-1" type="button" data-bs-toggle="collapse" data-bs-target="#menuDefault"
             aria-controls="menuDefault" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="collapse navbar-collapse" id="menuDefault"{% if teamView %} data-update-url="{{ path('team_ajax_updates') }}"{% endif %}>
+    <div class="collapse navbar-collapse order-last order-{{ expand }}-0" id="menuDefault"{% if teamView %} data-update-url="{{ path('team_ajax_updates') }}"{% endif %}>
         <ul class="navbar-nav me-auto">
             {% if teamView %}
                 {% if not member or matching %}
@@ -120,12 +124,12 @@
         {% if teamView %}
             {% if not training %}
                 <div class="ml-auto me-3">
-                    <a class="nav-link d-none" id="notify_enable">
-                        <span class="btn btn-warning btn-sm"><i class="fas fa-bell fa-fw"></i> Enable Notifications</span>
-                    </a>
-                    <a class="nav-link d-none" id="notify_disable">
-                        <span class="btn btn-secondary btn-sm"><i class="fas fa-bell-slash fa-fw"></i> Disable Notifications</span>
-                    </a>
+                    <button type="button" class="btn btn-warning btn-sm d-none" id="notify_enable">
+                        <i class="fas fa-bell fa-fw"></i> Enable Notifications
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm d-none" id="notify_disable">
+                        <i class="fas fa-bell-slash fa-fw"></i> Disable Notifications
+                    </button>
                     <script>
                         if ('Notification' in window) {
                             document.getElementById(getCookie('domjudge_notify') == 1 ? 'notify_disable' : 'notify_enable').classList.remove('d-none');
@@ -141,7 +145,7 @@
                             <span class="btn btn-success btn-sm"><i class="fas fa-cloud-upload-alt"></i> Submit</span>
                         </a>
                     {% elseif started or jury %}
-                        <a class="nav-link" data-ajax-modal data-ajax-modal-after="initSubmitModal"
+                        <a class="nav-link" data-ajax-modal data-ajax-modal-after="initSubmitModal" aria-haspopup="dialog"
                            href="{{ training ? path('xmu_after_form', {cid:cid}) : path('team_submit', {cid:cid, teamId:member.teamid|default(0)}) }}">
                             <span class="btn btn-success btn-sm"><i class="fas fa-cloud-upload-alt"></i> Submit</span>
                         </a>
@@ -159,9 +163,8 @@
         {% endif %}
 
         {% include 'partials/menu_login_logout_button.html.twig' with {confirmLogout: teamView, loginParams: loginParams} %}
-
-        {% include 'partials/menu_countdown.html.twig' with {contest: activeContest} %}
     </div>
+    {% include 'partials/menu_countdown.html.twig' with {contest: activeContest} %}
   </div>
 </nav>
 </header>

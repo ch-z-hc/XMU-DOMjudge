@@ -1,0 +1,49 @@
+/* 倒计时独立于折叠菜单，比赛中无需展开菜单查看。 */
+.xmu-dj-header .navbar-brand { display: flex; align-items: center; }
+.xmu-dj-header .navbar-text {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    margin-inline-end: .75rem;
+    line-height: 1.25;
+    padding-block: 0;
+}
+.xmu-dj-header .navbar-collapse { flex-shrink: 0; }
+.xmu-dj-header #timeleft { white-space: normal; }
+.xmu-dj-header :is(a, button):focus-visible {
+    outline: 2px solid #53adf1;
+    outline-offset: 2px;
+}
+@media (min-width: 992px) and (max-width: 1599.98px) {
+    .xmu-dj-header .navbar-nav:has(> :nth-child(4)) .nav-link {
+        padding-inline: .35rem;
+        font-size: .875rem;
+    }
+    .xmu-dj-header .navbar-nav:has(> :nth-child(4)) .nav-link i { display: none; }
+}
+@media (max-width: 1399.98px) {
+    .xmu-dj-header .navbar-text { margin-inline-start: auto; font-size: .875rem; }
+    .xmu-dj-header .navbar-collapse.show .btn { margin-block: .2rem; }
+    .xmu-dj-header .navbar-collapse.show {
+        max-height: calc(100vh - 3.5rem);
+        max-height: calc(100dvh - 3.5rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+@media (max-width: 991.98px) {
+    .xmu-dj-header .navbar-collapse.show .btn { padding-block: .55rem; }
+    .xmu-dj-header .navbar-text { flex: 1 1 0; justify-content: flex-end; }
+}
+@media (max-width: 419.98px) {
+    .xmu-dj-header .navbar-text { font-size: .75rem; }
+    .xmu-dj-header .navbar-text > :first-child { display: none; }
+    .xmu-dj-header .navbar-brand { margin-inline-end: .5rem; font-size: 1rem; }
+}
+/* 中等宽度下 Bootstrap 弹窗只有 500px，均分两列以容纳语言占位文字。 */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .xmu-dj-header ~ .modal .row:has(#submit_problem_language) > :is(.col-sm-7, .col-sm-5) {
+        width: 50%;
+    }
+}

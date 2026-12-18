@@ -301,6 +301,42 @@ document.addEventListener('click', event => {
     modal.show();
 });
 
+function closeCompetitionMenu() {
+    const menu = document.querySelector('.xmu-dj-header .navbar-collapse.show');
+    const toggle = document.querySelector('.xmu-dj-header .navbar-toggler');
+    if (!menu || !toggle?.offsetWidth) return;
+    bootstrap.Collapse.getOrCreateInstance(menu, {toggle:false}).hide();
+    return toggle;
+}
+
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+    // 原生选择器打开时，第一次 Escape 只收起选项，保留弹窗内已填的内容。
+    const select = event.target.closest('.modal select');
+    if (select && CSS.supports('selector(select:open)') && select.matches(':open')) {
+        event.stopPropagation();
+    } else if (event.target.closest('.xmu-dj-header')) {
+        closeCompetitionMenu()?.focus();
+    }
+}, true);
+
+document.addEventListener('show.bs.modal', event => {
+    if (!document.querySelector('.xmu-dj-header')) return;
+    const dialog = event.target;
+    const title = dialog.querySelector('.modal-title')?.textContent.trim();
+    if (title && !dialog.hasAttribute('aria-labelledby') && !dialog.hasAttribute('aria-label')) {
+        dialog.setAttribute('aria-label', title);
+    }
+    // DOMjudge 用 AJAX 打开弹窗，Bootstrap 无法自行识别触发链接。
+    const trigger = document.activeElement?.closest('[data-ajax-modal]');
+    closeCompetitionMenu();
+    if (!trigger) return;
+    dialog.addEventListener('hidden.bs.modal', () => {
+        if (trigger.offsetWidth) trigger.focus();
+        else document.querySelector('.xmu-dj-header .navbar-toggler')?.focus();
+    }, {once:true});
+});
+
 document.addEventListener('shown.bs.modal', event => {
     if (event.target.querySelector('[data-problem-badge]')) {
         formatPublicLanguages(event.target.querySelector('.modal-body'));

@@ -48,6 +48,22 @@ def check(page, root):
         assert page.title() == '题单'
         menu = page.locator('#menuDefault').text_content()
         assert '全部比赛' not in menu and 'Scoreboard' in menu
+        # 赛内顶栏在平板和手机横屏收起，展开后仍可滚到末项，关闭时焦点回到按钮。
+        navbar = page.locator('.xmu-dj-header nav')
+        toggle = navbar.locator('.navbar-toggler')
+        for width, height in [(768, 768), (568, 260), (320, 640)]:
+            page.set_viewport_size({'width': width, 'height': height})
+            assert toggle.is_visible()
+            assert navbar.evaluate('n => n.offsetHeight <= 63 && n.scrollWidth <= innerWidth + 1'), width
+            toggle.press('Enter')
+            page.locator('#menuDefault.collapse.show').wait_for()
+            last = navbar.locator('#menuDefault a[href]:visible').last
+            last.focus()
+            assert last.evaluate('e => e.getBoundingClientRect().bottom <= innerHeight + 1'), width
+            page.keyboard.press('Escape')
+            page.locator('#menuDefault').wait_for(state='hidden')
+            assert toggle.evaluate("e => e === document.activeElement && e.getAttribute('aria-expanded') === 'false'")
+        page.set_viewport_size({'width': 1440, 'height': 844})
         page.locator('.problem-list a:has-text("statement")').first.click()
         back = page.get_by_role('link', name='返回比赛', exact=True)
         back.wait_for()
@@ -296,6 +312,7 @@ def check(page, root):
     status = filters.locator('[name=status]')
     status.select_option('output-limit')
     filters.get_by_role('button', name='查询').click()
+    page.wait_for_url(lambda url: 'status=output-limit' in url)
     assert status.input_value() == 'output-limit' and language.input_value() == selected[0]
     assert problem.get_attribute('aria-invalid') == 'false'
     for width in [320, 390, 768, 1440]:
