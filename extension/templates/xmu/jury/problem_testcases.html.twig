@@ -1,0 +1,132 @@
+{% extends 'jury/base.html.twig' %}
+
+{% block title %}测试数据 #{{ problem.probid }}{% endblock %}
+{% block content %}
+  <h1><small class="xjury-kind">测试数据</small> {{ problem.name }}</h1>
+  <div class="xjury-cases">
+    <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+      <a href="{{ path('jury_problem', {probId:problem.probid}) }}">返回题目 #{{ problem.probid }}</a>
+      {% if testcases %}
+        <span class="text-muted">共 {{ testcases|length }} 个测试点</span>
+        <label class="ms-auto"><input type="checkbox" class="form-check-input" id="show-checksums"> 显示 MD5</label>
+      {% endif %}
+    </div>
+    <form method="post" enctype="multipart/form-data">
+      {% if testcases %}
+        <table class="table testcases" aria-label="测试点">
+          <thead>
+            <tr>
+              <th scope="col" class="testrank">序号</th>
+              <th scope="col" class="testsample">样例</th>
+              <th scope="col">输入文件</th>
+              <th scope="col">输出文件</th>
+              <th scope="col">说明与配图</th>
+              {% if allowEdit %}<th scope="col" class="text-end">操作</th>{% endif %}
+            </tr>
+          </thead>
+          {% for case in testcases %}
+            {% set rank = case.rank %}
+            {% set data = testcaseData[rank] %}
+            {% set params = {probId:problem.probid, rank:rank} %}
+            {% set description = case.description(true) %}
+            <tbody>
+              <tr>
+                <th scope="row" class="testrank">{{ rank }}</th>
+                <td class="testsample">
+                  {% if allowEdit %}
+                    <label>
+                      <input type="checkbox" class="form-check-input" name="sample[{{ rank }}]" value="sample"
+                             aria-label="测试点 #{{ rank }} 作为样例" {{ case.sample ? 'checked' }}>
+                      <span>样例</span>
+                    </label>
+                  {% else %}
+                    {{ case.sample ? '样例' : '非样例' }}
+                  {% endif %}
+                </td>
+                {% for type, label in {input:'输入', output:'输出'} %}
+                  <td class="xjury-case-file" data-label="{{ label }}">
+                    <a href="{{ path('jury_problem_testcase_fetch', params|merge({type:type})) }}">{{ case.downloadName }}.{{ extensionMapping[type] }}</a>
+                    <small>{{ data[type ~ '_size']|printSize }}</small>
+                    <code>{{ type == 'input' ? case.md5sumInput : case.md5sumOutput }}</code>
+                  </td>
+                {% endfor %}
+                <td class="testdesc">
+                  {% if description is not empty %}
+                    {% if description|split("\n")|length > 3 or description|length > 90 %}
+                      <details><summary>查看说明</summary><div>{{ description }}</div></details>
+                    {% else %}
+                      <div>{{ description }}</div>
+                    {% endif %}
+                  {% endif %}
+                  {% if data.image_size > 0 %}
+                    <a href="{{ path('jury_problem_testcase_fetch', params|merge({type:'image'})) }}">配图（{{ data.image_type }}）</a>
+                  {% elseif description is empty %}
+                    <span class="text-muted" aria-hidden="true">—</span>
+                  {% endif %}
+                </td>
+                {% if allowEdit %}
+                  <td class="xjury-case-action">
+                    <span class="small text-muted" data-case-status hidden>待保存</span>
+                    <button type="button" class="btn btn-link btn-sm" data-case-edit hidden
+                            aria-label="编辑测试点 #{{ rank }}" aria-controls="case-{{ rank }}" aria-expanded="false">编辑</button>
+                  </td>
+                {% endif %}
+              </tr>
+              {% if allowEdit %}
+                <tr class="xjury-case-fields" id="case-{{ rank }}">
+                  <td colspan="6">
+                    <div class="row row-cols-1 row-cols-lg-3">
+                      {% for key, label in {input:'替换输入', output:'替换输出', image:data.image_size ? '替换配图' : '添加配图'} %}
+                        <div class="mb-3">
+                          <label class="form-label" for="update_{{ key }}_{{ rank }}">{{ label }}</label>
+                          <input type="file" class="form-control" name="update_{{ key }}[{{ rank }}]" id="update_{{ key }}_{{ rank }}"
+                                 {% if key == 'image' %}accept="image/*"{% endif %}>
+                        </div>
+                      {% endfor %}
+                    </div>
+                    <label class="form-label" for="description_{{ rank }}">测试点 #{{ rank }} 说明</label>
+                    <textarea class="form-control" id="description_{{ rank }}" name="description[{{ rank }}]" rows="3">
+{{ description }}</textarea>
+                    <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                      <button type="button" class="btn btn-outline-secondary btn-sm" data-case-undo hidden>撤销本行修改</button>
+                      {% if not loop.first %}
+                        <a class="btn btn-link btn-sm" data-case-move href="{{ path('jury_problem_testcase_move', params|merge({direction:'up'})) }}">上移</a>
+                      {% endif %}
+                      {% if not loop.last %}
+                        <a class="btn btn-link btn-sm" data-case-move href="{{ path('jury_problem_testcase_move', params|merge({direction:'down'})) }}">下移</a>
+                      {% endif %}
+                      <button type="button" class="btn btn-outline-danger btn-sm" aria-label="删除测试点 #{{ rank }}"
+                              data-xmu-delete-testcase="{{ path('jury_testcase_delete', {testcaseId:case.testcaseid}) }}">删除</button>
+                    </div>
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="text-muted">暂无测试数据。</p>
+      {% endif %}
+      {% if allowEdit %}
+        <details class="xjury-import" data-new-case {{ testcases is empty ? 'open' }}>
+          <summary>添加测试点 <small class="text-muted ms-2">待保存</small></summary>
+          <div class="row row-cols-1 row-cols-lg-3 mt-2">
+            {% for key, label in {input:'输入文件', output:'输出文件', image:'配图（可选）'} %}
+              <div class="mb-3">
+                <label class="form-label" for="add_{{ key }}">{{ label }}</label>
+                <input type="file" class="form-control" name="add_{{ key }}" id="add_{{ key }}" {% if key == 'image' %}accept="image/*"{% endif %}>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="add_sample" name="add_sample">
+            <label class="form-check-label" for="add_sample">作为样例</label>
+          </div>
+          <label class="form-label" for="add_desc">说明（可选）</label>
+          <textarea class="form-control" name="add_desc" id="add_desc" rows="3"></textarea>
+        </details>
+        <button type="submit" class="btn btn-primary mt-3">保存全部修改</button>
+      {% endif %}
+    </form>
+  </div>
+{% endblock %}

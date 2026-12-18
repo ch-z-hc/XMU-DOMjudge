@@ -89,6 +89,53 @@ def check_views(page, visit):
     page.set_viewport_size({'width': 1920, 'height': 1080})
 
 
+def check_testcases(page):
+    table = page.locator('.testcases')
+    row = table.locator('tbody').first
+    edit = row.locator('[data-case-edit]')
+    sample = row.locator('input[type=checkbox]')
+    initially_checked = sample.is_checked()
+    assert row.locator('.xjury-case-fields').is_hidden()
+    assert not row.locator('a[href$="/move/up"]').count()
+    assert not table.locator('tbody').last.locator('a[href$="/move/down"]').count()
+    assert table.locator('code').first.is_hidden()
+    page.locator('#show-checksums').check()
+    assert table.locator('code').first.is_visible()
+    edit.press('Enter')
+    text = row.locator('textarea')
+    # 模拟折叠的多行说明，撤销时不能把摘要或按钮文案写回表单。
+    original = '第一行\n第二行\n第三行\n第四行'
+    text.evaluate('(e, value) => e.defaultValue = value', original)
+    text.fill('临时修改')
+    sample.press('Space')
+    selected = row.locator('input[type=file]').first
+    selected.set_input_files({'name':'测试数据.in', 'mimeType':'text/plain', 'buffer':b'1\n'})
+    edit.press('Space')
+    assert row.locator('[data-case-status]').is_visible()
+    edit.press('Enter')
+    assert text.input_value() == '临时修改'
+    for width in [320, 390, 768, 1024, 1440]:
+        page.set_viewport_size({'width':width, 'height':700})
+        assert table.evaluate("""t => document.body.scrollWidth <= innerWidth &&
+            t.scrollWidth <= t.clientWidth + 1 && [...t.querySelectorAll('button, input, textarea')].every(el =>
+                !el.offsetWidth || el.getBoundingClientRect().right <= innerWidth)"""), width
+    row.locator('[data-case-undo]').press('Enter')
+    assert row.locator('[data-case-status]').is_hidden()
+    assert text.evaluate('e => new FormData(e.form).get(e.name)') == original
+    assert sample.is_checked() == initially_checked and not selected.input_value()
+
+    # 新测试点的输入输出需要成对出现，普通编辑无需新增文件。
+    addition = page.locator('[data-new-case]')
+    addition.locator('summary').press('Enter')
+    source = addition.locator('#add_input')
+    source.set_input_files({'name':'case.in', 'mimeType':'text/plain', 'buffer':b'1\n'})
+    addition.locator('summary').press('Enter')
+    assert not source.evaluate('e => e.form.reportValidity()')
+    assert addition.locator('#add_output:focus').count() == 1
+    addition.locator('.xmu-file-choice button:visible').click()
+    assert source.evaluate('e => e.form.checkValidity()')
+
+
 def check_import_export(page):
     section = page.locator('.xjury-transfer')
     assert section.locator('> details[open]').get_attribute('id') == 'problemarchive'
@@ -295,6 +342,7 @@ def check(page, root, username, password):
         delete = page.locator('button[data-xmu-delete-testcase]').first
         if page.locator('table.testcases input[name^="sample"]').count():
             assert delete.count()
+            check_testcases(page)
             # 使用本页的片段标识代替删除地址，两种选择均不会访问写入接口。
             delete.evaluate("button => button.dataset.xmuDeleteTestcase = '#confirmed-testcase'")
             original = page.url

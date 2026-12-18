@@ -6,7 +6,7 @@
     题面与评测限制
     {% if problem.probid|default(null) %}
       {% if problem.testcases is empty %}
-        <small class="text-muted fw-normal">暂无测试数据</small>
+        <a class="fs-6 fw-normal" href="{{ path('jury_problem_testcases', {probId:problem.probid}) }}">添加测试点</a>
       {% else %}
         <a class="fs-6 fw-normal" href="{{ path('jury_problem_testcases', {probId:problem.probid}) }}">测试数据（{{ problem.testcases|length }}）</a>
       {% endif %}

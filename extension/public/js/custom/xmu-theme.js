@@ -65,12 +65,78 @@
         }
     });
 
-    document.addEventListener('click', event => {
-        const button = event.target.closest('[data-xmu-delete-testcase]');
-        if (button && window.confirm(`确认${button.getAttribute('aria-label')}？`)) {
-            window.location.assign(button.dataset.xmuDeleteTestcase);
-        }
+    document.addEventListener('xmu:jury-content', () => {
+        document.querySelectorAll('.xjury-cases form').forEach(setupTestcases);
     });
+
+    function setupTestcases(form) {
+        const add = form.querySelector('[data-new-case]');
+        if (!add) return;
+        // 收起时保留尚未提交的文件和原始多行说明，展开后再初始化文件框。
+        form.querySelectorAll('[data-case-edit]').forEach(button => {
+            button.hidden = false;
+            document.getElementById(button.getAttribute('aria-controls')).hidden = true;
+        });
+
+        function changed(scope) {
+            return [...scope.querySelectorAll('input, textarea')].some(input =>
+                input.type === 'checkbox' ? input.checked !== input.defaultChecked : input.value !== input.defaultValue
+            );
+        }
+        function markChanges(target) {
+            const row = target.closest('tbody');
+            if (row) {
+                const dirty = changed(row);
+                row.querySelector('[data-case-status]').hidden = !dirty;
+                row.querySelector('[data-case-undo]').hidden = !dirty;
+            } else if (add.contains(target)) {
+                const creating = changed(add);
+                add.querySelector('#add_input').required = creating;
+                add.querySelector('#add_output').required = creating;
+                add.classList.toggle('has-changes', creating);
+            }
+        }
+        form.addEventListener('change', event => markChanges(event.target));
+        form.addEventListener('input', event => markChanges(event.target));
+        window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+            form.querySelectorAll('tbody').forEach(markChanges);
+            markChanges(add);
+        }));
+        add.addEventListener('invalid', () => add.open = true, true);
+        form.addEventListener('click', event => {
+            const target = event.target;
+            const row = target.closest('tbody');
+            if (!row) return;
+            const toggle = row.querySelector('[data-case-edit]');
+            const fields = row.querySelector('.xjury-case-fields');
+            if (target === toggle) {
+                fields.hidden = !fields.hidden;
+                toggle.setAttribute('aria-expanded', String(!fields.hidden));
+                toggle.textContent = fields.hidden ? '编辑' : '收起';
+                toggle.setAttribute('aria-label', toggle.textContent + '测试点 #' + row.querySelector('.testrank').textContent);
+                if (!fields.hidden) {
+                    fields.querySelectorAll('div > input[type=file]').forEach(setupFileChoice);
+                }
+            } else if (target.matches('[data-case-undo]')) {
+                row.querySelectorAll('input, textarea').forEach(input => {
+                    if (input.type === 'checkbox') input.checked = input.defaultChecked;
+                    else input.value = input.defaultValue;
+                    input.dispatchEvent(new Event('change', {bubbles: true}));
+                });
+                toggle.focus();
+            } else if (target.matches('[data-xmu-delete-testcase], [data-case-move]')) {
+                const dirty = form.querySelector('[data-case-status]:not([hidden]), .has-changes');
+                const loss = dirty ? '本页尚未保存的修改将丢失。' : '';
+                if (target.hasAttribute('data-xmu-delete-testcase')) {
+                    if (window.confirm(loss + '确认' + target.getAttribute('aria-label') + '？')) {
+                        window.location.assign(target.dataset.xmuDeleteTestcase);
+                    }
+                } else if (dirty && !window.confirm(loss + '确认移动测试点？')) {
+                    event.preventDefault();
+                }
+            }
+        });
+    }
 
     // 比赛管理页「在线出题 / 导入题包」面板切换。
     document.addEventListener('click', event => {
@@ -242,7 +308,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('details.xmu-action-menu').forEach(setupActionMenu);
         document.querySelectorAll(
-            '.ui.main :is(#xmu-file-panel, .ui.form .field, .xjury-form, .xjury-import, .xjury-transfer, form:has(.testcases)) ' +
+            '.ui.main :is(#xmu-file-panel, .ui.form .field, .xjury-form, .xjury-import, .xjury-transfer) ' +
             'input[type=file]:not([multiple], [hidden], .visually-hidden, .d-none)'
         ).forEach(setupFileChoice);
         // 初始化 YbtOJ 原版 Semantic UI 下拉组件（恢复被 Bootstrap 5 在 DOMContentLoaded 覆盖的 $.fn.dropdown）。

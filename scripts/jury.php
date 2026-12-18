@@ -294,27 +294,6 @@ TWIG,
         '<div class="table-wrapper">' => '<div class="table-wrapper table-responsive d-block">',
         'style="width:auto"' => 'style="width:100%"',
     ],
-    'jury/problem_testcases' => [
-        '<table class="table table-sm table-striped table-hover testcases">' =>
-            '<div class="table-responsive"><table class="table table-sm table-striped table-hover testcases">',
-        '</table>' => '</table></div>',
-        '<h2>Create new testcase</h2>' => '<h2 class="h4 mt-3">添加测试点</h2>',
-        // 上游链接直接执行删除。改用普通按钮，只有明确确认后才请求该地址。
-        <<<'TWIG'
-<a href="{{  path('jury_testcase_delete', {'testcaseId': testcase.testcaseid}) }}"
-                               title="delete testcase {{ testcase.testcaseid }}"
-                               onclick="confirm('Proceed with the deletion of testcase {{ testcase.testcaseid }}?');">
-                                <i class="fas fa-trash-alt"></i>
-                            </a>
-TWIG => <<<'TWIG'
-<button type="button" class="btn btn-link p-0 border-0 align-baseline"
-                                    data-xmu-delete-testcase="{{ path('jury_testcase_delete', {testcaseId: testcase.testcaseid}) }}"
-                                    aria-label="删除测试点 #{{ testcase.rank }}" title="删除测试点 #{{ testcase.rank }}">
-                                <i class="fas fa-trash-alt" aria-hidden="true"></i>
-                            </button>
-TWIG,
-        'value="Submit all changes"' => 'value="保存全部修改"',
-    ],
     'jury/config_check' => [
         '<div class="card w-40 float-end m-5">' => '<h1>检查配置</h1><div class="card float-lg-end ms-lg-4 mb-3">',
         '<h1>Configuration check</h1>' => '',
@@ -727,7 +706,6 @@ foreach ([
 $tabTitles = [
     'contests' => '比赛管理', 'contest' => '比赛 #{{ contest.cid }}',
     'problems' => '题目管理', 'problem' => '题目 #{{ problem.probid }}',
-    'problem_testcases' => '测试数据 #{{ problem.probid }}',
     'problemset' => '预览题面',
     'teams' => '选手与队伍', 'team' => '参赛者 #{{ team.teamid }}',
     'users' => '登录账号', 'user' => '登录账号 #{{ user.userid }}',
@@ -787,7 +765,6 @@ foreach ([
     'executable' => ['Executable <code>{{ executable.execid }}</code>', '<small class="xjury-kind">评测脚本</small> <code>{{ executable.execid }}</code>'],
     'executable_add' => ['Add executable', '添加评测脚本'],
     'executables' => ['Used executables', '使用中的评测脚本'],
-    'problem_testcases' => ['Testcases for p{{ problem.probid }} - {{ problem.name }}', '<small class="xjury-kind">测试数据</small> {{ problem.name }}'],
     'queue_tasks' => ['Queue tasks', '后台任务'],
     'error' => ['Error', '操作失败'],
     'judge_tasks' => ['Judge tasks for queue task {{ queueTask.queueTaskid }}', '队列任务 #{{ queueTask.queueTaskid }} 的评测记录'],
@@ -860,7 +837,6 @@ $pages['jury/languages']['<h1>Disabled languages</h1>'] = '<h2>已停用的编�
 $pages['jury/languages']["'Add new language'"] = "'添加编程语言'";
 $pages['jury/executables']['<h1>Unused executables</h1>'] = '<h2>未使用的评测脚本</h2>';
 $pages['jury/executable']['<h1>Content</h1>'] = '<h2>脚本内容</h2>';
-$pages['jury/problem_testcases']['<h2>Create new testcase</h2>'] = '<h2>添加测试点</h2>';
 $pages['jury/analysis/problem']['<h1>Problem {{ problem.probid }}: '] = '<h1><small class="xjury-kind">题目统计</small> ';
 $pages['jury/analysis/contest_overview']['<h1>{{ current_contest.name }}</h1>'] = '<h1><small class="xjury-kind">比赛统计</small> {{ current_contest.name|xmu_contest_label }}</h1>';
 // 图表下载按钮会改变标题栏高度，与图表容器同时生成。
