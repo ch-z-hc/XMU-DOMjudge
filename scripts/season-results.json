@@ -537,5 +537,24 @@
         ]
       }
     ]
+  },
+  "icpc2024hongkong": {
+    "rosterSource": "https://icpc2024.comp.polyu.edu.hk/resources/files/Guidance.pdf#page=4",
+    "sources": [
+      "https://icpc2024.comp.polyu.edu.hk/scoreboard/",
+      "https://icpc.pku.edu.cn/docs/20240911174933682697.pdf#page=150"
+    ],
+    "teams": [
+      {
+        "name": "Sparkling Spring Sunlight",
+        "rank": 86,
+        "sourceMembersSha256": "f7c3fdfbc5620a64ccb57e05d371ef7f042e5612ee45f785426db7a0fe57db97",
+        "members": [
+          "陈朱迪",
+          "栾英石",
+          "邹品聪"
+        ]
+      }
+    ]
   }
 }

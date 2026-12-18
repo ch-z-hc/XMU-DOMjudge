@@ -109,10 +109,18 @@ function supplement(seasons) {
             event.lines ??= extra.lines;
         }
         event.schoolRank ??= extra.schoolRank ?? null;
-        for (const { name, rank, members, award } of extra.teams) {
+        for (const { name, rank, members, sourceMembersSha256, award } of extra.teams) {
             const team = event.teams.find(t => t.name === name && t.rank === rank);
             if (!team || rank === null) throw new Error('需要核对队伍 ' + key + ' ' + name);
-            if (members && !team.members.length) team.members = members;
+            // 只替换核实过的原榜署名。按姓名排序后校验，换人时要求重新核对。
+            if (sourceMembersSha256 && team.members.length) {
+                const roster = JSON.stringify(team.members.toSorted());
+                if (roster !== JSON.stringify(members.toSorted()) &&
+                    createHash('sha256').update(roster).digest('hex') !== sourceMembersSha256) {
+                    throw new Error('需要核对队员 ' + key + ' ' + name);
+                }
+            }
+            if (members && (!team.members.length || sourceMembersSha256)) team.members = members;
             if (award && team.award && team.award !== award) throw new Error('需要核对奖牌 ' + key);
             team.award ??= award ?? null;
         }
