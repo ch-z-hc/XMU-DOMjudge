@@ -1,6 +1,6 @@
 {# 保留 DOMjudge 开启公开统计时的分时图，封榜区间只显示提交数。 #}
 <details class="xmu-stats">
-    <summary aria-label="{{ problem.shortname }} · Statistics"><i class="fas fa-chart-bar" aria-hidden="true"></i></summary>
+    <summary aria-label="Statistics for problem {{ problem.shortname }}"><i class="fas fa-chart-bar" aria-hidden="true"></i></summary>
     {% for verdict in ['correct', 'incorrect'] %}
         {% set peak = verdict == 'correct' ? stats.maxBucketSizeCorrect : stats.maxBucketSizeIncorrect %}
         <div class="problem-stats d-flex">
@@ -10,7 +10,7 @@
                 {% set level = (stat.count / scale * 9)|round(0, 'ceil') %}
                 <span class="problem-stats-item {{ frozen ? 'frozen' : verdict }}-{{ level }}"
                       data-bs-toggle="tooltip"
-                      title="{{ stat.start.timestamp|printtime(null, contest) }} – {{ stat.end.timestamp|printtime(null, contest) }} · {{ stat.count }} {{ frozen ? 'in freeze' : verdict }}"></span>
+                      title="From {{ stat.start.timestamp|printtime(null, contest) }} to {{ stat.end.timestamp|printtime(null, contest) }}, {{ stat.count }} {{ frozen ? '' : verdict ~ ' ' }}{{ stat.count == 1 ? 'submission' : 'submissions' }}{{ frozen ? ' during freeze' }}"></span>
             {% endfor %}
         </div>
     {% endfor %}

@@ -152,7 +152,7 @@ function seed(EntityManagerInterface $em, array $args): void
     $start = new DateTimeImmutable($args['start'] ?? '-10 minutes', new DateTimeZone('Asia/Shanghai'));
     $slug = sprintf('round-%02d', $next);
     $contest = (new Contest())->setExternalid('xmu-' . $slug)->setShortname($slug)
-        ->setName(sprintf('XMU 训练赛 #%02d · %s', $next, $groups[$type]->getName()))
+        ->setName(sprintf('XMU 训练赛 #%02d', $next))
         ->setOpenToAllTeams(false)->addTeamCategory($groups[$type])
         ->setPublic(true)->setScoreboardType(ScoreboardType::PASS_FAIL);
     schedule($contest, $start);

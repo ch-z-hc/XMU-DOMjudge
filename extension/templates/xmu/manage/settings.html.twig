@@ -83,7 +83,7 @@
       {% if id %}
         {% set check = xmu_contest_check(contest) %}
         <section class="xmu-contest-check">
-          <h4 class="ui dividing header">赛前检查 · 已保存的题单</h4>
+          <h4 class="ui dividing header">赛前检查 <small class="ms-1 text-secondary fw-normal">以已保存的题单为准</small></h4>
           {% include 'xmu/partials/contest_check.html.twig' with {check: check, jury: false} only %}
           {% if check.token %}
             <label><input type="checkbox" name="reviewed" value="{{ check.token }}"> 已核对上述风险，仍按训练赛发布</label>

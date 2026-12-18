@@ -272,7 +272,7 @@ document.addEventListener('click', event => {
     list.append(table.tHead.cloneNode(true));
     const body = list.createTBody();
     const problem = rows[0].querySelector('.probid a');
-    dialog.querySelector('.modal-title').textContent = problem.querySelector('strong').textContent + ' · ' + problem.dataset.problemName;
+    dialog.querySelector('.modal-title').textContent = problem.querySelector('strong').textContent + '. ' + problem.dataset.problemName;
     dialog.querySelector('.modal-body').append(list);
     document.body.append(dialog);
     const modal = new bootstrap.Modal(dialog);

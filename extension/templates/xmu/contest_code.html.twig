@@ -1,11 +1,11 @@
 {% set modal = app.request.xmlHttpRequest %}
 {% extends modal ? 'partials/modal.html.twig' : 'team/base.html.twig' %}
-{% block title %}{% if modal %}{{ cp.shortname }} · {{ cp.problem.name }}{% else %}源码 #{{ selected.submitid }}{% endif %}{% endblock %}
+{% block title %}{% if modal %}{{ cp.shortname }}. {{ cp.problem.name }}{% else %}源码 #{{ selected.submitid }}{% endif %}{% endblock %}
 {% block content %}
     {% set params = {cid:event.cid, pid:cp.probid} %}
     <div class="xmu-code{{ not modal ? ' container-md my-4' }}">
         {% if not modal %}
-            <h1 class="h5 mb-3">{{ cp.shortname }} · {{ cp.problem.name }}</h1>
+            <h1 class="h5 mb-3">{{ cp.shortname }}. {{ cp.problem.name }}</h1>
         {% endif %}
         <div class="d-flex flex-wrap align-items-center gap-2 column-gap-3">
             <strong class="text-break">{{ selected.name }}</strong>
@@ -18,7 +18,7 @@
                             <strong class="px-1" aria-current="true" tabindex="-1">#{{ id }}</strong>
                         {% else %}
                             <a class="px-1" data-xmu-version href="{{ path('xmu_after_code', params|merge({submitId:id})) }}"
-                               title="{{ version.language }} · {% include 'xmu/partials/submission_time.html.twig' with {contest:event, submittedAt:version.submittime} only %}">#{{ id }}</a>
+                               title="{% if version.submittime < event.endtime %}开赛后 {% endif %}{% include 'xmu/partials/submission_time.html.twig' with {contest:event, submittedAt:version.submittime} only %} 使用 {{ version.language }} 提交">#{{ id }}</a>
                         {% endif %}
                     {% endfor %}
                 </nav>

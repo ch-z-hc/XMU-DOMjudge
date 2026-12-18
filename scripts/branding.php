@@ -238,7 +238,7 @@ TWIG,
     {% if not contest.freezeData.started %}
         {% set check = xmu_contest_check(contest) %}
         <details class="mb-3" {{ check.errors ? 'open' }}>
-            <summary>赛前检查 · {{ check.errors ? '有错误' : (check.review or not check.rows ? '待核对' : '已通过') }}</summary>
+            <summary>赛前检查 <span class="ms-1 {{ check.errors ? 'text-danger' : 'text-secondary' }}">{{ check.errors ? '有错误' : (check.review or not check.rows ? '待核对' : '已通过') }}</span></summary>
             {% include 'xmu/partials/contest_check.html.twig' with {check: check, jury: true} only %}
         </details>
     {% endif %}
@@ -316,7 +316,7 @@ TWIG,
                             {% set extra = 'data-ajax-modal data-xmu-code aria-label="查看提交 #' ~ codeId ~ ' 的代码"' %}
                         {% endif %}
                         {% if upsolvedAt is not null %}
-                            {% set upsolveLabel = '补题通过 · ' ~ (upsolvedAt|printtime('Y-m-d H:i:s')) ~ (numSubmissions != '0' ? ' · 赛时提交 ' ~ numSubmissions ~ ' 次' : '') %}
+                            {% set upsolveLabel = '于 ' ~ (upsolvedAt|printtime('Y-m-d H:i:s')) ~ ' 补题通过' ~ (numSubmissions != '0' ? '，赛时提交 ' ~ numSubmissions ~ ' 次' : '') %}
                             {% if xmuHome or codeId %}<a href="{{ link }}" {{ extra|raw }}>{% endif %}
                             <div class="score_upsolved" role="img" title="{{ upsolveLabel }}" aria-label="{{ upsolveLabel }}">
                                 <i class="fas fa-check" aria-hidden="true"></i>

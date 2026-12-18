@@ -12,11 +12,13 @@
             {% set status = first ? 'score_correct score_first' : 'score_correct' %}
             {% set time = runtime ? ("%0.3f s"|format(item.runtime / 1000.0))
                 : (scoreInSeconds ? (item.time|scoreTime|printTimeRelative) : (item.time|scoreTime) ~ ' min') %}
-            {% set description = (first ? (runtime ? 'Fastest' : 'First solve') : 'Solved') ~ ' · ' ~ time %}
+            {% set description = runtime
+                ? (first ? 'Fastest solve in ' : 'Solved in ') ~ time
+                : (first ? 'First solve at ' : 'Solved at ') ~ time %}
         {% elseif upsolvedAt is not null %}
             {% set status = 'score_upsolved' %}
             {% set attempts = item.numSubmissions ~ (showPending and item.numSubmissionsPending > 0 ? ' + ' ~ item.numSubmissionsPending : '') %}
-            {% set description = '补题通过 · ' ~ (upsolvedAt|printtime('Y-m-d H:i:s')) ~ (attempts != '0' ? ' · 赛时提交 ' ~ attempts ~ ' 次' : '') %}
+            {% set description = '于 ' ~ (upsolvedAt|printtime('Y-m-d H:i:s')) ~ ' 补题通过' ~ (attempts != '0' ? '，赛时提交 ' ~ attempts ~ ' 次' : '') %}
         {% elseif showPending and item.numSubmissionsPending > 0 %}
             {% set status = 'score_pending' %}
             {% set description = item.numSubmissionsPending ~ ' pending' %}
@@ -24,7 +26,9 @@
             {% set status = 'score_incorrect' %}
             {% set description = 'Rejected' %}
         {% endif %}
-        {% set label = problem.shortname ~ ' · ' ~ description %}
+        {% set label = upsolvedAt is not null
+            ? problem.shortname ~ ' 题' ~ description
+            : 'Problem ' ~ problem.shortname ~ ', ' ~ description %}
         {% set codeId = item.isCorrect or upsolvedAt is not null
             ? xmuCodes[score.team.teamid][problem.probid][item.isCorrect ? 0 : 1]|default(null) : null %}
         {% if status == 'score_neutral' %}
@@ -33,7 +37,7 @@
             <button class="{{ status }}" type="button" title="{{ label }}" aria-label="{{ label }}"
                     data-xmu-attempts="{{ problem.probid }}">{{ problem.shortname }}</button>
         {% elseif codeId %}
-            <a class="{{ status }}" data-ajax-modal data-xmu-code title="{{ label }}" aria-label="{{ label }} · 查看提交 #{{ codeId }} 的代码"
+            <a class="{{ status }}" data-ajax-modal data-xmu-code title="{{ label }}" aria-label="查看提交 #{{ codeId }} 的代码（{{ label }}）"
                href="{{ path('xmu_after_code', {cid:contest.cid, pid:problem.probid, submitId:codeId}) }}">{{ problem.shortname }}</a>
         {% elseif public and upsolvedAt is null %}
             <button class="{{ status }}" type="button" title="{{ label }}" aria-label="{{ label }}"
@@ -46,7 +50,9 @@
                     aria-controls="{{ details }}" aria-expanded="false">{{ problem.shortname }}</button>
             <span id="{{ details }}" class="collapse xmu-attempts" data-bs-parent="#{{ grid }}">
                 {{ label }}
-                {% if upsolvedAt is null and item.numSubmissions %} · {{ item.numSubmissions }} {{ item.numSubmissions == 1 ? 'try' : 'tries' }}{% endif %}
+                {% if upsolvedAt is null and item.numSubmissions %}
+                    <span class="ms-2 text-nowrap">{{ item.numSubmissions }} {{ item.numSubmissions == 1 ? 'try' : 'tries' }}</span>
+                {% endif %}
             </span>
         {% endif %}
     {% endfor %}
