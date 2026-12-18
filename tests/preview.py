@@ -135,6 +135,16 @@ def check(page, root):
             page.set_viewport_size({'width': width, 'height': 844})
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
             assert page.locator('.xmu-rating-nav').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+            # 单场积分榜的长赛名不能把积分列推到屏外。
+            assert page.locator('.xmu-ranking caption').evaluate_all('''captions => captions.every(caption => {
+                const title = caption.querySelector('a');
+                const box = caption.closest('.table-responsive');
+                const original = title.textContent;
+                title.textContent = 'ExampleContest2026'.repeat(4);
+                const fits = box.scrollWidth <= box.clientWidth + 1;
+                title.textContent = original;
+                return fits;
+            })'''), width
         rules.press('Space')
         assert not page.locator('.xmu-rules[open]').count()
         toggle = page.locator('.xmu-rating-row button[aria-controls]').first

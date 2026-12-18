@@ -510,6 +510,7 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-rules summary:hover { color: #1769aa; background: #f3f7fb; }
 .xmu-rules summary:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-rules > .ui.segment { clear: both; margin-top: 1rem; }
+.xmu-rating .xmu-ranking caption { overflow-wrap: anywhere; }
 .xmu-rating .xmu-ranking caption time { margin-left: .85rem; white-space: nowrap; }
 @media (pointer: coarse) {
     .xmu-rules summary { min-height: 44px; }
