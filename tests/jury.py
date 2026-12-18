@@ -284,6 +284,20 @@ def check(page, root, username, password):
     page.locator('[data-add]').click()
     row = page.locator('[data-collection-holder] tr')
     assert row.count() == 1
+    # 题目和开关应保持可读，超出宽度时仅让表格滚动。
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 480})
+        assert row.evaluate('''row => {
+            const selects = [...row.querySelectorAll('select:not([multiple])')];
+            return selects.length >= 3 && selects[0].clientWidth >= 160 &&
+                selects.every(s => s.clientWidth >= 60 && s.scrollWidth <= s.clientWidth + 1) &&
+                document.documentElement.scrollWidth <= innerWidth;
+        }'''), width
+        assert page.evaluate('''() => {
+            window.scrollTo(0, 100);
+            return scrollY > 0 && document.body.scrollTop === 0;
+        }'''), width
+    page.set_viewport_size({'width': 1440, 'height': 844})
     row.locator('[data-delete]').click()
     assert not row.count()
     assert page.locator('#contest_xmuRated').is_visible()

@@ -60,7 +60,6 @@
             justify-content: space-between;
             gap: .75em;
             padding-inline-end: .85em;
-            min-inline-size: 0;
             overflow-wrap: anywhere;
             background-image: none;
             cursor: pointer;

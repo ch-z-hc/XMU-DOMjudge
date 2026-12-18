@@ -212,6 +212,8 @@
     --jury-rule: 1px solid rgba(34,36,38,.12);
     --jury-muted: #606a72;
 }
+/* Semantic UI 把 body 限制在一屏内，DOMjudge 的自动刷新只记录窗口的滚动位置。 */
+body:has(.xjury-page) { height: auto; }
 body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-page .xjury-content { min-width: 0; margin-inline: auto; }
 .xjury-narrow .xjury-content { max-width: 48rem; }
