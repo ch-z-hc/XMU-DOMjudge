@@ -56,6 +56,108 @@
 }
 .xjury-options > summary:hover { color: var(--jury-blue); }
 .xjury-options > summary:focus-visible { outline: 2px solid var(--jury-blue); outline-offset: 2px; border-radius: .2rem; }
+/* 赛程和参赛范围共用行高，长名单仅在展开时占用空间。 */
+.xjury-options > .row { --bs-gutter-x: 0; }
+.xjury-options > .row .card-header { overflow-wrap: anywhere; }
+.xjury-contest-meta {
+    display: flex;
+    align-items: center;
+    gap: .4rem 1.4rem;
+    flex-wrap: wrap;
+    color: var(--jury-muted);
+    margin-bottom: 1rem;
+}
+.xjury-contest-meta .fa-check, .xjury-stamp .fa-check { color: #21835b; }
+.xjury-contest-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 3rem;
+    margin-block: 1.1rem;
+}
+.xjury-content :is(.xjury-contest-columns, .xjury-times) h3:not(.ui) {
+    display: flex;
+    align-items: baseline;
+    gap: .8rem;
+    margin: 0;
+    padding-bottom: .65rem;
+    border-bottom: var(--jury-rule);
+}
+.xjury-times h3 small { font-size: .88rem; font-weight: 400; color: var(--jury-muted); }
+.xjury-facts { margin: 0; }
+.xjury-facts > div {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+    min-height: 2.85rem;
+    padding-block: .4rem;
+    border-bottom: 1px solid rgba(34,36,38,.08);
+}
+.xjury-facts dt { font-weight: 400; color: var(--jury-muted); }
+.xjury-facts > div:has(details[open]) dt { align-self: start; }
+.xjury-facts dd { margin: 0; overflow-wrap: anywhere; }
+.xjury-facts dd img { max-width: min(300px, 100%); }
+.xjury-times dd, .xjury-inline-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem 1rem;
+}
+.xjury-stamp { white-space: nowrap; margin-right: auto; }
+.xjury-stamp i { font-size: .84em; margin-left: .35rem; }
+.xjury-times dd .btn.btn-sm { font-size: .84rem; padding: .36em .72em; }
+.xjury-times dd:has(.btn + .btn) { gap: .45rem; }
+.xjury-content :is(.xjury-language-list, .xjury-more, .xjury-inline-links details) > summary {
+    cursor: pointer;
+    color: #1678c2;
+    width: fit-content;
+}
+.xjury-language-list .xjury-inline-links, .xjury-inline-links details a { margin-top: .5rem; }
+.xjury-inline-links :is(details, a) { max-width: 100%; overflow-wrap: anywhere; }
+.xjury-inline-links details a { display: block; }
+.xjury-more > summary { padding-block: .66rem; }
+.xjury-more { border-bottom: 1px solid rgba(34,36,38,.08); }
+.xjury-more[open] { border-bottom: none; }
+.xjury-more .xjury-facts > div { grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); }
+.xjury-final-note, .xjury-contest .alert { overflow-wrap: anywhere; }
+.xjury-final-note { color: var(--jury-muted); }
+.xjury-content .xjury-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0;
+    margin: -.2rem 0;
+    vertical-align: middle;
+    cursor: pointer;
+}
+.xjury-content .xjury-switch .form-check-input {
+    width: 2.35rem;
+    height: 1.32rem;
+    margin: 0;
+    cursor: pointer;
+}
+.xjury-content :is(.xjury-switch input, .xjury-facts summary, .xjury-more summary):focus-visible {
+    outline: 2px solid var(--jury-blue);
+    outline-offset: 2px;
+}
+@media (pointer: coarse) {
+    .xjury-content .xjury-switch { min-height: 36px; padding-inline: .3rem; margin: -.35rem -.3rem; }
+}
+@media (max-width: 991.98px) {
+    .xjury-contest-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+    .xjury-facts > div { grid-template-columns: 5rem minmax(0, 1fr); gap: .7rem; }
+    .xjury-times dd { gap: .45rem; }
+    .xjury-times dd:has(.btn + .btn) .xjury-stamp { flex-basis: 100%; }
+    .xjury-stamp { font-size: .92rem; white-space: normal; }
+    .xjury-stamp time { white-space: nowrap; }
+}
+@media (max-width: 350px) {
+    .xjury-times .xjury-facts > div { grid-template-columns: 4.3rem minmax(0, 1fr); gap: .4rem; }
+    .xjury-stamp { font-size: .88rem; }
+}
 .xjury-tools a.dropdown-disabled { color: #606a72 !important; }
 .xjury-tools section > a > i.icon { color: #76818a; margin: 0; }
 .xjury-tools .ui.label:empty { display: none; }

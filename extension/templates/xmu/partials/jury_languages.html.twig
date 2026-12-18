@@ -1,0 +1,12 @@
+{% if languages|length > 4 %}
+    <details class="xjury-language-list">
+        <summary>{{ globalScope ? '跟随全局设置，共 ' : '' }}{{ languages|length }} 种语言</summary>
+{% endif %}
+<div class="xjury-inline-links">
+    {% for language in languages %}
+        <a href="{{ path('jury_language', {langId: language.langid}) }}">{{ language.name }}</a>
+    {% else %}
+        暂无可用语言
+    {% endfor %}
+</div>
+{% if languages|length > 4 %}</details>{% endif %}

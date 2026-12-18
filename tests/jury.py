@@ -109,6 +109,33 @@ def check(page, root, username, password):
         page.locator('#xjury-columns').uncheck()
         assert headers.count() == before, path
 
+    visit('/contests')
+    contest = page.locator('a[href^="/jury/contests/"]').evaluate_all(
+        r'''links => links.map(a => a.pathname).find(path => /^\/jury\/contests\/\d+$/.test(path))''')
+    if contest:
+        visit(contest.removeprefix('/jury'))
+        settings = page.locator('details.xjury-contest')
+        settings.locator(':scope > summary').press('Enter')
+        assert settings.locator('.xjury-times dt').count() == 7
+        assert settings.get_by_role('switch').count() == 2
+        assert not settings.locator('.xjury-more[open], .xjury-language-list[open]').count()
+        settings.locator('.xjury-more > summary').press('Space')
+        assert settings.get_by_role('switch').count() == 5
+        assert settings.locator('input[role="switch"]').evaluate_all(
+            'inputs => inputs.every(el => el.form.method === "post" && el.name === "value" && el.ariaLabel)')
+        languages = settings.locator('.xjury-language-list')
+        if languages.count():
+            languages.locator('summary').press('Enter')
+            assert languages.get_by_role('link').count() > 4
+        for width in [1440, 992, 768, 390, 320]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            assert settings.evaluate('el => el.scrollWidth <= el.clientWidth + 1'), width
+            assert settings.locator('.xjury-contest-columns').evaluate('''el => {
+                const [times, rules] = [...el.children].map(part => part.getBoundingClientRect());
+                return innerWidth >= 992 ? times.right <= rules.left : times.bottom <= rules.top;
+            }'''), width
+        page.set_viewport_size({'width': 1440, 'height': 900})
+
     visit('/problems')
     problem = page.locator('a[href^="/jury/problems/"]').evaluate_all(
         r'''links => links.map(a => a.pathname).find(path => /^\/jury\/problems\/\d+$/.test(path))''')

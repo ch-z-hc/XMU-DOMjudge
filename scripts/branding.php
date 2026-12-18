@@ -225,9 +225,16 @@ TWIG,
         {{ button(path('jury_contest_edit', {contestId: contest.cid}), '编辑比赛', 'primary', 'edit') }}
     {% endif %}
 </header>
-{% if contest.starttimeEnabled %}
-    <p>北京时间　{{ contest.starttime|date('Y-m-d H:i', 'Asia/Shanghai') }} – {{ contest.endtime|date('Y-m-d H:i', 'Asia/Shanghai') }}</p>
-{% endif %}
+<div class="xjury-contest-meta">
+    {% if contest.starttimeEnabled and contest.starttime and contest.endtime %}
+        {% set start = contest.starttime|round(0, 'floor') %}
+        {% set end = contest.endtime|round(0, 'floor') %}
+        {% set sameDay = start|date('Y-m-d', 'Asia/Shanghai') == end|date('Y-m-d', 'Asia/Shanghai') %}
+        <span>北京时间 {{ start|date('Y-m-d H:i', 'Asia/Shanghai') }} – {{ end|date(sameDay ? 'H:i' : 'Y-m-d H:i', 'Asia/Shanghai') }}</span>
+    {% endif %}
+    {% if contest.finalizetime %}<span><i class="fas fa-check" aria-hidden="true"></i> 成绩已确认</span>
+    {% elseif contest.isActive %}<span>已开放</span>{% endif %}
+</div>
     {% if not contest.freezeData.started %}
         {% set check = xmu_contest_check(contest) %}
         <details class="mb-3" {{ check.errors ? 'open' }}>
