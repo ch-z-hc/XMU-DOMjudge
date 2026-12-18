@@ -236,6 +236,19 @@ def check(page, root):
                     [...box.querySelectorAll('tbody')].every(group =>
                         group.rows.length === group.querySelector('.season-site').rowSpan);
             }"""), (year, width)
+        if year == 2020:
+            page.set_viewport_size({'width': 568, 'height': 320})
+            page.locator('.season-scroll').focus()
+            # 横屏时链接的一小段可能仍在视口内，焦点中心却藏在表格边缘或菜单后。
+            for key in ['Tab'] * 8 + ['Shift+Tab'] * 7:
+                page.keyboard.press(key)
+                page.wait_for_function("""() => {
+                    const link = document.activeElement;
+                    const box = link.getBoundingClientRect();
+                    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                    return link.matches('.season-scroll a') && link.contains(hit);
+                }""", timeout=2000)
+            page.set_viewport_size({'width': 1440, 'height': 844})
     for year in [2018, 1900]:
         assert page.request.get(root + '/seasons?year=' + str(year)).status == 404
     visit('/login?contests=1')

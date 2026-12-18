@@ -34,7 +34,11 @@
 }
 .xmu-seasons .season-totals [data-award] { gap: .32em; }
 .xmu-seasons .season-totals [data-award] b { color: var(--award-ink); }
-.xmu-seasons .season-scroll { overflow-x: auto; }
+.xmu-seasons .season-scroll { overflow-x: auto; scroll-padding-inline: 6rem 4rem; }
+/* Tab 连续切换时避开固定导航和表头，横向移动时为固定赛站列留出位置。 */
+.xmu-seasons :is(.season-scroll, tbody a) { scroll-margin-top: 7rem; }
+:root:has(.season-scroll :focus-visible),
+body:has(.season-scroll :focus-visible) { scroll-behavior: auto; }
 .xmu-seasons .season-scroll:focus-visible {
     outline: 2px solid #2185d0;
     outline-offset: 2px;
