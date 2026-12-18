@@ -16,17 +16,13 @@
           <a{% if type == mode %} aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ xmu_divisions['xmu-' ~ mode] }}</a>
         {% endfor %}
       </nav>
-      {% if years|length > 1 %}
-        <form method="get">
-          {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
-          <select class="xmu-picker" name="year" aria-label="赛季" onchange="this.form.submit()">
-            {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
-          </select>
-          <noscript><button type="submit" class="ui mini button">查看</button></noscript>
-        </form>
-      {% else %}
-        <span class="xmu-current-year">{{ year }}<span> 赛季</span></span>
-      {% endif %}
+      <form method="get">
+        {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
+        <select class="xmu-picker" name="year" autocomplete="off" aria-label="赛季" onchange="this.form.submit()">
+          {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
+        </select>
+        <noscript><button type="submit" class="ui mini button">查看</button></noscript>
+      </form>
     </div>
     <details class="xmu-rules">
       <summary>积分规则</summary>

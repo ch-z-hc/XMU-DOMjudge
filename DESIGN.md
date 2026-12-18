@@ -11,8 +11,8 @@
 - `extension/public/css/loj/` 存放 Semantic UI、代码高亮样式和配套字体。
 - `extension/public/js/loj/` 存放 Monaco Editor、语法分析器、KaTeX 和页面组件。
 - `extension/public/css/custom/` 和 `extension/public/js/custom/` 存放 XMU Judge 的适配。使用 `.xmu-loj-header` 限定赛外样式，避免影响比赛和 Jury。
-- 赛季积分榜使用 `templates/public/xmu_rating.html.twig`。手机和桌面共用一份分场成绩，手机只在展开时显示各场明细。
-- [赛季成绩](http://xmuxcpc.cn/seasons)使用 `templates/public/xmu_seasons.html.twig`。每个赛季一张表，同站队伍共用赛站、校排和奖牌线。窄屏固定首列，只有表格横向滚动。浅黄和浅蓝分别用于 ICPC 和 CCPC。
+- 赛季积分榜使用 `templates/public/xmu_rating.html.twig`。只有一个赛季时也保留选择框。切换赛季再用浏览器后退、前进，确认所选年份与榜单一致。手机和桌面共用一份分场成绩，手机只在展开时显示各场明细。
+- [赛季成绩](http://xmuxcpc.cn/seasons)使用 `templates/public/xmu_seasons.html.twig`。每个赛季一张表，同站队伍共用赛站和奖牌线，相邻的正式队共用校排。窄屏固定首列，只有表格横向滚动。浅黄和浅蓝分别用于 ICPC 和 CCPC。
 
 ## 选择与提交
 
@@ -20,7 +20,7 @@
 
 题库的[提交区](extension/templates/xmu/problemset/show.html.twig)在编辑器上方选择语言和提交方式。下方计数与提交校验共用[同一套计算](extension/public/js/xmu-problem-submit.js)。在线代码按表单实际发送的 UTF-8 字节数计算，换行按 CRLF 计。上传文件按文件大小计算。检查慢网和浏览器返回时，确认已输入的代码、语言、入口字段和计数仍然一致。
 
-赛季成绩的打星队排显示为 `*名次`，表示单独将该队转为正式队时的名次。核对打星队时，同时确认正式队排、校排和奖牌未变。横屏下用 Tab 和 Shift+Tab 浏览表格，检查焦点没有被固定赛站列、表头或导航遮住。
+打星队的队排和校排均显示为 `*名次`。每次只将该队计入正式排名，按原榜的学校排名规则重算校排。核对打星队时，同时确认正式队排、校排和奖牌未变。横屏下用 Tab 和 Shift+Tab 浏览表格，检查焦点没有被固定赛站列、表头或导航遮住。
 
 ## 赛内页面
 

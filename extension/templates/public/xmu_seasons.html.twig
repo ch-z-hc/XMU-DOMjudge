@@ -20,6 +20,13 @@
     </span>
   {% else %}—{% endif %}
 {% endmacro %}
+{% macro projected(rank, label) %}
+  {% if rank %}
+    <td class="season-projected" title="若该队正式参赛，{{ label }}第 {{ rank }} 名">*{{ rank }}</td>
+  {% else %}
+    <td>—</td>
+  {% endif %}
+{% endmacro %}
 {% block content %}
 <main class="ui main container xmu-seasons">
   <div class="padding">
@@ -39,7 +46,7 @@
     <div class="season-header">
       <h1 id="season-title"><span class="season-school">厦门大学</span> ICPC / CCPC 赛季成绩</h1>
       <form method="get" action="{{ path('xmu_seasons') }}">
-        <select class="season-picker xmu-picker" name="year" aria-label="选择赛季" onchange="this.form.submit()">
+        <select class="season-picker xmu-picker" name="year" autocomplete="off" aria-label="选择赛季" onchange="this.form.submit()">
           {% for y in years %}
             <option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}–{{ (y + 1)|slice(-2) }}</option>
           {% endfor %}
@@ -93,13 +100,16 @@
                 </th>
                 <td data-award="{{ team.award }}">{{ _self.badge(team.award) }}</td>
                 <td>{{ team.solved }}/{{ team.penalty }}</td>
-                {% if team.rank is null and team.projectedRank is defined %}
-                  <td title="按正式参赛计算为第 {{ team.projectedRank }} 名">*{{ team.projectedRank }}</td>
+                {% if team.award == '打星' %}
+                  {{ _self.projected(team.projectedRank ?? null, '队排') }}
+                  {{ _self.projected(team.projectedSchoolRank ?? null, '校排') }}
                 {% else %}
                   <td>{{ team.rank ?? '—' }}</td>
+                  {% if team.schoolRankSpan is defined %}
+                    <td rowspan="{{ team.schoolRankSpan }}">{{ event.schoolRank ?? '—' }}</td>
+                  {% endif %}
                 {% endif %}
                 {% if loop.first %}
-                  <td rowspan="{{ count }}">{{ event.schoolRank ?? '—' }}</td>
                   <td rowspan="{{ count }}">{{ event.lines ? event.lines|join('/') : '—' }}</td>
                 {% endif %}
                 {% if showMembers %}

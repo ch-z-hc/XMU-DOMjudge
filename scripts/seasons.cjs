@@ -62,25 +62,32 @@ function team({ user, score, rankValues }, hasAwards) {
     };
 }
 
+// S# 只标在本校最佳正式队上。打星队转正后也可能由另一支队伍代表本校。
+function rankSchool(srk) {
+    const { rows, series } = convertToStaticRanklist(srk);
+    const selected = rows.filter(r => school(r.user));
+    const schoolIndex = series.findIndex(s => s.title === 'S#');
+    const schoolRank = selected.map(r => r.rankValues[schoolIndex]?.rank).find(Boolean) ?? null;
+    return { rows, series, selected, schoolRank };
+}
+
 // 每次只让一支打星队参加正式排名，沿用该站的分组、罚时精度和并列规则。
-function projectedRank(srk, id) {
+function projectedRanks(srk, id) {
     const rows = srk.rows.slice();
     const index = rows.findIndex(row => row.user.id === id);
     const row = rows[index];
     rows[index] = { ...row, user: { ...row.user, official: true } };
-    return convertToStaticRanklist({ ...srk, rows }).rows[index].rankValues[0].rank;
+    const projected = rankSchool({ ...srk, rows });
+    return { projectedRank: projected.rows[index].rankValues[0].rank, projectedSchoolRank: projected.schoolRank };
 }
 
 function result(srk, key, site, day) {
     if (!srk.rows.some(r => school(r.user))) return null;
-    // 分组总决赛取本科榜，队排与奖牌均使用同一列。校排只读取 S#，不拿 R# 代替。
-    const { rows, series } = convertToStaticRanklist(srk);
+    // 分组总决赛取本科榜，队排与奖牌均使用同一列。
+    const { rows, series, selected, schoolRank } = rankSchool(srk);
     if (series[0].rule.preset !== 'ICPC' || series[0].segments.map(s => s.style).join() !== 'gold,silver,bronze') {
         throw new Error('需要核对奖项 ' + key);
     }
-    const selected = rows.filter(r => school(r.user));
-    const schoolIndex = series.findIndex(s => s.title === 'S#');
-    const schoolRank = selected.map(r => r.rankValues[schoolIndex]?.rank).find(Boolean) ?? null;
     // 按实际奖项累计队数，包含压线并列。旧榜的 0/0/0 表示没有提供奖项。
     const lines = [0, 1, 2].map(index => rows.filter(r => {
         const { segmentIndex } = r.rankValues[0];
@@ -97,7 +104,7 @@ function result(srk, key, site, day) {
         teams: selected.map(row => {
             const entry = team(row, lines[2] > 0);
             if (entry.rank === null) {
-                entry.projectedRank = projectedRank(srk, row.user.id);
+                Object.assign(entry, projectedRanks(srk, row.user.id));
                 if (entry.projectedRank === null) throw new Error('需要核对打星队分组 ' + key);
             }
             return entry;

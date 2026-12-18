@@ -20,6 +20,7 @@ def fields(request):
 
 
 def layout(page, form):
+    expect(form.locator('button[type=submit]')).to_have_text('提交')
     for width in [320, 390, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 820})
         assert form.evaluate("""async form => {

@@ -128,13 +128,29 @@ def check(page, root):
         visit('/rating/' + group.removeprefix('xmu-'))
         assert page.title() == '积分榜'
         assert page.locator('.xmu-rating-nav a[aria-current="page"]').inner_text().strip() == label
+        picker = page.get_by_role('combobox', name='赛季', exact=True)
+        assert picker.is_visible() and picker.is_enabled()
+        assert picker.locator('option:checked').text_content().strip() == f'{picker.input_value()} 赛季'
+        if picker.locator('option').count() > 1:
+            current = picker.input_value()
+            other = picker.locator('option:not(:checked)').first.get_attribute('value')
+            picker.select_option(other)
+            page.wait_for_url(f'**/rating/*?year={other}*')
+            assert picker.input_value() == other
+            page.go_back()
+            assert picker.input_value() == current
         rules = page.locator('.xmu-rules > summary')
         rules.press('Enter')
         assert page.locator('.xmu-rules[open] .xmu-formulas').is_visible()
-        for width in [320, 768, 1440]:
+        for width in [320, 390, 420, 768, 1440]:
             page.set_viewport_size({'width': width, 'height': 844})
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
             assert page.locator('.xmu-rating-nav').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+            assert picker.evaluate('''select => {
+                const year = select.getBoundingClientRect();
+                const rules = document.querySelector('.xmu-rules summary').getBoundingClientRect();
+                return Math.abs(year.top - rules.top) < 1 && year.right <= rules.left;
+            }'''), width
             # 单场积分榜的长赛名不能把积分列推到屏外。
             assert page.locator('.xmu-ranking caption').evaluate_all('''captions => captions.every(caption => {
                 const title = caption.querySelector('a');
@@ -175,6 +191,10 @@ def check(page, root):
         if year != years[0]:
             selector.select_option(str(year))
             page.wait_for_url(root + '/seasons?year=' + str(year))
+            if year == 2020:
+                page.go_back()
+                assert selector.input_value() == str(years[0])
+                page.go_forward()
         assert selector.input_value() == str(year)
         totals = page.locator('.season-totals')
         assert totals.locator(':scope > span b').all_inner_texts() == [
@@ -197,14 +217,23 @@ def check(page, root):
             if (!name) return td.innerText.trim() === '—';
             const badge = td.querySelector('.season-badge');
             const icon = badge?.querySelector('svg[aria-hidden="true"]');
-            return badge?.innerText.trim() === name && badge.scrollWidth <= badge.clientWidth + 1 &&
+            const style = getComputedStyle(badge);
+            return badge.innerText.trim() === name && badge.scrollWidth <= badge.clientWidth + 1 &&
+                style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+                style.boxShadow === 'none' && style.borderWidth === '0px' &&
                 (name === '未获奖' ? !icon : icon?.getBBox().width > 0);
         })"""), year
-        projected = page.locator('td[data-award="打星"] + td + td')
+        starred = page.locator('tbody tr:has(td[data-award="打星"])')
+        projected = starred.evaluate_all("""rows => rows.map(row =>
+            [...row.querySelectorAll('.season-projected')].map(cell => cell.innerText))""")
         if year == 2020:
-            assert projected.all_inner_texts() == ['*63', '*47', '*45']
+            assert projected == [['*63', '*43'], ['*47', '*34'], ['*45', '*32']]
+            assert starred.evaluate_all("""rows => rows.map(row => {
+                const cell = row.nextElementSibling.querySelector('td[data-award] + td + td + td');
+                return [cell.innerText, cell.rowSpan];
+            })""") == [['102', 1], ['85', 2], ['86', 1]]
         if year == 2026:
-            assert projected.all_inner_texts() == ['*41']
+            assert projected == [['*41', '*33']]
         if year == 2019:
             final = page.locator('tbody:has(a[href$="/icpc2019ecfinal"])')
             assert final.locator('td[data-award]').inner_text() == '铜牌'
@@ -230,7 +259,7 @@ def check(page, root):
                 box.scrollLeft = box.scrollWidth;
                 const fixed = Math.abs(site.getBoundingClientRect().left - left) < 1;
                 box.scrollLeft = 0;
-                const rank = box.querySelector('thead tr').cells[4];
+                const rank = box.querySelector('thead tr').cells[5];
                 const visible = innerWidth < 360 || rank.getBoundingClientRect().right <= box.getBoundingClientRect().right + 1;
                 return fixed && visible && document.documentElement.scrollWidth <= innerWidth &&
                     [...box.querySelectorAll('tbody')].every(group =>

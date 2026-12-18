@@ -1740,7 +1740,8 @@
           "penalty": 420,
           "rank": null,
           "award": "打星",
-          "projectedRank": 63
+          "projectedRank": 63,
+          "projectedSchoolRank": 43
         },
         {
           "name": "泰深",
@@ -1829,7 +1830,8 @@
           "penalty": 921,
           "rank": null,
           "award": "打星",
-          "projectedRank": 47
+          "projectedRank": 47,
+          "projectedSchoolRank": 34
         },
         {
           "name": "有一说三",
@@ -1889,7 +1891,8 @@
           "penalty": 728,
           "rank": null,
           "award": "打星",
-          "projectedRank": 45
+          "projectedRank": 45,
+          "projectedSchoolRank": 32
         },
         {
           "name": "雨过天晴二重虹",
@@ -5251,7 +5254,8 @@
           "penalty": 867,
           "rank": null,
           "award": "打星",
-          "projectedRank": 41
+          "projectedRank": 41,
+          "projectedSchoolRank": 33
         }
       ]
     },

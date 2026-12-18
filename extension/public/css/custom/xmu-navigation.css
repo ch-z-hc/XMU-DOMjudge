@@ -477,13 +477,6 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     max-width: 100%;
 }
 .xmu-rating-nav form { margin: 0; }
-.xmu-current-year {
-    color: #526274;
-    font-size: .98rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
 .xmu-rules { margin-bottom: 1rem; }
 .xmu-rules summary {
     display: flex;
@@ -515,18 +508,16 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 @media (pointer: coarse) {
     .xmu-rules summary { min-height: 44px; }
 }
-@media (max-width: 419.98px) {
-    .xmu-rating-nav { gap: .65rem; }
-    .xmu-rating-nav .xmu-segmented a { padding-inline: .55rem; }
-    .xmu-rating-nav:has(form) { display: block; float: none; }
-    .xmu-rating-nav:has(form) nav { display: flex; margin-bottom: .6rem; }
-    .xmu-rating-nav:has(form) a { flex: 1; }
-    .xmu-rating-nav form { float: left; }
-    .xmu-current-year, .xmu-rules summary { font-size: .9rem; }
-    .xmu-rules summary { padding-inline: .35em; gap: .45em; }
+@media (max-width: 479.98px) {
+    .xmu-rating-nav { gap: .55rem; }
+    .xmu-rating-nav .xmu-segmented a { padding-inline: .55rem; font-size: .9rem; }
+    .xmu-rules summary { font-size: .9rem; padding-inline: .35em; gap: .45em; }
 }
-@media (max-width: 359.98px) {
-    .xmu-current-year span { display: none; }
+@media (max-width: 389.98px) {
+    .xmu-rating-nav { display: block; float: none; }
+    .xmu-rating-nav nav { display: flex; margin-bottom: .6rem; }
+    .xmu-rating-nav a { flex: 1; }
+    .xmu-rating-nav form { float: left; }
 }
 .xmu-rating table { font-variant-numeric: tabular-nums; font-size: .9375rem; --bs-table-border-color: var(--xmu-line); }
 .xmu-ranking { table-layout: fixed; }
