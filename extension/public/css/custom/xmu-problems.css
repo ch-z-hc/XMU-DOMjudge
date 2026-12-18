@@ -154,3 +154,31 @@
     .xmu-problem-page .ui.buttons.right.floated { float: none; margin: .5rem 0 0; }
     .xmu-problem-page .ui.grid > .row > h1.ui.header { font-size: 1.45rem; overflow-wrap: anywhere; }
 }
+
+/* 题面编辑器未就绪时，文本框与增强编辑器占用相同的空间。 */
+#problem_edit_form [hidden] { display: none !important; }
+#problem_edit_form :is(#title, .xmu-markdown-field) { scroll-margin-top: 8rem; }
+.xmu-markdown-field { --edit-height: 200px; margin-top: 1rem; }
+.xmu-markdown-field:has(textarea[rows="12"]) { --edit-height: 300px; }
+.xmu-markdown-field > label { display: block; margin-bottom: .38rem; font-size: .93rem; font-weight: 700; }
+.xmu-markdown-field > :is(.markdown-edit, .editor) { width: 100%; height: var(--edit-height); }
+.xmu-markdown-field > .markdown-edit {
+    display: block;
+    resize: vertical;
+    padding: .75rem;
+    border: 1px solid rgba(34,36,38,.15);
+    border-radius: .29rem;
+    font: 1rem/1.6 var(--xmu-font);
+}
+.xmu-markdown-field > .markdown-edit:focus { border-color: #85b7d9; outline: 2px solid #2185d033; }
+.xmu-markdown-field > .editor > .editor-wrapped { top: 0; }
+#problem_edit_form #preview { overflow-wrap: anywhere; }
+#problem_edit_form #preview section + section { margin-top: 1.5rem; }
+#problem_edit_form #preview .ui.header { margin-bottom: .75rem; }
+#problem_edit_form #preview :is(pre, .katex-display) { max-width: 100%; overflow-x: auto; }
+#problem_edit_form #preview .xmu-preview-failure { color: #9f3a38; }
+#problem_edit_form #preview button { margin-left: .65rem; }
+@media (max-width: 575.98px) {
+    .xmu-markdown-field { --edit-height: 10rem; }
+    .xmu-markdown-field:has(textarea[rows="12"]) { --edit-height: 14rem; }
+}

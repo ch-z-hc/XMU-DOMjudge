@@ -13,9 +13,56 @@
         });
     });
 
-    function setupAuthor(root) {
+    function loadScript(url) {
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = url;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+        });
+    }
+
+    // 代码提交和题面编辑按需加载同一套本地资源，加载期间可以直接使用文本框。
+    window.xmuLoadEditor = async form => {
+        window.pathLib = form.dataset.lib;
+        window.pathSelfLib = window.pathLib + 'self/';
+        if (!window.onEditorLoaded) {
+            await loadScript(form.dataset.loader);
+            await loadScript(form.dataset.editor);
+        }
+        if (form.dataset.basicLanguages) {
+            window.require.config({paths: {'vs/basic-languages': form.dataset.basicLanguages.split('?')[0]}});
+        }
+        return new Promise(resolve => window.onEditorLoaded(resolve));
+    };
+
+    function setupPanelTabs(root) {
         const tabs = [...root.querySelectorAll('[data-xmu-panel-tab]')];
-        const form = root.querySelector('form[data-loj-problem-form]');
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(btn => {
+                    const active = btn === tab;
+                    btn.tabIndex = active ? 0 : -1;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', String(active));
+                    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+                    panel.hidden = !active;
+                    panel.classList.toggle('active', active);
+                });
+            });
+            tab.addEventListener('keydown', event => {
+                const dest = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1}[event.key];
+                if (dest === undefined) return;
+                event.preventDefault();
+                const next = tabs[(dest + tabs.length) % tabs.length];
+                next.click();
+                next.focus();
+            });
+        });
+    }
+
+    function setupAuthor(form) {
         const split = form.querySelector('[data-loj-stmt-split]');
         const raw = form.querySelector('textarea[name="statement"]');
         const fields = [...split.querySelectorAll('[data-loj-part]')];
@@ -65,28 +112,6 @@
             fields[0].required = !isRaw;
         }));
 
-        tabs.forEach((tab, index) => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(btn => {
-                    const active = btn === tab;
-                    btn.tabIndex = active ? 0 : -1;
-                    btn.classList.toggle('active', active);
-                    btn.setAttribute('aria-selected', String(active));
-                    const panel = document.getElementById(btn.getAttribute('aria-controls'));
-                    panel.hidden = !active;
-                    panel.classList.toggle('active', active);
-                });
-            });
-            tab.addEventListener('keydown', event => {
-                const dest = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1}[event.key];
-                if (dest === undefined) return;
-                event.preventDefault();
-                const next = tabs[(dest + tabs.length) % tabs.length];
-                next.click();
-                next.focus();
-            });
-        });
-
         // 缺少测试点时保留整份表单。只有输入或只有输出的测试点也合法。
         const dataFile = form.querySelector('#xmu-p-testdata');
         form.addEventListener('submit', event => {
@@ -108,6 +133,9 @@
                 invalid(cases[0], '请填写至少一组测试数据，或上传测试数据 ZIP。');
             }
         });
+    }
+
+    function setupZipLimit(root) {
         root.querySelectorAll('input[type=file]').forEach(input => {
             input.addEventListener('change', () => {
                 input.setCustomValidity(input.files[0]?.size > 8 * 1024 * 1024 ? '请选择不超过 8 MB 的 ZIP 文件。' : '');
@@ -342,7 +370,9 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('[data-xmu-tabs-root]').forEach(setupAuthor);
+        document.querySelectorAll('[data-xmu-tabs-root]').forEach(setupPanelTabs);
+        document.querySelectorAll('[data-loj-problem-form]').forEach(setupAuthor);
+        document.querySelectorAll('[data-xmu-tabs-root], .xmu-problem-import').forEach(setupZipLimit);
         document.querySelectorAll('details.xmu-action-menu').forEach(setupActionMenu);
         document.querySelectorAll(
             '.ui.main :is(#xmu-file-panel, .ui.form .field, .xjury-form, .xjury-import, .xjury-transfer, form[name=problem_attachment]) ' +

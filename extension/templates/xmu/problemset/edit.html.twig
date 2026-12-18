@@ -4,11 +4,6 @@
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
     <link rel="stylesheet" href="{{ asset('js/loj/self/monaco-editor.css') }}">
-    <style type="text/css">
-      .problem_header {
-        text-align: center;
-      }
-    </style>
 {% endblock %}
 {% block content %}
 <main class="ui main container">
@@ -21,181 +16,56 @@
       {% endfor %}
     {% endfor %}
 
-    <form method="post" action="{{ formAction }}" id="problem_edit_form" data-preview-url="{{ path('xmu_problemset_preview') }}" data-preview-token="{{ csrf_token('problemset-preview') }}">
+    {% set parts = {
+      description:'题目描述', input_format:'输入格式', output_format:'输出格式', example:'样例', limit_and_hint:'数据范围与提示'
+    } %}
+    <form method="post" action="{{ formAction }}" id="problem_edit_form" data-xmu-tabs-root
+          data-preview-url="{{ path('xmu_problemset_preview') }}" data-preview-token="{{ csrf_token('problemset-preview') }}"
+          data-lib="{{ asset('js/loj/')|split('?')|first }}"
+          data-loader="{{ asset('js/loj/monaco-editor/0.16.2/min/vs/loader.js') }}"
+          data-editor="{{ asset('js/loj/self/monaco-editor.js') }}">
       <input type="hidden" name="_token" value="{{ csrf_token(csrfIntent) }}">
       {% if isNew %}
         <input type="hidden" name="create_mode" value="online">
       {% endif %}
 
-      <div class="ui top attached tabular menu">
-        <a class="item active" data-tab="edit" style="cursor: pointer;">编辑</a>
-        <a class="item" data-tab="preview" id="preview_tab" style="cursor: pointer;">预览</a>
+      <div class="ui top attached tabular menu xmu-author-tabs" role="tablist" aria-label="题面">
+        <button type="button" class="item active" role="tab" id="edit_tab" aria-selected="true" aria-controls="problem-editor" data-xmu-panel-tab="edit">编辑</button>
+        <button type="button" class="item" role="tab" id="preview_tab" aria-selected="false" aria-controls="preview" tabindex="-1" data-xmu-panel-tab="preview">预览</button>
       </div>
 
-      <div class="ui bottom attached tab segment active" data-tab="edit">
-        <div class="ui form"><div class="field">
-          <label for="title">题目名称</label>
-          <input class="font-content" type="text" id="title" name="title" value="{{ fields.title }}" maxlength="120" required>
-
-          <label style="margin-top: 15px;" for="description">题目描述</label>
-        </div></div>
-        <div class="editor editor-with-border" id="description" style="width: 100%; height: 300px;">
-          <div class="ui active medium text loader">编辑器加载中 …</div>
+      <div class="ui bottom attached tab segment active" role="tabpanel" id="problem-editor" aria-labelledby="edit_tab" data-xmu-panel="edit">
+        <div class="ui form">
+          <div class="field">
+            <label for="title">题目名称</label>
+            <input class="font-content" type="text" id="title" name="title" value="{{ fields.title }}" maxlength="120" required>
+          </div>
         </div>
-        <input type="hidden" name="description">
-
-        <div class="ui form"><div class="field">
-          <label style="margin-top: 15px;" for="input_format">输入格式</label>
-        </div></div>
-        <div class="editor editor-with-border" id="input_format" style="width: 100%; height: 200px;">
-          <div class="ui active medium text loader">编辑器加载中 …</div>
-        </div>
-        <input type="hidden" name="input_format">
-
-        <div class="ui form"><div class="field">
-          <label style="margin-top: 15px;" for="output_format">输出格式</label>
-        </div></div>
-        <div class="editor editor-with-border" id="output_format" style="width: 100%; height: 200px;">
-          <div class="ui active medium text loader">编辑器加载中 …</div>
-        </div>
-        <input type="hidden" name="output_format">
-
-        <div class="ui form"><div class="field">
-          <label style="margin-top: 15px;" for="example">样例</label>
-        </div></div>
-        <div class="editor editor-with-border" id="example" style="width: 100%; height: 300px;">
-          <div class="ui active medium text loader">编辑器加载中 …</div>
-        </div>
-        <input type="hidden" name="example">
-
-        <div class="ui form"><div class="field">
-          <label style="margin-top: 15px;" for="limit_and_hint">数据范围与提示</label>
-        </div></div>
-        <div class="editor editor-with-border" id="limit_and_hint" style="width: 100%; height: 200px;">
-          <div class="ui active medium text loader">编辑器加载中 …</div>
-        </div>
-        <input type="hidden" name="limit_and_hint">
+        {% for key, caption in parts %}
+          <div class="xmu-markdown-field">
+            <label for="{{ key }}-text">{{ caption }}</label>
+            <textarea id="{{ key }}-text" name="{{ key }}" class="markdown-edit" rows="{{ key in ['description','example'] ? 12 : 8 }}">{{ "\n" }}{{ fields[key] }}</textarea>
+            <div class="editor editor-with-border" id="{{ key }}" hidden></div>
+          </div>
+        {% endfor %}
       </div>
 
-      <div class="ui bottom attached tab segment" data-tab="preview" id="preview">
-        <h1 class="ui header problem_header" id="pv-title"></h1>
-        <h2 class="ui header">题目描述</h2>
-        <div class="font-content" id="pv-description"></div>
-        <h2 class="ui header">输入格式</h2>
-        <div class="font-content" id="pv-input"></div>
-        <h2 class="ui header">输出格式</h2>
-        <div class="font-content" id="pv-output"></div>
-        <h2 class="ui header">样例</h2>
-        <div class="font-content" id="pv-example"></div>
-        <h2 class="ui header">数据范围与提示</h2>
-        <div class="font-content" id="pv-hint"></div>
+      <div class="ui bottom attached tab segment" role="tabpanel" id="preview" aria-labelledby="preview_tab" data-xmu-panel="preview" hidden>
+        <h1 class="ui center aligned header" id="pv-title" hidden></h1>
+        <p class="xmu-author-hint" id="pv-empty" hidden>还没有可预览的题面内容。</p>
+        {% for key, caption in parts %}
+          <section hidden>
+            <h2 class="ui small header">{{ caption }}</h2>
+            <div class="font-content xmu-statement-body" data-preview="{{ key }}" role="status"></div>
+          </section>
+        {% endfor %}
       </div>
-
-      <div style="text-align: center; margin-top: 15px;">
-        <button type="submit" id="submit_button" class="ui disabled labeled submit icon button">
-          <i class="icon edit"></i> 提交
-        </button>
+      <div class="xmu-author-actions">
+        <button type="submit" id="submit_button" class="ui primary button">{{ isNew ? '创建题目' : '保存修改' }}</button>
       </div>
     </form>
   </div>
 </main>
 {% include 'xmu/partials/loj_footer.html.twig' %}
-<script type="application/json" id="xmu-problem-edit-data">{{ fields|json_encode(constant('JSON_HEX_TAG'))|raw }}</script>
-<script>
-  window.pathLib = "{{ asset('js/loj/')|split('?')|first }}";
-  window.pathSelfLib = "{{ asset('js/loj/self/')|split('?')|first }}";
-  var originalConsoleWarn = console.warn;
-  console.warn = function (message) {
-    if (typeof message === 'string' && message.startsWith('Duplicate definition of module')) return;
-    originalConsoleWarn.apply(console, arguments);
-  };
-</script>
-<script src="{{ asset('js/loj/monaco-editor/0.16.2/min/vs/loader.js') }}"></script>
-<script src="{{ asset('js/loj/self/monaco-editor.js') }}"></script>
-<script>
-(function () {
-  var dataEl = document.getElementById('xmu-problem-edit-data');
-  var initial = dataEl ? JSON.parse(dataEl.textContent || '{}') : {};
-  var editors = {
-    description: { defaultValue: initial.description || '' },
-    input_format: { defaultValue: initial.input_format || '' },
-    output_format: { defaultValue: initial.output_format || '' },
-    example: { defaultValue: initial.example || '' },
-    limit_and_hint: { defaultValue: initial.limit_and_hint || '' }
-  };
-
-  window.onEditorLoaded(function () {
-    for (var name in editors) {
-      var editor = editors[name];
-      var editorElement = document.getElementById(name);
-      var input = document.getElementsByName(name)[0];
-      editor.editor = window.createMarkdownEditor(editorElement, editor.defaultValue, input);
-    }
-    var btn = document.getElementById('submit_button');
-    if (btn) btn.classList.remove('disabled');
-  });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var form = document.getElementById('problem_edit_form');
-    if (!form) return;
-    var previewUrl = form.dataset.previewUrl;
-    var previewToken = form.dataset.previewToken;
-
-    if (window.jQuery && typeof window.__suiTab === 'function') {
-      window.jQuery.fn.tab = window.__suiTab;
-      window.jQuery('#problem_edit_form .tabular.menu .item').tab();
-    }
-
-    function renderPreview(outputId, key) {
-      var output = document.getElementById(outputId);
-      if (!output) return;
-      var value = editors[key] && editors[key].editor ? editors[key].editor.getValue() : (editors[key].defaultValue || '');
-      if (!value.trim()) {
-        output.innerHTML = '';
-        return;
-      }
-      var body = new URLSearchParams();
-      body.set('_token', previewToken);
-      body.set('s', value);
-      fetch(previewUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-        body: body.toString()
-      }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
-        output.innerHTML = html;
-        output.querySelectorAll('pre').forEach(function (pre) {
-          if (pre.closest('.ui.existing.segment')) return;
-          var seg = document.createElement('div');
-          seg.className = 'ui existing segment';
-          pre.style.marginTop = '0';
-          pre.style.marginBottom = '0';
-          pre.parentNode.insertBefore(seg, pre);
-          seg.appendChild(pre);
-        });
-        if (typeof window.xmuRenderMath === 'function') {
-          window.xmuRenderMath(output);
-        }
-      });
-    }
-
-    var previewTab = document.getElementById('preview_tab');
-    if (previewTab) {
-      previewTab.addEventListener('click', function () {
-        var titleInput = document.getElementById('title');
-        var pvTitle = document.getElementById('pv-title');
-        if (pvTitle && titleInput) pvTitle.textContent = titleInput.value;
-        ['pv-description', 'pv-input', 'pv-output', 'pv-example', 'pv-hint'].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.textContent = '加载中 …';
-        });
-        renderPreview('pv-description', 'description');
-        renderPreview('pv-input', 'input_format');
-        renderPreview('pv-output', 'output_format');
-        renderPreview('pv-example', 'example');
-        renderPreview('pv-hint', 'limit_and_hint');
-      });
-    }
-  });
-})();
-</script>
+<script src="{{ asset('js/xmu-problem-edit.js') }}" defer></script>
 {% endblock %}

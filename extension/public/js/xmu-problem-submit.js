@@ -55,47 +55,24 @@
         updateSize();
     }));
 
-    function loadScript(url) {
-        return new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = url;
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.append(script);
-        });
-    }
-
     // 慢网或编辑器加载失败时，原生文本框一直可用。用户已开始输入时不抢焦点。
     async function loadEditor() {
         if (loading || code.disabled) return;
         loading = true;
-        window.pathLib = form.dataset.lib;
-        window.pathSelfLib = window.pathLib + 'self/';
         try {
-            if (!window.onEditorLoaded) {
-                await loadScript(form.dataset.loader);
-                await loadScript(form.dataset.editor);
+            await window.xmuLoadEditor(form);
+            if (code.disabled || document.activeElement === code) {
+                loading = false;
+                return;
             }
-            // 复用 DOMjudge 随附的语法文件，已有的自定义分词规则优先。
-            window.require.config({paths: {'vs/basic-languages': form.dataset.basicLanguages.split('?')[0]}});
-            window.onEditorLoaded(() => {
-                if (code.disabled || document.activeElement === code) {
-                    loading = false;
-                    return;
-                }
-                mount.hidden = false;
-                try {
-                    editor = window.createCodeEditor(mount, activeLanguage().dataset.mode, code.value);
-                    window.editor = editor;
-                    editor.updateOptions({minimap: {enabled: false}});
-                    editor.onDidChangeModelContent(updateSize);
-                    code.hidden = true;
-                } catch {
-                    editor = null;
-                    mount.hidden = true;
-                }
-            });
+            mount.hidden = false;
+            editor = window.createCodeEditor(mount, activeLanguage().dataset.mode, code.value);
+            window.editor = editor;
+            editor.updateOptions({minimap: {enabled: false}});
+            editor.onDidChangeModelContent(updateSize);
+            code.hidden = true;
         } catch {
+            editor = null;
             mount.hidden = true;
         }
     }

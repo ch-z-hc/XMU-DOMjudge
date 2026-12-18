@@ -34,6 +34,58 @@ def check_statement(page):
     split_mode.click()
 
 
+def check_problem_editor(page, root):
+    page.goto(root + '/p')
+    menu = page.locator('.xmu-new-problem')
+    assert menu.count() == 1
+    menu.locator('summary').press('Enter')
+    menu.locator('a[href="/team/p/new"]').press('Enter')
+    page.wait_for_url(root + '/team/p/new')
+    page.wait_for_function("document.querySelectorAll('#problem_edit_form .monaco-editor').length === 5")
+    page.locator('label[for=description-text]').click()
+    page.keyboard.insert_text('增强编辑器中的描述')
+    assert page.evaluate("monaco.editor.getModels().some(m => m.getValue() === '增强编辑器中的描述')")
+
+    # 只在浏览器中模拟预览。验证响应倒序到达时不会显示旧稿，并阻止任何实际保存。
+    page.route('**/team/p/new', lambda route: route.continue_() if route.request.method == 'GET' else route.abort())
+    page.route('**/vs/loader.js*', lambda route: route.abort())
+    page.reload()
+    page.evaluate("""() => {
+        window.responses = [];
+        window.fetch = () => new Promise(resolve => responses.push((html, status = 200) =>
+            resolve(new Response(html, {status}))));
+    }""")
+    edit = page.get_by_role('tab', name='编辑')
+    preview = page.get_by_role('tab', name='预览')
+    text = page.locator('textarea[name=description]')
+    output = page.locator('[data-preview=description]')
+    text.fill('第一稿')
+    edit.press('ArrowRight')
+    preview.press('ArrowLeft')
+    text.fill('第二稿')
+    preview.click()
+    page.evaluate("responses[1]('<p>第二稿</p>')")
+    page.wait_for_function("document.querySelector('[data-preview=description]').textContent === '第二稿'")
+    page.evaluate("responses[0]('<p>第一稿</p>')")
+    assert output.inner_text() == '第二稿'
+    assert page.locator('#preview section:visible').count() == 1
+    page.locator('#submit_button').click()
+    assert page.locator('#title:focus').is_visible()
+    assert text.input_value() == '第二稿'
+    page.locator('#title').fill('T' * 120)
+    preview.click()
+    page.evaluate("responses[2]('', 503)")
+    page.get_by_role('button', name='重试预览题目描述').click()
+    page.evaluate("responses[3]('<pre>' + 'x'.repeat(500) + '</pre>')")
+    output.locator('pre').wait_for()
+    for width in [320, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 768})
+        assert page.evaluate("document.body.scrollWidth <= innerWidth && document.documentElement.scrollWidth <= innerWidth")
+        assert output.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+    page.goto(root + '/team/p/new?mode=zip')
+    assert page.get_by_label('题包（ZIP，最大 8 MB）', exact=True).count() == 1
+
+
 def check(page, root, username, password, draft):
     page.set_default_timeout(8000)
     page.goto(root + '/login')
@@ -85,6 +137,8 @@ def check(page, root, username, password, draft):
         assert rows.first.get_attribute('aria-label') == '测试点 #1'
         assert rows.first.get_by_role('textbox', name='输入').evaluate('el => el === document.activeElement')
 
+    check_problem_editor(page, root)
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
@@ -96,4 +150,4 @@ if __name__ == '__main__':
         browser = playwright.chromium.launch()
         check(browser.new_page(locale='zh-CN'), f'http://127.0.0.1:{args.port}', args.user, getpass('办赛账号密码 '), args.draft)
         browser.close()
-    print('办赛日历、题面双向切换和测试点增删检查通过。')
+    print('办赛日历、题面切换、测试点增删、题库编辑器回退和预览检查通过。')
