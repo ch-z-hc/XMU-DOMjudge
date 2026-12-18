@@ -76,21 +76,6 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 默认赛长 5 小时，最后 1 小时封榜，比赛结束时解冻。只有最终通过的题目才计罚时。首次通过前，每次计罚的错误提交增加 20 分钟，编译错误不计罚时。
 
-## 公网首页与校内评测
-
-[集训队首页](https://xmuxcpc.cn/)可以独立托管静态资源和赛季汇总。[校内评测](https://oj.xmuxcpc.cn/contests)使用原有 XMU Judge 服务，登录、题库、比赛与提交仍在校内。管理端口继续只监听 `127.0.0.1:3188`。不要把网站会话、管理接口、个人资料或提交内容复制到首页托管目录。
-
-1. 保留原有解析，给 `oj` 新增指向校内服务器的 A 记录。在校内 Nginx 的 HTTPS 应用块加入 `oj.xmuxcpc.cn`，保留原有主机名和监听配置。将 [oj.conf](scripts/https/oj.conf) 安装到 `/etc/xmu-judge/oj.conf`，在 `http` 块引入该文件，让新域名的 80 和 8080 端口直接跳到自己的 HTTPS 地址。
-2. 校内证书使用 DNS 验证。下面的命令保留两个域名，避免续期时丢掉新入口。依照 Certbot 输出添加临时 TXT 并查验。部署钩子与证书私钥仅存放在服务器。
-
-   ```bash
-   sudo certbot certonly --manual --preferred-challenges dns --cert-name xmuxcpc.cn \
-     -d xmuxcpc.cn -d oj.xmuxcpc.cn --deploy-hook /etc/letsencrypt/renewal-hooks/deploy/xmu-judge
-   ```
-
-3. 校验 Nginx 配置并平滑重载。在校内确认 `https://oj.xmuxcpc.cn/`、登录、比赛和静态文件均能访问，检查 HTTP 跳转保留路径和参数。新域名需要重新登录。切换前保存旧的 A、AAAA 记录与 TTL，先验证独立首页和域名所有权。
-4. 将根域名的默认解析切至托管方给出的目标，移除同一线路上仍指向校内服务器的旧地址。分别从校内外复查 HTTPS。若需回退，恢复原始记录，保留 `oj` 及新证书，等缓存过期后再核对。
-
 ## 创建账号与开赛
 
 1. 在 **人员 → 选手与队伍** 中为每名选手创建 Individual，为每支队伍创建 Team。分别选择 「创建新账号」，保存后在 **人员 → 登录账号** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
