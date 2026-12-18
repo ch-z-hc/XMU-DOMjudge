@@ -178,6 +178,11 @@ def check_testcases(page):
 def check_import_export(page):
     section = page.locator('.xjury-transfer')
     assert section.locator('> details[open]').get_attribute('id') == 'problemarchive'
+    contest = section.locator('#problemarchive select')
+    assert contest.evaluate("""el => {
+        const style = getComputedStyle(el);
+        return style.whiteSpace === 'normal' && style.textOverflow === 'ellipsis';
+    }""")
     for name in ['teams', 'contests', 'problems', 'results', 'problemarchive']:
         page.evaluate('name => location.hash = name', name)
         panel = section.locator(f'#{name}[open]')

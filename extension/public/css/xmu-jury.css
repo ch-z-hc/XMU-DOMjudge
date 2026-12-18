@@ -644,6 +644,15 @@ body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wra
     .xjury-page .button-row > .btn { padding-inline: .45em; }
     .xjury-page .button-row > .btn > i { display: none; }
 }
+/* 触屏系统选择器关闭后也要能看清所关联的比赛和组别。 */
+.xjury-content :is(.xjury-transfer, .xjury-import) select.form-select:not([multiple]) {
+    white-space: normal;
+    text-overflow: ellipsis;
+    height: auto;
+}
+@media (pointer: coarse) {
+    .xjury-content :is(.xjury-transfer, .xjury-import) select.form-select:not([multiple]) { min-height: 44px; }
+}
 /* 保留导入入口的锚点，展开时只呈现对应任务的表单。 */
 .xjury-transfer > details { border-top: var(--jury-rule); }
 .xjury-transfer > details:last-child { border-bottom: var(--jury-rule); }
