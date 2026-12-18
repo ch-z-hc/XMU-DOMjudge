@@ -1,4 +1,4 @@
-/* 积分榜组别和提交方式共用同一组选择按钮。 */
+/* 积分榜、提交方式和批量导入共用同一组选择按钮。 */
 .xmu-segmented {
     display: inline-flex;
     align-items: stretch;
@@ -6,7 +6,7 @@
     border-radius: .5rem;
     background: #edf1f5;
 }
-.xmu-segmented > :is(a, button) {
+.xmu-segmented > :is(a, button, label) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -20,13 +20,13 @@
     white-space: nowrap;
     cursor: pointer;
 }
-.xmu-segmented > :is(a, button):hover { color: #1769aa; background: #ffffff99; }
-.xmu-segmented > :is([aria-current="page"], [aria-pressed="true"]) {
+.xmu-segmented > :is(a, button, label):hover { color: #1769aa; background: #ffffff99; }
+.xmu-segmented > :is([aria-current="page"], [aria-pressed="true"], label:has(:checked)) {
     background: #1979bd;
     color: #fff;
     box-shadow: 0 1px 2px #14334d1a;
 }
-.xmu-segmented > :focus-visible { position: relative; outline: 2px solid #1769aa; outline-offset: 2px; }
+.xmu-segmented > :is(:focus-visible, label:has(:focus-visible)) { position: relative; outline: 2px solid #1769aa; outline-offset: 2px; }
 
 .ui.main .xmu-picker {
     max-width: 100%;
@@ -43,11 +43,11 @@
 .ui.main .xmu-picker:hover { border-color: #85b7d9; }
 .ui.main .xmu-picker:focus-visible { border-color: #2185d0; outline: 2px solid #2185d033; }
 @media (max-width: 419.98px) {
-    .xmu-segmented > :is(a, button) { padding-inline: .7rem; font-size: .9rem; }
+    .xmu-segmented > :is(a, button, label) { padding-inline: .7rem; font-size: .9rem; }
 }
 @media (pointer: coarse) {
     .ui.main .xmu-picker { min-height: 44px; }
-    .xmu-segmented > :is(a, button) { min-height: 38px; }
+    .xmu-segmented > :is(a, button, label) { min-height: 38px; }
 }
 
 /* 保留原生单选框的键盘导航、表单校验和触屏选择器。多选与 Select2 自行管理展开列表。 */

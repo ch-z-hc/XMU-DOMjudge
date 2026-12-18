@@ -480,18 +480,6 @@ TWIG,
         "{aTargets: ['sortable'], bSortable: true}," => "{aTargets: ['xjury-extra'], bVisible: false},\n                    {% if wide %}{aTargets: ['xjury-wide-field'], bVisible: !matchMedia('(max-width: 767.98px)').matches || $('#xjury-columns').is(':checked')},{% endif %}
                     {aTargets: ['sortable'], bSortable: true},",
     ],
-    'jury/import_export' => [
-        "{% endblock %}\n{% block extrafooter %}\n    {{ parent() }}\n    <script>\n        $(document).ready(function() {" =>
-            "<script>\n        document.addEventListener('xmu:jury-content', function() {",
-        '<h1>Import and export</h1>' => '<h1>导入与导出</h1>',
-        '{{ form(problem_form) }}' => "{% include 'xmu/partials/jury_problem_upload.html.twig' with {upload:problem_form, editing:false} only %}",
-        '<h2 id="problemarchive">Problems</h2>' => '<h2 id="problemarchive">导入题包</h2>',
-        '<h3>Import archive</h3>' => '<p>上传 ZIP 题包。只入库时无需选择比赛。</p>',
-        '<h2 id="contests">Contests</h2>' => '<h2 id="contests">比赛</h2>',
-        '<h2 id="problems">Problems</h2>' => '<h2 id="problems">题目配置</h2>',
-        '<h2 id="teams">Teams &amp; groups</h2>' => '<h2 id="teams">队伍和分组</h2>',
-        '<h2 id="results">Results</h2>' => '<h2 id="results">比赛结果</h2>',
-    ],
     'jury/judgehosts' => [
         'Start all judgehosts' => '启用全部评测机',
         'Pause all judgehosts' => '暂停全部评测机',
@@ -740,7 +728,7 @@ $tabTitles = [
     'contests' => '比赛管理', 'contest' => '比赛 #{{ contest.cid }}',
     'problems' => '题目管理', 'problem' => '题目 #{{ problem.probid }}',
     'problem_testcases' => '测试数据 #{{ problem.probid }}',
-    'problemset' => '预览题面', 'import_export' => '导入与导出',
+    'problemset' => '预览题面',
     'teams' => '选手与队伍', 'team' => '参赛者 #{{ team.teamid }}',
     'users' => '登录账号', 'user' => '登录账号 #{{ user.userid }}',
     'team_category' => '参赛分组 #{{ teamCategory.categoryid }}',

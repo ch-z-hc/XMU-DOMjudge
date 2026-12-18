@@ -1,0 +1,126 @@
+{% extends 'jury/base.html.twig' %}
+
+{% block title %}导入与导出{% endblock %}
+{% block container_classes %} xjury-page xjury-medium{% endblock %}
+
+{% block content %}
+  {% form_theme tsv_form 'xmu/partials/jury_form_theme.html.twig' %}
+  {% form_theme json_form 'xmu/partials/jury_form_theme.html.twig' %}
+  {% form_theme export_results_form 'xmu/partials/jury_form_theme.html.twig' %}
+  <h1>导入与导出</h1>
+  <div class="xjury-transfer">
+    <details name="transfer" id="problemarchive" {{ (not app.request.isMethod('POST') or problem_form.vars.submitted) ? 'open' }}>
+      <summary>导入题包 <small>ZIP</small></summary>
+      <p class="form-text">如不关联比赛，请选择「仅导入题库」。</p>
+      {% include 'xmu/partials/jury_problem_upload.html.twig' with {upload:problem_form, editing:false} only %}
+    </details>
+    <details name="transfer" id="contests" {{ (contest_import_form.vars.submitted or contest_export_form.vars.submitted) ? 'open' }}>
+      <summary>比赛设置 <small>JSON / YAML</small></summary>
+      <div class="row row-cols-1 row-cols-md-2">
+        <div>
+          {{ form_start(contest_import_form) }}
+            {{ form_errors(contest_import_form) }}
+            {{ form_row(contest_import_form.file, {label:'比赛配置文件', help:''}) }}
+            <p class="form-text text-danger">导入可能覆盖罚时、答疑分类和预设回复等设置，此操作无法撤销。</p>
+            {{ form_row(contest_import_form.import, {label:'导入比赛'}) }}
+          {{ form_end(contest_import_form) }}
+        </div>
+        <div>
+          {% if contest_export_form.contest.vars.choices or contest_export_form.vars.submitted %}
+            {{ form_start(contest_export_form) }}
+              {{ form_errors(contest_export_form) }}
+              {{ form_row(contest_export_form.contest, {label:'要导出的比赛'}) }}
+              {{ form_row(contest_export_form.export, {label:'导出 YAML'}) }}
+            {{ form_end(contest_export_form) }}
+          {% else %}
+            <p class="form-text">暂无可导出的比赛。</p>
+          {% endif %}
+        </div>
+      </div>
+    </details>
+    <details name="transfer" id="problems" {{ (problems_import_form.vars.submitted) ? 'open' }}>
+      <summary>导入题目配置 <small>JSON / YAML</small></summary>
+      {% if problems_import_form.contest.vars.choices or problems_import_form.vars.submitted %}
+        {{ form_start(problems_import_form) }}
+          {{ form_errors(problems_import_form) }}
+          {{ form_row(problems_import_form.contest, {label:'关联比赛'}) }}
+          {{ form_row(problems_import_form.file, {label:'题目配置文件'}) }}
+          {{ form_row(problems_import_form.import, {label:'导入题目配置'}) }}
+        {{ form_end(problems_import_form) }}
+      {% else %}
+        <p class="form-text">请先<a href="{{ path('jury_contest_add') }}">新建比赛</a>，再导入题目配置。</p>
+      {% endif %}
+    </details>
+    <details name="transfer" id="teams" {{ (tsv_form.vars.submitted or json_form.vars.submitted or icpccms_form.vars.submitted) ? 'open' }}>
+      <summary>队伍、分组与账号 <small>TSV / JSON / YAML</small></summary>
+      {% set source = json_form.vars.submitted ? 'json' : (icpccms_form.vars.submitted ? 'cms' : 'tsv') %}
+      <div class="xmu-segmented mb-3" role="radiogroup" aria-label="导入方式">
+        {% for key, caption in {tsv:'TSV', json:'JSON / YAML', cms:'ICPC CMS'} %}
+          <label>
+            <input class="visually-hidden" type="radio" name="roster" value="{{ key }}"
+                   aria-controls="import-{{ key }}" {{ source == key ? 'checked' }}>{{ caption }}
+          </label>
+        {% endfor %}
+      </div>
+      {% for key, upload in {tsv:tsv_form, json:json_form} %}
+        {% set format = key == 'tsv' ? 'TSV' : 'JSON / YAML' %}
+        <div id="import-{{ key }}">
+          {{ form_start(upload) }}
+            {{ form_errors(upload) }}
+            {{ form_row(upload.type, {label:'导入内容', help: key == 'json' ? '导入队伍时，group_ids 只填 xmu-solo 或 xmu-team 其中一项。' : ''}) }}
+            {{ form_row(upload.file, {label:format ~ ' 文件'}) }}
+            {{ form_row(upload.import, {label:'导入 ' ~ format}) }}
+          {{ form_end(upload) }}
+        </div>
+      {% endfor %}
+      <div id="import-cms">
+        <p class="form-text">登录 <a href="https://icpc.global/login" target="_blank" rel="noopener noreferrer">ICPC CMS</a>，从比赛网址复制 ID，在 Export 中创建有相应权限的 Web Services Token。</p>
+        {{ form_start(icpccms_form) }}
+          {{ form_errors(icpccms_form) }}
+          {{ form_row(icpccms_form.contest_id, {label:'比赛 ID', help:''}) }}
+          {{ form_row(icpccms_form.access_token, {label:'访问令牌', type:'password', value:'', attr:{autocomplete:'off'}}) }}
+          {{ form_row(icpccms_form.fetch_teams, {label:'导入队伍'}) }}
+        {{ form_end(icpccms_form) }}
+      </div>
+      <div class="d-flex flex-wrap column-gap-4 row-gap-2 mb-2">
+        <a href="{{ path('jury_tsv_export', {type:'teams'}) }}">导出队伍 TSV</a>
+        <a href="{{ path('jury_tsv_export', {type:'groups'}) }}">导出分组 TSV</a>
+      </div>
+    </details>
+    <details name="transfer" id="results" {{ (export_results_form.vars.submitted) ? 'open' }}>
+      <summary>导出成绩与答疑 <small>HTML / TSV</small></summary>
+      {% if current_contest %}
+        <p class="text-break"><span class="text-muted me-2">当前比赛</span>{{ current_contest.name|xmu_contest_label }}</p>
+        {% if export_results_form.sortorder.vars.choices or export_results_form.vars.submitted %}
+          {{ form_start(export_results_form) }}
+            {{ form_errors(export_results_form) }}
+            <div class="row row-cols-1 row-cols-md-2">
+              {{ form_row(export_results_form.sortorder, {label:'分组顺序', help:''}) }}
+              {{ form_row(export_results_form.format, {label:'导出格式'}) }}
+              {{ form_row(export_results_form.individually_ranked, {label:'未获奖牌的同分队伍单独排名'}) }}
+              {{ form_row(export_results_form.honors, {label:'显示荣誉等级'}) }}
+            </div>
+            {{ form_row(export_results_form.export, {label:'导出成绩'}) }}
+          {{ form_end(export_results_form) }}
+        {% else %}
+          <p class="form-text">暂无可导出成绩的公开分组。</p>
+        {% endif %}
+        <a href="{{ path('jury_html_export_clarifications') }}" target="_blank" rel="noopener">查看答疑记录（HTML）</a>
+      {% else %}
+        <p class="form-text">当前未选择比赛，请先到<a href="{{ path('jury_contests') }}">比赛管理</a>选择比赛。</p>
+      {% endif %}
+    </details>
+  </div>
+  <script>
+    {
+      // 列表页入口直接打开对应表单。提交后优先展示校验错误。
+      const panels = document.querySelector('.xjury-transfer');
+      function openPanel() {
+        const panel = document.getElementById(location.hash.slice(1));
+        if (panel?.parentElement === panels) panel.open = true;
+      }
+      {% if not app.request.isMethod('POST') %}openPanel();{% endif %}
+      window.addEventListener('hashchange', openPanel);
+    }
+  </script>
+{% endblock %}

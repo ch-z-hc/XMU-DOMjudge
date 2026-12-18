@@ -89,6 +89,40 @@ def check_views(page, visit):
     page.set_viewport_size({'width': 1920, 'height': 1080})
 
 
+def check_import_export(page):
+    section = page.locator('.xjury-transfer')
+    assert section.locator('> details[open]').get_attribute('id') == 'problemarchive'
+    for name in ['teams', 'contests', 'problems', 'results', 'problemarchive']:
+        page.evaluate('name => location.hash = name', name)
+        panel = section.locator(f'#{name}[open]')
+        panel.wait_for()
+        assert section.locator('> details[open]').count() == 1
+        for width in [320, 768, 1440]:
+            page.set_viewport_size({'width': width, 'height': 600})
+            # 页面可能裁掉溢出的右边缘，直接检查文件框、菜单和操作按钮。
+            assert panel.evaluate("""panel => {
+                const bounds = panel.getBoundingClientRect();
+                return [...panel.querySelectorAll('input, select, button, a')].every(el => {
+                    const box = el.getBoundingClientRect();
+                    return !box.width || (box.left >= bounds.left - 1 && box.right <= bounds.right + 1);
+                });
+            }"""), (name, width)
+        if name == 'teams':
+            radio = panel.locator('input[name=roster]:checked')
+            radio.focus()
+            for form in ['tsv_import', 'json_import', 'icpc_cms']:
+                assert panel.locator('form:visible').get_attribute('name') == form
+                radio.press('ArrowRight')
+            assert panel.locator('#icpc_cms_access_token').get_attribute('type') == 'password'
+        if name == 'results':
+            if panel.locator('#export_results_sortorder').count():
+                assert panel.locator('#export_results_sortorder option').evaluate_all("""options =>
+                    options.length && options.every(o => JSON.parse(o.dataset.categories).every(c => o.text.includes(c)))""")
+            else:
+                assert panel.locator('.form-text').is_visible()
+    page.set_viewport_size({'width': 390, 'height': 844})
+
+
 def check_rejudge_dialog(page, table, identifier):
     # 仅检查表单的目标和布局，始终按 Escape 退出。
     original = page.viewport_size
@@ -392,6 +426,8 @@ def check(page, root, username, password):
                 assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
                     fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
             page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/import-export':
+            check_import_export(page)
         if path == '/contests/add':
             add = page.locator('[data-add]')
             assert add.evaluate('el => el.getBoundingClientRect().right <= innerWidth')

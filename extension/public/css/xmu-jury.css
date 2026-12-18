@@ -475,7 +475,6 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 /* 上游有些行仅使用网格的前 4 列。单栏填满正文，双栏记录平分。 */
 .xjury-page .xjury-content > .row > :is(.col-lg-4, .col-lg-6, .col-md-6):only-child,
 .xjury-page .xjury-content > .row.col-lg-4,
-.xjury-page .importexport .row > :only-child,
 .xjury-page #filter-card .row > .col-sm-6:only-child,
 .xjury-page .xjury-options .row > :only-child {
     width: 100%;
@@ -532,7 +531,35 @@ body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wra
     .xjury-page .button-row > .btn { padding-inline: .45em; }
     .xjury-page .button-row > .btn > i { display: none; }
 }
-.xjury-page .importexport .tile { margin-inline: 0; }
+/* 保留导入入口的锚点，展开时只呈现对应任务的表单。 */
+.xjury-transfer > details { border-top: var(--jury-rule); }
+.xjury-transfer > details:last-child { border-bottom: var(--jury-rule); }
+.xjury-transfer > details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    line-height: 1.6;
+    padding: .9rem .2rem;
+}
+.xjury-transfer > details > summary small {
+    color: var(--jury-muted);
+    font-weight: 400;
+    float: right;
+    margin-top: .15em;
+}
+.xjury-transfer > details[open] { padding-bottom: .85rem; }
+.xjury-transfer > details[open] > summary, .xjury-transfer > details > summary:hover { color: #1769aa; }
+.xjury-transfer > details > summary:focus-visible { outline: 2px solid var(--jury-blue); }
+.xjury-transfer > details:not(#results) form { max-width: 36rem; }
+.xjury-transfer .xmu-segmented { max-width: 100%; flex-wrap: wrap; }
+.xjury-transfer .xmu-segmented label { flex: auto; position: relative; }
+.xjury-transfer > details:has(input[value=tsv]:not(:checked)) > #import-tsv,
+.xjury-transfer > details:has(input[value=json]:not(:checked)) > #import-json,
+.xjury-transfer > details:has(input[value=cms]:not(:checked)) > #import-cms { display: none; }
+@supports not selector(:has(*)) {
+    .xjury-transfer .xmu-segmented { display: none; }
+}
+.xjury-transfer > details > .form-text { margin-top: 0; }
+.xjury-transfer #json_import_type:has(option[value=teams]:not(:checked)) ~ .form-text { display: none; }
 @media (min-width: 576px) {
     .xjury-page form:has(.testcases) .col-sm-4 { width: 83.333333%; }
 }
@@ -612,8 +639,8 @@ body:has(.xjury-shell) .modal-dialog { max-width: min(48rem, 94vw); margin-inlin
 }
 .xjury-form details > summary:hover { color: var(--jury-blue); }
 .xjury-form details > summary:focus-visible { outline: 2px solid var(--jury-blue); outline-offset: 2px; border-radius: .2rem; }
-.xjury-form details[open] * { box-sizing: border-box; }
-.xjury-form details[open] .row > * { min-width: 0; }
+.xjury-content details[open] * { box-sizing: border-box; }
+.xjury-content details[open] .row > * { min-width: 0; }
 .xjury-form .select2-container { width: 100% !important; }
 .xjury-form .form-text code { color: #24364b; font-size: 1em; }
 .xjury-form .select2-container--bootstrap-5 .select2-selection--multiple { min-height: calc(2.62rem + 2px); }

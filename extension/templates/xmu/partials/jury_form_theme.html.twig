@@ -13,14 +13,19 @@
 
 {% block choice_widget_options %}
   {% set labels = {
+    type: {groups:'参赛分组', organizations:'学校与机构', teams:'选手与队伍', accounts:'登录账号'},
+    format: {'HTML (display inline)':'在浏览器中查看 HTML', 'HTML (download)':'下载 HTML', TSV:'下载 TSV'},
+    individually_ranked: {Yes:'是', No:'否'},
+    honors: {Yes:'是', No:'否'},
     allowSubmit: {Yes:'是', No:'否'},
     allowJudge: {Yes:'是', No:'否'},
     lazyEvalResults: {Default:'默认', Yes:'是', No:'否', 'On demand':'按需'},
     types: {'pass-fail':'通过或未通过', interactive:'交互', multipass:'多轮评测', scoring:'计分', 'submit-answer':'提交答案'}
   }[name]|default({}) %}
-  {% if labels %}
+  {% if labels or name == 'sortorder' %}
     {% for choice in options %}
-      <option value="{{ choice.value }}"{{ choice is selectedchoice(value) ? ' selected' }}>{{ labels[choice.label]|default(choice.label) }}</option>
+      {% set caption = name == 'sortorder' ? choice.value ~ '（' ~ choice.data.categories|join('、') ~ '）' : labels[choice.label]|default(choice.label) %}
+      <option value="{{ choice.value }}"{% with {attr:choice.attr} %}{{ block('attributes') }}{% endwith %}{{ choice is selectedchoice(value) ? ' selected' }}>{{ caption }}</option>
     {% endfor %}
   {% else %}
     {{ parent() }}
