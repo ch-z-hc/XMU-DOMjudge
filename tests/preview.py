@@ -221,7 +221,7 @@ def check(page, root):
             assert final.locator('tr').filter(has_text='叹为观止！').locator('td[data-award]').inner_text() == '金牌'
             rosters = final.locator('.season-members').all_inner_texts()
             assert len(rosters) == 2 and all(len(set(row.split('、'))) == 3 for row in rosters)
-        for width in [320, 390, 768, 1440]:
+        for width in [320, 360, 390, 768, 1440]:
             page.set_viewport_size({'width': width, 'height': 844})
             assert page.evaluate("""() => {
                 const box = document.querySelector('.season-scroll');
@@ -230,7 +230,9 @@ def check(page, root):
                 box.scrollLeft = box.scrollWidth;
                 const fixed = Math.abs(site.getBoundingClientRect().left - left) < 1;
                 box.scrollLeft = 0;
-                return fixed && document.documentElement.scrollWidth <= innerWidth &&
+                const rank = box.querySelector('thead tr').cells[4];
+                const visible = innerWidth < 360 || rank.getBoundingClientRect().right <= box.getBoundingClientRect().right + 1;
+                return fixed && visible && document.documentElement.scrollWidth <= innerWidth &&
                     [...box.querySelectorAll('tbody')].every(group =>
                         group.rows.length === group.querySelector('.season-site').rowSpan);
             }"""), (year, width)

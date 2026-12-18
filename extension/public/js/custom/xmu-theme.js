@@ -319,6 +319,15 @@
             root.classList.toggle('upward', upward);
             panel.style.setProperty('--menu-space', Math.max(0, (upward ? above : below) - 8) + 'px');
         };
+        const align = () => {
+            position();
+            if (!root.open) return;
+            // 切换器可能随导航换行。保留触发位置，只有越界才移动菜单。
+            panel.style.translate = '';
+            const {left, right} = panel.getBoundingClientRect();
+            const shift = Math.max(8 - left, Math.min(0, document.documentElement.clientWidth - 8 - right));
+            if (shift) panel.style.translate = shift + 'px';
+        };
         const close = () => {
             root.open = false;
             trigger.focus({preventScroll: true});
@@ -332,12 +341,12 @@
             listeners?.abort();
             if (!root.open) return;
             if (!panel.contains(document.activeElement)) panel.scrollTop = 0;
-            position();
+            align();
             listeners = new AbortController();
             const {signal} = listeners;
             document.addEventListener('click', closeOutside, {capture: true, signal});
             document.addEventListener('focusin', closeOutside, {signal});
-            window.addEventListener('resize', position, {signal});
+            window.addEventListener('resize', align, {signal});
             window.addEventListener('scroll', position, {passive: true, signal});
             document.body.addEventListener('scroll', position, {passive: true, signal});
         });

@@ -58,6 +58,31 @@ def check_list(page, path):
     wide.wait_for()
 
 
+def check_contest_menu(page):
+    menu = page.locator('.xjury-current details.xmu-action-menu')
+    if not menu.count():
+        return
+    # 用长赛名撑开菜单，横屏时右边缘也应留在屏幕内。只改当前页面的文字。
+    label = menu.locator('.menu a').first
+    original = label.evaluate("a => a.textContent")
+    label.evaluate("a => a.textContent = '长赛名'.repeat(18)")
+    trigger = menu.locator('summary')
+    trigger.press('Enter')
+    menu.locator('.menu').wait_for()
+    for width, height in [(568, 320), (390, 700), (320, 568)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        page.wait_for_function("""panel => {
+            const r = panel.getBoundingClientRect();
+            return r.width > 0 && r.left >= 0 && r.right <= innerWidth &&
+                r.top >= 0 && r.bottom <= innerHeight && panel.scrollWidth <= panel.clientWidth + 1;
+        }""", arg=menu.locator('.menu').element_handle(), timeout=2000)
+    page.keyboard.press('ArrowUp')
+    assert menu.locator('.menu a:last-child:focus').count()
+    page.keyboard.press('Escape')
+    assert trigger.evaluate('el => el === document.activeElement && !el.parentElement.open')
+    label.evaluate('(a, text) => a.textContent = text', original)
+
+
 def check_views(page, visit):
     page.set_viewport_size({'width': 320, 'height': 568})
     for path in ['/submissions', '/clarifications']:
@@ -73,6 +98,7 @@ def check_views(page, visit):
             assert page.locator('.xjury-empty').count() <= 1
             assert page.locator('#newrequests, #oldrequests, #clarifications').count() == 3
             continue
+        check_contest_menu(page)
         toggle = page.locator('#filter-toggle')
         if toggle.get_attribute('aria-expanded') == 'false':
             toggle.press('Space')

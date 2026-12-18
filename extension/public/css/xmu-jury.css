@@ -338,6 +338,25 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
     .xjury-nav > a i.icon { display: none; }
 }
 
+/* 倒计时和切换器优先与赛中入口并排，空间不足时整组换行。 */
+@media (min-width: 380px) and (max-width: 767.98px) {
+    .xjury-nav:has(.xjury-live) .xjury-manage { flex-basis: 100%; }
+    .xjury-nav:has(.xjury-actions) .xjury-manage { flex-basis: calc(100% - 7rem); }
+    .xjury-nav .xjury-live { width: auto; }
+    .xjury-nav .xjury-live + .xjury-current {
+        width: auto;
+        margin-block: 0;
+        min-height: 42px;
+        gap: .5rem;
+    }
+    .xjury-nav .xjury-current .xmu-action-menu > summary > .dropdown.icon { margin-left: .45em; }
+    .xjury-nav .xjury-current .navbar-text > span:first-child { padding-left: 0 !important; }
+}
+@media (min-width: 380px) and (max-width: 430px) {
+    .xjury-nav .xjury-live { column-gap: .72rem; }
+    .xjury-nav .xjury-live, .xjury-nav .xjury-live + .xjury-current { font-size: .93rem; }
+}
+
 /* 沿用 DOMjudge 控件的行为，把按钮、输入框、表头和分隔线对齐到 Semantic UI。 */
 .xjury-content h1:not(.ui) { font-size: 1.55rem; margin: 0 0 1.2rem; }
 .xjury-content .xjury-kind { font-size: .74em; font-weight: 500; color: var(--jury-muted); margin-right: .25rem; }
