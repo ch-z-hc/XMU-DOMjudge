@@ -413,27 +413,6 @@ TWIG,
 TWIG => '',
         '{% if team.location is not empty %}' => "{% include 'xmu/partials/xmu_flag.html.twig' %}\n                {% if team.location is not empty %}",
     ],
-    'jury/team' => [
-        '<th>User</th>' => <<<'TWIG'
-{% if is_granted('ROLE_ADMIN') and team.category.externalid|default('') == 'xmu-team' %}
-                    <th>成员</th>
-                    <td><a href="{{ path('xmu_members', {teamId: team.teamid}) }}">管理团队成员</a></td>
-                </tr>
-                <tr>
-                {% endif %}
-                    <th>登录账号</th>
-TWIG,
-        <<<'TWIG'
-                {% if showFlags and team.affiliation and team.affiliation.country %}
-                    <tr>
-                        <th>Country</th>
-                        <td>
-                            {{ team.affiliation.country | countryFlag(true) }}
-                        </td>
-                    </tr>
-                {% endif %}
-TWIG => "{% include 'xmu/partials/xmu_flag.html.twig' %}",
-    ],
 ];
 
 umask(0022);

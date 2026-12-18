@@ -21,6 +21,13 @@ toggleRefresh('{{ refresh.url | raw }}', {{ refresh.after }}, {{ refresh.ajax | 
             }
 TWIG,
     ],
+    'partials/alert' => [
+        '{{ message | nl2br }}' => <<<'TWIG'
+{% set juryNotice = app.request.attributes.get('_route') starts with 'jury_' %}
+    {{ (juryNotice ? message|xmu_jury_notice : message)|nl2br }}
+TWIG,
+        'aria-label="Close"' => 'aria-label="{{ juryNotice ? "关闭" : "Close" }}"',
+    ],
     'jury/base' => [
         'applyEditorTheme();' => '{% block init_editor_theme %}applyEditorTheme();{% endblock %}',
         '{% block menu %}' => <<<'TWIG'
@@ -152,9 +159,9 @@ TWIG,
         "'Judge remaining testcases'" => "'评测剩余测试点'",
         "'Heat up judgehosts with contest data'" => "'预加载比赛数据'",
         'fa-file-{{ problem.problem.problemstatementType }}' => "fa-file-{{ problem.problem.problemstatementType == 'html' ? 'alt' : problem.problem.problemstatementType }}",
-        'title="view problem statement"' => 'title="查看题面" aria-label="查看题面"',
-        'title="Unlink problem from contest"' => 'title="移出比赛" aria-label="移出比赛"',
-        'title="Judge remaining testcases"' => 'title="评测剩余测试点" aria-label="评测剩余测试点"',
+        'title="view problem statement"' => 'title="查看题面" aria-label="查看 {{ problem.shortname }} 的题面"',
+        'title="Unlink problem from contest"' => 'title="移出比赛" aria-label="将 {{ problem.shortname }} 移出比赛"',
+        'title="Judge remaining testcases"' => 'title="评测剩余测试点" aria-label="评测 {{ problem.shortname }} 的剩余测试点"',
         '{{ problem.lazyEvalResults | printLazyMode }}' => "{{ {'On demand':'按需', 'Yes':'是', 'No':'否'}[problem.lazyEvalResults|printLazyMode]|default('—') }}",
     ],
     'jury/contest_finalize' => [
@@ -614,8 +621,9 @@ TWIG,
         '<th>CID</th>' => '<th>编号</th>', '<th>Contest<br/>shortname</th>' => '<th>简称</th>',
         '<th>Contest<br/>name</th>' => '<th>比赛名称</th>', '<th>Problem<br/>shortname</th>' => '<th>题号</th>',
         '<th>Allow<br/>submit</th>' => '<th>允许提交</th>', '<th>Allow<br/>judge</th>' => '<th>允许评测</th>',
-        'No contests defined' => '暂无关联比赛', 'No attachments' => '暂无附件',
-        '{{ form_widget(problemAttachmentForm.add) }}' => "{{ form_widget(problemAttachmentForm.add, {label:'添加'}) }}",
+        'No contests defined' => '暂无关联比赛',
+        $section('problem', '<h3>Attachments</h3>', '<h3>Submissions</h3>') =>
+            "{% include 'xmu/partials/jury_attachments.html.twig' %}\n\n    ",
         '{{ problem.timelimit }} sec' => '{{ problem.timelimit }} 秒',
         '{{ defaultMemoryLimit }} kB (default)' => '{{ (defaultMemoryLimit * 1024)|printSize }}（默认）',
         '{{ defaultOutputLimit }} kB (default)' => '{{ (defaultOutputLimit * 1024)|printSize }}（默认）',
@@ -629,17 +637,9 @@ TWIG,
         '<em>all languages enabled for the corresponding contest</em>' => '跟随比赛设置',
         $section('problem', '<ul>', '</ul>') . '</ul>' => "{% include 'xmu/partials/jury_languages.html.twig' with {languages: problem.languages, globalScope: false} only %}",
         '">details' => '">查看', '/ edit' => '／编辑', 'no testcases' => '暂无测试数据',
-        '<h3>Contests</h3>' => '<h3>关联比赛</h3>', '<h3>Attachments</h3>' => '<h3>附件</h3>',
+        '<h3>Contests</h3>' => '<h3>关联比赛</h3>',
         '<h3>Submissions</h3>' => '<h3>提交记录</h3>', "'Export', 'secondary'" => "'导出题包', 'secondary'",
         "'Judge remaining testcases'" => "'评测剩余测试点'",
-    ],
-    'jury/user' => [
-        '<h2>Submissions for {{ user.name }}</h2>' => '<h2>{{ user.name }} 的提交记录</h2>',
-        'No roles assigned' => '未分配角色',
-        '{{ role.description }}' => "{{ {'Administrative User':'管理员', 'Jury User':'评委', 'Team Member':'参赛者', 'Balloon runner':'气球发放员', 'Clarification handler':'答疑员'}[role.description]|default(role.description) }}",
-        '{{ user.enabled | printYesNo }}' => "{{ user.enabled ? '是' : '否' }}",
-        '                            Set' => '                            已设置',
-        '                            Not set' => '                            未设置',
     ],
     'jury/scoreboard' => [
         ' data-ajax-refresh-after="pinScoreheader"' => '',
@@ -647,37 +647,30 @@ TWIG,
     ],
     'jury/partials/team_score_and_submissions' => [
         '>Score</h2>' => '>本场成绩</h2>',
+        "{% include 'partials/scoreboard_table.html.twig' with {displayRank: true, jury: true} %}" => <<<'TWIG'
+{% if scoreboard.scores[team.teamid] is defined %}
+        {% include 'partials/scoreboard_table.html.twig' with {displayRank: true, jury: true} %}
+    {% else %}
+        <p class="xjury-empty">该参赛者暂无本场成绩。</p>
+    {% endif %}
+TWIG,
         '    Submissions' => '    提交记录',
         'restricted to {{ restrictionText }}' => '仅显示 {{ restrictionText }}',
         '>show all</a>' => '>查看全部</a>',
     ],
-    'jury/team' => [
-        "'Send message', 'secondary'" => "'发送消息', 'secondary'",
-        '<i class="fas fa-user-plus"></i> add user' => '<i class="fas fa-user-plus" aria-hidden="true"></i> 添加账号',
-    ],
 ];
 
 $recordLabels = [
-    'External ID'=>'外部 ID', 'Login'=>'登录名', 'Email'=>'邮箱', 'Password'=>'密码', 'IP address'=>'IP 地址',
-    'Enabled'=>'已启用', 'Roles'=>'角色', 'Team'=>'选手或队伍', 'First login'=>'首次登录', 'Last login'=>'上次登录',
-    'Last API login'=>'上次调用 API', 'Last IP'=>'上次登录 IP', 'Label'=>'编号', 'Name'=>'名称',
-    'Display name'=>'显示名', 'Penalty time'=>'额外罚时', 'Location'=>'座位', 'Category'=>'参赛组别',
-    'Affiliation'=>'学校或机构', 'Contests'=>'比赛', 'Internal comments (Jury only)'=>'评委备注',
-    'Description (Public)'=>'公开介绍', 'Testcases'=>'测试数据', 'Timelimit'=>'时间限制',
+    'External ID'=>'外部 ID', 'Name'=>'名称', 'Testcases'=>'测试数据', 'Timelimit'=>'时间限制',
     'Memory limit'=>'内存限制', 'Output limit'=>'输出限制', 'Problem statement'=>'题面',
     'Run script'=>'运行脚本', 'Compare script'=>'答案比较器', 'Compare script arguments'=>'比较器参数',
     'Type'=>'题型', 'Languages'=>'评测语言', 'Colour'=>'颜色', 'Mime type'=>'文件类型',
 ];
-foreach (['user', 'team', 'problem'] as $entity) {
-    $template = file_get_contents("templates/jury/$entity.html.twig");
-    foreach ($recordLabels as $from => $to) {
-        if (str_contains($template, "<th>$from</th>")) {
-            $pages["jury/$entity"]["<th>$from</th>"] = "<th>$to</th>";
-        }
-    }
-    $pages["jury/$entity"]["'Edit', 'primary'"] = "'编辑', 'primary'";
-    $pages["jury/$entity"]["'Delete', 'danger'"] = "'删除', 'danger'";
+foreach ($recordLabels as $from => $to) {
+    $pages['jury/problem']["<th>$from</th>"] = "<th>$to</th>";
 }
+$pages['jury/problem']["'Edit', 'primary'"] = "'编辑', 'primary'";
+$pages['jury/problem']["'Delete', 'danger'"] = "'删除', 'danger'";
 
 // 沿用原有 POST 表单及权限，用可直接操作的原生开关替代加载后拼装的按钮。
 foreach ([
@@ -702,13 +695,28 @@ foreach ([
     $pages['jury/contest']["<th>$from</th>"] = "<th>$to</th>";
 }
 
+// 保留每格的原生链接，键盘只停在名称列。独立操作和开关不共用详情链接。
+foreach ([
+    'contest' => ['{% for problem in problems %}', '{{ problem.problem.name }}', '查看题目 {{ problem.shortname }}'],
+    'problem' => ['{% for contestProblem in problem.contestProblems %}', '{{ contestProblem.contest.name }}', '查看比赛 {{ contestProblem.contest.shortname }}'],
+] as $view => [$start, $name, $label]) {
+    $row = $section($view, $start, '{% endfor %}');
+    $link = '<a href="{{ link }}">';
+    $links = strtr($row, [
+        $link . $name => $link . $name,
+        $link . '&nbsp;' => '<a href="{{ link }}" tabindex="-1" aria-label="' . $label . '">&nbsp;',
+        $link => '<a href="{{ link }}" tabindex="-1">',
+    ]);
+    $pages["jury/$view"][$row] = strtr($links, $pages["jury/$view"]);
+}
+
 // 标签页沿用页面标题。详情页用编号区分，避免把姓名、账号或题目内容带入浏览历史。
 $tabTitles = [
     'contests' => '比赛管理', 'contest' => '比赛 #{{ contest.cid }}',
     'problems' => '题目管理', 'problem' => '题目 #{{ problem.probid }}',
     'problemset' => '预览题面',
-    'teams' => '选手与队伍', 'team' => '参赛者 #{{ team.teamid }}',
-    'users' => '登录账号', 'user' => '登录账号 #{{ user.userid }}',
+    'teams' => '选手与队伍',
+    'users' => '登录账号',
     'team_category' => '参赛分组 #{{ teamCategory.categoryid }}',
     'team_affiliation' => '学校与机构 #{{ teamAffiliation.affilid }}',
     'scoreboard' => '比赛榜单', 'balloons' => '气球发放',
@@ -734,8 +742,6 @@ foreach ([
     'team_add' => ['Add team', '添加参赛者'], 'team_edit' => ['Edit team {{ team.teamid }}', '编辑参赛者 #{{ team.teamid }}'],
     'user_add' => ['Add user', '新建登录账号'], 'user_edit' => ['Edit user {{ user.userid }}', '编辑登录账号 #{{ user.userid }}'],
     'problem' => ['Problem {{ problem.name }}', '<small class="xjury-kind">题目</small> {{ problem.name }}'],
-    'team' => ['Team {{ team.effectiveName }}', '<small class="xjury-kind">参赛者</small> {{ team.effectiveName }}'],
-    'user' => ['User {{ user.name }}', '<small class="xjury-kind">登录账号</small> {{ user.name }}'],
     'check_judgings' => ['Judging verifier', '核对试判'], 'submissions' => ['Submissions', '提交记录'],
     'rejudgings' => ['Rejudgings', '重判记录'], 'clarifications' => ['Clarifications', '比赛答疑'],
     'judgehosts' => ['Judgehosts', '评测机'], 'versions' => ['Compiler and runner version overview', '编译器与运行环境'],
@@ -783,7 +789,7 @@ foreach (['delete', 'delete_modal'] as $view) {
     $pages["jury/$view"] = [
         '{% block title %}' => <<<'TWIG'
 {% set type = {
-    'problem':'题目', 'contest':'比赛', 'team':'参赛者', 'user':'登录账号', 'language':'编程语言',
+    'problem':'题目', 'problem attachment':'题目附件', 'contest':'比赛', 'team':'参赛者', 'user':'登录账号', 'language':'编程语言',
     'judgehost':'评测机', 'team category':'参赛分组', 'team affiliation':'学校或机构', 'executable':'评测脚本'
 }[type]|default(type) %}
 {% block title %}
@@ -791,6 +797,7 @@ TWIG,
         "You're about to delete {{ type }} {{ primaryKey }} \"{{ description }}\"." => '将删除 {{ type }} #{{ primaryKey }}「{{ description }}」。',
         'Warning, this will:' => '此操作会影响以下数据',
         'Are you sure?' => '确认删除吗？',
+        '<li>{{ message }}</li>' => "<li>{{ message == 'Cascade to problem attachment contents' ? '一并删除附件内容' : message }}</li>",
         'Error: {{ messages.0 }}' => '无法删除。{{ messages.0 }}',
     ];
 }

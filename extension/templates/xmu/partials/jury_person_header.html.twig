@@ -1,0 +1,16 @@
+{% set params = kind == 'team' ? {teamId:id} : {userId:id} %}
+<header class="xjury-person-header">
+  <h1><small class="xjury-kind">{{ kind == 'team' ? '参赛者' : '登录账号' }} #{{ id }}</small> {{ name }}</h1>
+  <div class="button-row">
+    {% if is_granted('ROLE_ADMIN') %}
+      {{ button(path('jury_' ~ kind ~ '_edit', params), '编辑', 'primary', 'edit') }}
+    {% endif %}
+    {% if kind == 'team' %}
+      {{ button(path('jury_clarification_new', {teamto:id}), '发送消息', 'secondary', 'envelope') }}
+    {% endif %}
+    {% include 'jury/partials/rejudge_form.html.twig' with {table:kind, buttonClass:'btn-secondary'} %}
+    {% if is_granted('ROLE_ADMIN') %}
+      {{ button(path('jury_' ~ kind ~ '_delete', params), '删除', 'outline-danger', 'trash-alt', true) }}
+    {% endif %}
+  </div>
+</header>

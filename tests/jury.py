@@ -170,6 +170,53 @@ def check_import_export(page):
     page.set_viewport_size({'width': 390, 'height': 844})
 
 
+def check_person(page, visit, kind):
+    visit('/' + kind)
+    href = page.locator('[data-jury-table] .xjury-name a[href]').evaluate_all(
+        "links => links.map(link => link.pathname).find(href => /\\/[0-9]+$/.test(href))")
+    if not href:
+        return
+    visit(href.removeprefix('/jury'))
+    header = page.locator('.xjury-person-header')
+    assert header.locator('a[href$="/edit"]').is_visible()
+    delete = header.locator('a[data-ajax-modal]')
+    assert delete.count() == 1
+    # 只查看确认弹窗，按 Escape 取消，不向删除地址提交表单。
+    delete.press('Enter')
+    confirm = page.locator('.modal.show')
+    confirm.wait_for()
+    confirm.evaluate("el => Promise.all(el.getAnimations({subtree: true}).map(a => a.finished))")
+    assert confirm.get_attribute('aria-label') == confirm.locator('.modal-title').inner_text().strip()
+    page.keyboard.press('Escape')
+    page.wait_for_function('el => document.activeElement === el', arg=delete.element_handle())
+    more = page.locator('.xjury-more > summary')
+    if more.count():
+        more.press('Enter')
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        assert header.evaluate("""el => el.getBoundingClientRect().bottom <=
+            document.querySelector('.xjury-person').getBoundingClientRect().top &&
+            el.scrollWidth <= el.clientWidth + 1 && document.body.scrollWidth <= innerWidth"""), (kind, width)
+    if kind == 'teams':
+        assert not page.locator('.desktop-scoreboard:not(:has(tbody tr))').count()
+        assert header.get_by_role('link', name='发送消息').is_visible()
+    check_rejudge_dialog(page, kind[:-1], href.split('/')[-1])
+
+
+def check_related_rows(page, name_column):
+    rows = page.locator('.xjury-content > .row .data-table tbody tr')
+    assert rows.evaluate_all("""(rows, column) => rows.every(row => {
+        const name = row.cells[column].querySelector('a[href]');
+        if (!name || name.tabIndex !== 0) return false;
+        const links = [...row.querySelectorAll('a[href]')];
+        const same = links.filter(a => a.href === name.href);
+        return same.length === (column === 1 ? 6 : 5) && same.filter(a => a.tabIndex >= 0).length === 1 &&
+            links.filter(a => a.href !== name.href).every(a =>
+                a.tabIndex === 0 && a.ariaLabel?.includes(row.cells[2].textContent.trim())) &&
+            row.querySelectorAll('input[role=switch]').length === 2;
+    })""", name_column)
+
+
 def check_rejudge_dialog(page, table, identifier):
     # 仅检查表单的目标和布局，始终按 Escape 退出。
     original = page.viewport_size
@@ -303,6 +350,8 @@ def check(page, root, username, password):
         assert headers.count() == before, path
         check_list(page, path)
 
+    for kind in ['teams', 'users']:
+        check_person(page, visit, kind)
     check_views(page, visit)
     visit('/contests')
     contest = page.locator('a[href^="/jury/contests/"]').evaluate_all(
@@ -310,6 +359,7 @@ def check(page, root, username, password):
     if contest:
         visit(contest.removeprefix('/jury'))
         check_rejudge_dialog(page, 'contest', contest.split('/')[-1])
+        check_related_rows(page, 1)
         settings = page.locator('details.xjury-contest')
         settings.locator(':scope > summary').press('Enter')
         assert settings.locator('.xjury-times dt').count() == 7
@@ -338,6 +388,22 @@ def check(page, root, username, password):
     if problem:
         visit(problem.removeprefix('/jury'))
         check_rejudge_dialog(page, 'problem', problem.split('/')[-1])
+        check_related_rows(page, 2)
+        attachments = page.locator('.xjury-attachments')
+        assert attachments.count() == 1
+        if attachments.locator('input[type=file]').count():
+            assert attachments.get_by_label('选择附件', exact=True).count() == 1
+            assert attachments.locator('button[type=submit]').is_visible()
+        else:
+            assert not attachments.locator('[data-ajax-modal]').count()
+        assert attachments.locator('li, .xjury-empty').count() > 0
+        assert attachments.locator('li a').evaluate_all(
+            'links => links.every(a => a.ariaLabel?.includes(a.closest("li").querySelector("bdi").textContent))')
+        for width in [320, 768, 1440]:
+            page.set_viewport_size({'width': width, 'height': 900})
+            assert attachments.evaluate("""el => el.scrollWidth <= el.clientWidth + 1 &&
+                [...el.querySelectorAll("li")].every(row =>
+                    row.querySelector("a").offsetTop === row.querySelector("a:last-child").offsetTop)""")
         visit(problem.removeprefix('/jury') + '/testcases')
         delete = page.locator('button[data-xmu-delete-testcase]').first
         if page.locator('table.testcases input[name^="sample"]').count():

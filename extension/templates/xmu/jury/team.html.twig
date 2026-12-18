@@ -1,0 +1,85 @@
+{% extends 'jury/base.html.twig' %}
+{% import 'jury/jury_macros.twig' as macros %}
+
+{% block title %}参赛者 #{{ team.teamid }}{% endblock %}
+
+{% block extrahead %}
+  {{ parent() }}
+  {{ macros.table_extrahead() }}
+  {{ knp_pagination_rel_links(submissions) }}
+{% endblock %}
+
+{% block content %}
+  {% include 'xmu/partials/jury_person_header.html.twig' with {kind:'team', id:team.teamid, name:team.effectiveName} %}
+  <dl class="xjury-facts xjury-person">
+    <div>
+      <dt>参赛组别</dt>
+      <dd>
+        {% if team.category %}
+          <a href="{{ path('jury_team_category', {categoryId:team.category.categoryid}) }}">{{ team.category.name }}</a>
+        {% else %}
+          未分组
+        {% endif %}
+        {% if not team.enabled %}<span class="text-danger ms-2">已停用</span>{% endif %}
+      </dd>
+    </div>
+    <div>
+      <dt>登录账号</dt>
+      <dd class="xjury-inline-links">
+        {% for user in team.users %}
+          <a href="{{ path('jury_user', {userId:user.userid}) }}">{{ user.username }}</a>
+        {% else %}
+          {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('jury_user_add', {team:team.teamid}) }}">添加账号</a>{% else %}未绑定{% endif %}
+        {% endfor %}
+      </dd>
+    </div>
+    {% if is_granted('ROLE_ADMIN') and team.category.externalid|default('') == 'xmu-team' %}
+      <div><dt>成员</dt><dd><a href="{{ path('xmu_members', {teamId:team.teamid}) }}">管理团队成员</a></dd></div>
+    {% endif %}
+    {% if team.displayName and team.name != team.displayName %}
+      <div><dt>原名称</dt><dd>{{ team.name }}</dd></div>
+    {% endif %}
+    {% if showAffiliations and team.affiliation %}
+      <div>
+        <dt>学校或机构</dt>
+        <dd>
+          {% set logo = team.affiliation.externalid|assetPath('affilation') %}
+          {% if logo %}<img src="{{ asset(logo) }}" alt="{{ team.affiliation.shortname }}" class="affiliation-logo">{% endif %}
+          <a href="{{ path('jury_team_affiliation', {affilId:team.affiliation.affilid}) }}">{{ team.affiliation.name }}</a>
+        </dd>
+      </div>
+    {% endif %}
+    {% if team.label|length %}<div><dt>编号</dt><dd>{{ team.label }}</dd></div>{% endif %}
+    {% if team.location %}<div><dt>座位</dt><dd>{{ team.location }}</dd></div>{% endif %}
+    {% if team.penalty %}<div><dt>额外罚时</dt><dd>{{ team.penalty }}</dd></div>{% endif %}
+    {% if team.contests|length %}
+      <div>
+        <dt>比赛</dt>
+        <dd class="xjury-inline-links">
+          {% for contest in team.contests %}
+            <a href="{{ path('jury_contest', {contestId:contest.cid}) }}">{{ contest.shortname }}</a>
+          {% endfor %}
+        </dd>
+      </div>
+    {% endif %}
+    {% if team.internalcomments is not empty %}<div><dt>评委备注</dt><dd>{{ team.internalcomments|nl2br }}</dd></div>{% endif %}
+    {% if team.publicdescription is not empty %}<div><dt>公开介绍</dt><dd>{{ team.publicdescription|nl2br }}</dd></div>{% endif %}
+  </dl>
+  <details class="xjury-more">
+    <summary>参赛资料与登录记录</summary>
+    <dl class="xjury-facts xjury-person">
+      {% if team.externalid %}<div><dt>外部 ID</dt><dd>{{ team.externalid }}</dd></div>{% endif %}
+      {% if team.icpcid %}<div><dt>ICPC ID</dt><dd>{{ team.icpcid }}</dd></div>{% endif %}
+      {% set first = team.users|first %}
+      {% if first and first.firstLogin %}<div><dt>首次登录</dt><dd>{{ first.firstLogin|printtime('Y-m-d H:i:s T') }}</dd></div>{% endif %}
+      {% if first and first.lastIpAddress %}<div><dt>上次登录 IP</dt><dd>{{ first.lastIpAddress|printHost(true) }}</dd></div>{% endif %}
+      {% set images = xmu_images([team.teamid]) %}
+      <div><dt>榜单图片</dt><dd><img src="{{ images[team.teamid]|default(asset('images/xmu-avatar.svg')) }}" width="64" height="48" alt="榜单图片"></dd></div>
+      {% set picture = team.externalid|assetPath('team') %}
+      {% if picture %}<div><dt>照片</dt><dd><img loading="lazy" class="teampicture" src="{{ asset(picture) }}" alt="参赛者照片"></dd></div>{% endif %}
+    </dl>
+  </details>
+  <div data-ajax-refresh-target>
+    {% include 'jury/partials/team_score_and_submissions.html.twig' %}
+  </div>
+{% endblock %}

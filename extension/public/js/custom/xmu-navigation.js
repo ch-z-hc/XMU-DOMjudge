@@ -321,8 +321,10 @@ document.addEventListener('keydown', event => {
 }, true);
 
 document.addEventListener('show.bs.modal', event => {
-    if (!document.querySelector('.xmu-dj-header')) return;
+    const jury = document.querySelector('.xjury-shell');
+    if (!jury && !document.querySelector('.xmu-dj-header')) return;
     const dialog = event.target;
+    if (jury) dialog.querySelector('.btn-close[aria-label="Close"]')?.setAttribute('aria-label', '关闭');
     const title = dialog.querySelector('.modal-title')?.textContent.trim();
     if (title && !dialog.hasAttribute('aria-labelledby') && !dialog.hasAttribute('aria-label')) {
         dialog.setAttribute('aria-label', title);

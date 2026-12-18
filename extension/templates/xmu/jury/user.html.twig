@@ -1,0 +1,54 @@
+{% extends 'jury/base.html.twig' %}
+{% import 'jury/jury_macros.twig' as macros %}
+
+{% block title %}登录账号 #{{ user.userid }}{% endblock %}
+
+{% block extrahead %}
+  {{ parent() }}
+  {{ macros.table_extrahead() }}
+  {{ knp_pagination_rel_links(submissions) }}
+{% endblock %}
+
+{% block content %}
+  {% include 'xmu/partials/jury_person_header.html.twig' with {kind:'user', id:user.userid, name:user.name} %}
+  <dl class="xjury-facts xjury-person">
+    <div><dt>登录名</dt><dd>{{ user.username }}</dd></div>
+    <div><dt>账号状态</dt><dd>{{ user.enabled ? '已启用' : '已停用' }}</dd></div>
+    <div>
+      <dt>角色</dt>
+      <dd>
+        {% set roles = {
+          'Administrative User':'管理员', 'Jury User':'评委', 'Team Member':'参赛者', 'Balloon runner':'气球发放员',
+          'Clarification handler':'答疑员', '(Internal/System) Judgehost':'评测机（系统账号）',
+          'API reader':'读取 API', 'API writer':'写入 API', 'Source code reader':'读取源码'
+        } %}
+        {% for role in user.userRoles %}{{ roles[role.description]|default(role.description) }}{{ not loop.last ? '、' }}{% else %}未分配角色{% endfor %}
+      </dd>
+    </div>
+    <div><dt>密码</dt><dd>{{ user.password ? '已设置' : '未设置' }}</dd></div>
+    {% if user.team %}
+      <div>
+        <dt>选手或队伍</dt>
+        <dd><a href="{{ path('jury_team', {teamId:user.team.teamid}) }}">{{ user.team.effectiveName }} {{ user.team|entityIdBadge('t') }}</a></dd>
+      </div>
+    {% endif %}
+    {% if user.email %}<div><dt>邮箱</dt><dd><a href="mailto:{{ user.email }}">{{ user.email }}</a></dd></div>{% endif %}
+  </dl>
+  {% if user.externalid or user.ipAddress or user.firstLogin or user.lastLogin or user.lastApiLogin or user.lastIpAddress %}
+    <details class="xjury-more">
+      <summary>账号详情与登录记录</summary>
+      <dl class="xjury-facts xjury-person">
+        {% if user.externalid %}<div><dt>外部 ID</dt><dd>{{ user.externalid }}</dd></div>{% endif %}
+        {% if user.ipAddress %}<div><dt>IP 地址</dt><dd>{{ user.ipAddress }}</dd></div>{% endif %}
+        {% if user.firstLogin %}<div><dt>首次登录</dt><dd>{{ user.firstLogin|printtime('Y-m-d H:i:s T') }}</dd></div>{% endif %}
+        {% if user.lastLogin %}<div><dt>上次登录</dt><dd>{{ user.lastLogin|printtime('Y-m-d H:i:s T') }}</dd></div>{% endif %}
+        {% if user.lastApiLogin %}<div><dt>上次调用 API</dt><dd>{{ user.lastApiLogin|printtime('Y-m-d H:i:s T') }}</dd></div>{% endif %}
+        {% if user.lastIpAddress %}<div><dt>上次登录 IP</dt><dd>{{ user.lastIpAddress|printHost(true) }}</dd></div>{% endif %}
+      </dl>
+    </details>
+  {% endif %}
+  <h2>提交记录</h2>
+  <div data-ajax-refresh-target>
+    {% include 'jury/partials/submission_list.html.twig' with {showTestcases:false} %}
+  </div>
+{% endblock %}

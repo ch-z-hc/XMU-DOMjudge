@@ -1,0 +1,37 @@
+{% set editable = is_granted('ROLE_ADMIN') and not lockedProblem %}
+<section class="xjury-attachments" aria-labelledby="attachment-title">
+  <h3 id="attachment-title">附件</h3>
+  {% if problem.attachments|length %}
+    <ul class="list-unstyled">
+      {% for attachment in problem.attachments %}
+        <li>
+          <div>
+            <bdi>{{ attachment.name }}</bdi>
+            <small>{{ attachment.mimeType }}</small>
+          </div>
+          <a href="{{ path('jury_attachment_fetch', {attachmentId:attachment.attachmentid}) }}"
+             class="btn btn-sm btn-outline-primary" aria-label="下载附件 {{ attachment.name }}">下载</a>
+          {% if editable %}
+            <a href="{{ path('jury_attachment_delete', {attachmentId:attachment.attachmentid}) }}"
+               class="btn btn-sm btn-outline-danger" aria-label="删除附件 {{ attachment.name }}" data-ajax-modal>删除</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="xjury-empty">暂无附件</p>
+  {% endif %}
+  {% if editable %}
+    {{ form_start(problemAttachmentForm) }}
+      {{ form_errors(problemAttachmentForm) }}
+      <div class="xjury-attachment-add">
+        <div>
+          {{ form_label(problemAttachmentForm.content, '选择附件', {label_attr:{class:'visually-hidden'}}) }}
+          {{ form_widget(problemAttachmentForm.content) }}
+          {{ form_errors(problemAttachmentForm.content) }}
+        </div>
+        {{ form_widget(problemAttachmentForm.add, {label:'添加'}) }}
+      </div>
+    {{ form_end(problemAttachmentForm) }}
+  {% endif %}
+</section>
