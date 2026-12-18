@@ -62,6 +62,15 @@ function team({ user, score, rankValues }, hasAwards) {
     };
 }
 
+// 每次只让一支打星队参加正式排名，沿用该站的分组、罚时精度和并列规则。
+function projectedRank(srk, id) {
+    const rows = srk.rows.slice();
+    const index = rows.findIndex(row => row.user.id === id);
+    const row = rows[index];
+    rows[index] = { ...row, user: { ...row.user, official: true } };
+    return convertToStaticRanklist({ ...srk, rows }).rows[index].rankValues[0].rank;
+}
+
 function result(srk, key, site, day) {
     if (!srk.rows.some(r => school(r.user))) return null;
     // 分组总决赛取本科榜，队排与奖牌均使用同一列。校排只读取 S#，不拿 R# 代替。
@@ -85,7 +94,14 @@ function result(srk, key, site, day) {
     const host = text(srk.contest.title).match(/(?: （|-)([^（）-]+(?:大学|学院)(?:秦皇岛分校|（深圳）)?)）?$/)?.[1];
     return {
         key, site, date, host: hosts[key]?.host || host, schoolRank, lines: lines[2] ? lines : null,
-        teams: selected.map(row => team(row, lines[2] > 0)),
+        teams: selected.map(row => {
+            const entry = team(row, lines[2] > 0);
+            if (entry.rank === null) {
+                entry.projectedRank = projectedRank(srk, row.user.id);
+                if (entry.projectedRank === null) throw new Error('需要核对打星队分组 ' + key);
+            }
+            return entry;
+        }),
     };
 }
 

@@ -138,6 +138,19 @@ def check(page, root):
         assert page.locator('.xmu-seasons thead th').all_inner_texts() == columns
         assert not page.locator('.xmu-seasons .season-note, .xmu-seasons a[href$="/collection/official"]').count()
         assert page.locator('.season-site a[href^="https://rl.algoux.cn/ranklist/"]').count()
+        assert page.locator('td[data-award]').evaluate_all("""cells => cells.every(td => {
+            const name = td.dataset.award;
+            if (!name) return td.innerText.trim() === '—';
+            const badge = td.querySelector('.season-badge');
+            const icon = badge?.querySelector('svg[aria-hidden="true"]');
+            return badge?.innerText.trim() === name && badge.scrollWidth <= badge.clientWidth + 1 &&
+                (name === '未获奖' ? !icon : icon?.getBBox().width > 0);
+        })"""), year
+        projected = page.locator('td[data-award="打星"] + td + td')
+        if year == 2020:
+            assert projected.all_inner_texts() == ['*63', '*47', '*45']
+        if year == 2026:
+            assert projected.all_inner_texts() == ['*41']
         if year == 2019:
             final = page.locator('tbody:has(a[href$="/icpc2019ecfinal"])')
             assert final.locator('td[data-award]').inner_text() == '铜牌'

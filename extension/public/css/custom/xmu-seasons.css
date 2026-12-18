@@ -74,11 +74,64 @@
 }
 .xmu-seasons .season-team { width: 28%; min-width: 13rem; text-wrap: balance; }
 .xmu-seasons .season-members { min-width: 12.5rem; }
-.xmu-seasons [data-award="金牌"] { color: #865400; font-weight: bold; }
-.xmu-seasons [data-award="银牌"] { color: #4c6077; font-weight: bold; }
-.xmu-seasons [data-award="铜牌"] { color: #93451b; font-weight: bold; }
-.xmu-seasons [data-award="未获奖"],
-.xmu-seasons [data-award="打星"] { color: #5d6875; }
+.xmu-seasons .season-symbols { position: absolute; }
+.xmu-seasons [data-award="金牌"] {
+    --award-ink: #775006;
+    --award-metal: #ffc747;
+    --award-edge: #b87506;
+    --award-shine: #fff8cd;
+    --award-bg: #ffe395;
+    --award-rim: #edbf54;
+}
+.xmu-seasons [data-award="银牌"] {
+    --award-ink: #394f69;
+    --award-metal: #adc3d9;
+    --award-edge: #6b829e;
+    --award-shine: #fff;
+    --award-bg: #dae5f2;
+    --award-rim: #afc0d3;
+}
+.xmu-seasons [data-award="铜牌"] {
+    --award-ink: #803b17;
+    --award-metal: #e99b63;
+    --award-edge: #a9592a;
+    --award-shine: #fff1d5;
+    --award-bg: #ffd4ae;
+    --award-rim: #e1a279;
+}
+.xmu-seasons [data-award="打星"] {
+    --award-ink: #5d419b;
+    --award-metal: #af93eb;
+    --award-edge: #7556b8;
+    --award-bg: #e5d9ff;
+    --award-rim: #c5b1ee;
+}
+.xmu-seasons .season-totals [data-award] { color: var(--award-ink); font-weight: 700; }
+.xmu-seasons td[data-award] { padding-block: .26rem; }
+.xmu-seasons .season-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .24em;
+    font-weight: 600;
+    font-size: .96em;
+    line-height: 1;
+    vertical-align: middle;
+    min-width: 4.9em;
+    min-height: 1.85em;
+    padding-inline: .45em;
+    color: var(--award-ink, #57636f);
+    border: 1px solid var(--award-rim, #cbd3d9);
+    border-radius: .55em;
+    background: linear-gradient(115deg, #fff7, #fffb 36%, #fff0 72%), var(--award-bg, #eef1f4);
+    box-shadow: inset 0 1px #fff9, 0 1px 1px #2639520d;
+}
+.xmu-seasons .season-emblem { width: 1.35em; height: 1.35em; }
+.xmu-seasons [data-award="未获奖"] .season-badge { background: #f1f4f7; font-weight: 400; box-shadow: none; }
+.xmu-seasons [data-award="打星"] + td + td { color: #60469a; font-weight: 600; }
+.xmu-seasons td[data-award] a { display: inline-flex; border-radius: .55em; }
+.xmu-seasons td[data-award] a .season-badge { text-decoration: underline; text-underline-offset: .19em; }
+.xmu-seasons td[data-award] a:hover .season-badge { border-color: currentColor; }
 @media (min-width: 1200px) {
     .xmu-seasons .season-scroll { overflow: visible; }
     .xmu-seasons thead th { position: sticky; top: 49px; z-index: 2; }

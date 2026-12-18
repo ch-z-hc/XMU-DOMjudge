@@ -1739,7 +1739,8 @@
           "solved": 5,
           "penalty": 420,
           "rank": null,
-          "award": "打星"
+          "award": "打星",
+          "projectedRank": 63
         },
         {
           "name": "泰深",
@@ -1827,7 +1828,8 @@
           "solved": 5,
           "penalty": 921,
           "rank": null,
-          "award": "打星"
+          "award": "打星",
+          "projectedRank": 47
         },
         {
           "name": "有一说三",
@@ -1886,7 +1888,8 @@
           "solved": 4,
           "penalty": 728,
           "rank": null,
-          "award": "打星"
+          "award": "打星",
+          "projectedRank": 45
         },
         {
           "name": "雨过天晴二重虹",
@@ -5247,7 +5250,8 @@
           "solved": 6,
           "penalty": 867,
           "rank": null,
-          "award": "打星"
+          "award": "打星",
+          "projectedRank": 41
         }
       ]
     },

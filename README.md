@@ -64,7 +64,7 @@ wsl -d Ubuntu-24.04 -- bash -lc 'source scripts/env.sh && php fixtures/seed.php 
 
 ## 赛季成绩
 
-[赛季成绩](http://127.0.0.1:3188/seasons)从 2019–20 赛季起展示厦门大学参加的 ICPC 和 CCPC 区域赛、总决赛。更早的记录保留在本地快照中。赛季划分沿用 [RankLand 合集](https://rl.algoux.cn/collection/official)，跨年的总决赛归入原赛季。点赛站名可查原榜。打星队保留解题数和罚时。缺失字段显示「—」。
+[赛季成绩](http://127.0.0.1:3188/seasons)从 2019–20 赛季起展示厦门大学参加的 ICPC 和 CCPC 区域赛、总决赛。更早的记录保留在本地快照中。赛季划分沿用 [RankLand 合集](https://rl.algoux.cn/collection/official)，跨年的总决赛归入原赛季。点赛站名可查原榜。打星队的队排以 `*` 开头，表示仅将该队计入正式参赛队伍时的名次，不改变正式队排、校排和奖牌。缺失字段显示「—」。
 
 [赛果补录及来源](scripts/season-results.json)记录了 ICPC 官方榜单、CCPC 证书、XCPCIO 和高校赛报等公开资料。补录队员时，须在 `rosterSource` 填写该场参赛名单、获奖证书或列出队员的赛报链接，并逐队核对学校、队名和成绩。`sources` 可列出其他参考资料。其他场次的名单只能用来核对姓名写法。无法确认当场阵容时，队员栏留空。奖牌线按金、银、铜累计获奖队数填写。只查到厦大获奖记录时，单独补奖牌。若原榜后来补齐了数据，更新时需复核并删去重复的补录。
 
