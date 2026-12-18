@@ -73,6 +73,9 @@ TWIG,
                             const content = document.currentScript.parentElement;
                             document.currentScript.remove();
                             document.dispatchEvent(new Event('xmu:jury-content'));
+                            content.querySelectorAll('.xjury-form details').forEach(section => {
+                                section.addEventListener('invalid', () => section.open = true, true);
+                            });
                             {% if refresh.ajax|default(false) %}
                                 {% include 'xmu/partials/jury_refresh.html.twig' %}
                             {% endif %}
@@ -319,10 +322,16 @@ TWIG,
         '<h3 class="mt-3 ms-3">' => '<h3 class="mt-3">',
         'accordion w-50 ms-5' => 'accordion',
     ],
-    'jury/user_edit' => ['<th>User ID</th>' => '<th>账号编号</th>', '<th>Username</th>' => '<th>登录名</th>'],
-    'jury/team_edit' => ['<th>Team ID</th>' => '<th>参赛者编号</th>'],
-    'jury/problem_edit' => ['<th>Problem ID</th>' => '<th>题目编号</th>'],
-    'jury/contest_edit' => ['<th>Contest ID</th>' => '<th>比赛编号</th>'],
+    'jury/problem_edit' => [
+        $section('problem_edit', '        <hr>', '    {% endif %}') => <<<'TWIG'
+        <details class="xjury-import" {{ uploadForm.vars.submitted ? 'open' }}>
+            <summary>从题包更新本题</summary>
+            <p class="form-text">导入 ZIP 会更新本题。若当前比赛已使用本题，导入时将优先关联当前比赛。</p>
+            {% include 'xmu/partials/jury_problem_upload.html.twig' with {upload:uploadForm, editing:true} only %}
+        </details>
+
+TWIG,
+    ],
     'jury/jury_macros' => [
         // DataTables 会把隐藏列移出 DOM。切换回完整列后也要能提交。
         "$('[data-toggle]').on('change', function() {" => "$(document).on('change', '.xjury-switch input', function() {",
@@ -340,6 +349,36 @@ document.addEventListener('{{ app.request.attributes.get('_route') starts with '
             {% endif %}
 TWIG,
         "$(function() {\n            bindColor();" => "document.addEventListener('xmu:jury-content', function() {\n            bindColor();",
+        "$('select[multiple]').select2();" => <<<'TWIG'
+$('select[multiple]').select2();
+            {% if app.request.attributes.get('_route') starts with 'jury_' %}
+            $('.xjury-form select[multiple], #filter-card select[data-filter-field]').each(function () {
+                const label = this.labels[0];
+                if (!label) return;
+                label.id ||= this.id + '_label';
+                const picker = $(this).next('.select2');
+                picker.find('.select2-selection, .select2-search__field').attr('aria-labelledby', label.id);
+                if (!this.required) return;
+
+                // 原生多选框已隐藏，把必填提示和焦点交给可见的搜索框。
+                const search = picker.find('.select2-search__field').attr('aria-required', 'true');
+                const message = $('<div class="invalid-feedback">请至少选择一项。</div>')
+                    .attr('id', this.id + '_required').insertAfter(picker);
+                $(this).on('invalid', event => {
+                    event.preventDefault();
+                    message.addClass('d-block');
+                    search.attr({'aria-invalid':'true', 'aria-describedby':message.attr('id')});
+                    if (this === this.form.querySelector('input:invalid, select:invalid, textarea:invalid')) {
+                        search.trigger('focus');
+                    }
+                }).on('change', () => {
+                    if (!this.validity.valid) return;
+                    message.removeClass('d-block');
+                    search.removeAttr('aria-invalid aria-describedby');
+                });
+            });
+            {% endif %}
+TWIG,
         // 复选框不能嵌在详情链接里。其余列保留整行点击，键盘只需经过一次相同的链接。
         '{%- if item.link is defined %}<a' => <<<'TWIG'
 {%- set rowLink = row.link is defined and key != 'checkbox' and item.toggle_partial is not defined %}
@@ -445,14 +484,7 @@ TWIG,
         "{% endblock %}\n{% block extrafooter %}\n    {{ parent() }}\n    <script>\n        $(document).ready(function() {" =>
             "<script>\n        document.addEventListener('xmu:jury-content', function() {",
         '<h1>Import and export</h1>' => '<h1>导入与导出</h1>',
-        '{{ form(problem_form) }}' => <<<'TWIG'
-{{ form_start(problem_form) }}
-                {{ form_errors(problem_form) }}
-                {{ form_row(problem_form.contest, {label:'关联比赛', placeholder:'仅导入题库'}) }}
-                {{ form_row(problem_form.archive, {label:'题包文件'}) }}
-                {{ form_row(problem_form.upload, {label:'导入题包'}) }}
-                {{ form_end(problem_form) }}
-TWIG,
+        '{{ form(problem_form) }}' => "{% include 'xmu/partials/jury_problem_upload.html.twig' with {upload:problem_form, editing:false} only %}",
         '<h2 id="problemarchive">Problems</h2>' => '<h2 id="problemarchive">导入题包</h2>',
         '<h3>Import archive</h3>' => '<p>上传 ZIP 题包。只入库时无需选择比赛。</p>',
         '<h2 id="contests">Contests</h2>' => '<h2 id="contests">比赛</h2>',
@@ -509,13 +541,7 @@ TWIG,
 TWIG,
         'The following languages are currently not allowed to be judged:' => '以下语言已暂停评测',
         'The following problems are currently not allowed to be judged:' => '以下题目已暂停评测',
-        $section('submissions', "$('input[name=viewtype]')", "            $('#submissions_filter_clear')") => <<<'TWIG'
-$('#filter-card select[data-filter-field]').each(function () {
-                $(this).next('.select2').find('.select2-selection, .select2-search__field')
-                    .attr('aria-labelledby', this.id + '_label');
-            });
-
-TWIG,
+        $section('submissions', "$('input[name=viewtype]')", "            $('#submissions_filter_clear')") => '',
     ],
     'jury/rejudgings' => ['No rejudgings defined' => '还没有重判记录', "'Add new rejudging'" => "'发起重判'"],
     'jury/check_judgings' => [
@@ -658,7 +684,10 @@ TWIG,
         'restricted to {{ restrictionText }}' => '仅显示 {{ restrictionText }}',
         '>show all</a>' => '>查看全部</a>',
     ],
-    'jury/team' => ["'Send message', 'secondary'" => "'发送消息', 'secondary'"],
+    'jury/team' => [
+        "'Send message', 'secondary'" => "'发送消息', 'secondary'",
+        '<i class="fas fa-user-plus"></i> add user' => '<i class="fas fa-user-plus" aria-hidden="true"></i> 添加账号',
+    ],
 ];
 
 $recordLabels = [
@@ -864,6 +893,21 @@ $pages['jury/rejudging'] = [
 foreach (['print', 'print_result'] as $view) {
     $pages["jury/$view"]['<h1 class="text-center">Print source</h1>'] = '<h1>打印源代码</h1>';
 }
+// 标题已经显示编号，登录名和测试数据入口分别放在对应的表单里。
+foreach (['contest', 'team', 'user', 'problem'] as $kind) {
+    $view = $kind . '_edit';
+    $pages["jury/$view"][$section($view, '    <div class="row">', "    {% include 'jury/partials/{$kind}_form.html.twig' %}")] = '';
+}
+foreach (['problem_add', 'problem_edit'] as $view) {
+    $pages["jury/$view"]['{% block content %}'] = <<<'TWIG'
+{% block extrahead %}
+    {{ parent() }}
+    {{ macros.select2_extrahead() }}
+{% endblock %}
+
+{% block content %}
+TWIG;
+}
 // 更换字段布局，保留上游选题原型、动态增删控件、颜色选择和账号联动脚本。
 foreach (['contest' => '<table class="table table-sm table-striped">', 'team' => '<script>'] as $kind => $marker) {
     $view = "jury/partials/{$kind}_form";
@@ -879,6 +923,8 @@ foreach (['partials/team_form', 'partials/contest_form', 'partials/language_form
 }
 $pages['jury/config']["{% endblock %}\n\n{% block extrafooter %}\n    <script>"] = '<script>';
 $pages['jury/partials/contest_form'] += [
+    'data-delete class="btn btn-danger"' =>
+        'data-delete class="btn btn-outline-danger" title="移出本场比赛" aria-label="移出本场比赛"',
     '</table>' . "\n\n" . '<script type="text/html" data-prototype>' =>
         '</table></div></section>' . "\n" . '<script type="text/html" data-prototype>',
     <<<'TWIG'
@@ -895,6 +941,10 @@ TWIG => '',
 ];
 foreach (['problem'=>'题目', 'shortname'=>'题号', 'points'=>'分值', 'allowSubmit'=>'提交', 'allowJudge'=>'评测', 'color'=>'颜色', 'lazyEvalResults'=>'提前停止评测'] as $key => $label) {
     $pages['jury/partials/contest_form']["{{ form.problems.vars.prototype.$key.vars.label }}"] = $label;
+    foreach (["problem.$key", "form.problems.vars.prototype.$key"] as $field) {
+        $pages['jury/partials/contest_form']["{{ form_widget($field) }}"] =
+            "{{ form_widget($field, {attr:$field.vars.attr|merge({'aria-label':'$label'})}) }}";
+    }
 }
 // 只替换指定整页模板中的单行 title 块。弹窗的同名块是可见的对话框标题。
 foreach ($tabTitles as $view => $caption) {

@@ -284,6 +284,9 @@ def check(page, root, username, password):
     page.locator('[data-add]').click()
     row = page.locator('[data-collection-holder] tr')
     assert row.count() == 1
+    assert row.locator('[data-delete]').get_attribute('aria-label') == '移出本场比赛'
+    assert row.locator('select[aria-label="提交"] option').all_inner_texts() == ['是', '否']
+    assert row.locator('select[aria-label="提前停止评测"] option').first.inner_text() == '默认'
     # 题目和开关应保持可读，超出宽度时仅让表格滚动。
     for width in [320, 390, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 480})
@@ -312,6 +315,31 @@ def check(page, root, username, password):
         visit(path)
         centered(page.locator('.xjury-page form').first)
 
+    visit('/problems/add')
+    page.set_viewport_size({'width': 320, 'height': 568})
+    languages = page.locator('#problem_languages')
+    assert languages.evaluate('''el => {
+        el.add(new Option('长语言名称'.repeat(12), 'preview', true, true));
+        $(el).trigger('change');
+        const picker = el.nextElementSibling;
+        const item = picker.querySelector('.select2-selection__choice');
+        const search = picker.querySelector('.select2-search__field');
+        return item.scrollWidth <= item.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth
+            && search.getAttribute('aria-labelledby') === el.labels[0].id;
+    }''')
+    # 仅调用浏览器校验，收起的必填字段应能定位和修正。
+    page.locator('#problem_name').fill('测试题')
+    page.locator('#problem_timelimit').fill('1')
+    types = page.locator('#problem_types')
+    page.locator('.xjury-form details > summary').press('Enter')
+    types.select_option([])
+    page.locator('.xjury-form details').evaluate('d => d.open = false')
+    assert not types.evaluate('el => el.form.reportValidity()')
+    assert page.locator('.xjury-form details[open] .select2-search__field:focus[aria-invalid=true]').count() == 1
+    assert page.locator('#problem_types_required').is_visible()
+    types.select_option(index=0)
+    assert page.locator('#problem_types_required').is_hidden()
+    assert types.evaluate('el => el.validity.valid')
     page.set_viewport_size({'width': 768, 'height': 1024})
     visit('/scoreboard')
     # 模拟定时刷新替换宽榜单，不能把评委带回左上角。

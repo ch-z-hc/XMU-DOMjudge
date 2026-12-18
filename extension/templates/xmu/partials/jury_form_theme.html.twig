@@ -11,6 +11,22 @@
   {{ parent() }}
 {% endblock %}
 
+{% block choice_widget_options %}
+  {% set labels = {
+    allowSubmit: {Yes:'是', No:'否'},
+    allowJudge: {Yes:'是', No:'否'},
+    lazyEvalResults: {Default:'默认', Yes:'是', No:'否', 'On demand':'按需'},
+    types: {'pass-fail':'通过或未通过', interactive:'交互', multipass:'多轮评测', scoring:'计分', 'submit-answer':'提交答案'}
+  }[name]|default({}) %}
+  {% if labels %}
+    {% for choice in options %}
+      <option value="{{ choice.value }}"{{ choice is selectedchoice(value) ? ' selected' }}>{{ labels[choice.label]|default(choice.label) }}</option>
+    {% endfor %}
+  {% else %}
+    {{ parent() }}
+  {% endif %}
+{% endblock %}
+
 {% block _team_addUserForTeam_widget %}
   {% set labels = {'dont-add-user':'暂不绑定', 'create-new-user':'创建新账号', 'add-existing-user':'绑定已有账号'} %}
   {% set attr = attr|merge({class: 'form-select'}) %}

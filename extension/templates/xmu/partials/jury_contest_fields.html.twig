@@ -42,10 +42,10 @@
   </div>
   <div data-medals-field>
     <div class="row row-cols-1 row-cols-md-2">
-      {{ form_row(form.medalCategories, {label:'授奖组别'}) }}
-      {{ form_row(form.goldMedals, {label:'金牌数'}) }}
-      {{ form_row(form.silverMedals, {label:'银牌数'}) }}
-      {{ form_row(form.bronzeMedals, {label:'铜牌数'}) }}
+      {{ form_row(form.medalCategories, {label:'授奖组别', help:''}) }}
+      {{ form_row(form.goldMedals, {label:'金牌数', help:''}) }}
+      {{ form_row(form.silverMedals, {label:'银牌数', help:''}) }}
+      {{ form_row(form.bronzeMedals, {label:'铜牌数', help:'确认成绩时还会加上额外铜牌数。'}) }}
     </div>
   </div>
   <div class="row row-cols-1 row-cols-md-2">

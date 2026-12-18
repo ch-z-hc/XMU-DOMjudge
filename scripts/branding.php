@@ -446,7 +446,7 @@ foreach ($changes as $view => $replacements) {
     $source = file_get_contents("templates/$file");
     foreach ($replacements as $from => $to) {
         $expected = match ($from) {
-            '<div class="form-floating">', '<div class="col">', '<th>Compare script</th>' => 2,
+            'data-delete class="btn btn-danger"', '<div class="form-floating">', '<div class="col">', '<th>Compare script</th>' => 2,
             ' title="rank"', ' title="{{ score.team.effectiveName }}"' => 2,
             '>rank</th>' => 2,
             '>score</th>' => 3,
