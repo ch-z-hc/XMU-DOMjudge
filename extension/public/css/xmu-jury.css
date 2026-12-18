@@ -558,8 +558,15 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 }
 .xjury-page .btn-group { flex-wrap: wrap; }
 .xjury-statusbar { justify-content: space-between; margin-bottom: 1rem; }
-.xjury-statusbar .xjury-views { flex-wrap: nowrap; }
-.xjury-statusbar .xjury-views a { white-space: nowrap; }
+.xjury-statusbar .xjury-views a { flex: auto; text-decoration: none; }
+.xjury-statusbar .d-flex a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45em;
+    min-height: 2.55rem;
+}
+.xjury-statusbar #filter-toggle { min-height: 2.55rem; border-radius: .45rem; }
 .xjury-statusbar :is(.xjury-views a, #filter-toggle):focus-visible {
     outline: 2px solid var(--jury-blue);
     outline-offset: 2px;
@@ -570,6 +577,46 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-content .xjury-empty { color: var(--jury-muted); margin: 1rem 0; }
 .xjury-page #filter-card .form-label { margin-bottom: .3rem; }
 .xjury-page #filter-card .select2-container { width: 100% !important; }
+.xjury-page #filter-card .select2-selection--multiple {
+    position: relative;
+    border-radius: .45rem;
+    border-color: #cfd9e2;
+    padding-inline-start: .55rem;
+}
+/* 空字段保留下拉箭头，选中后把空间留给已选项和下一行搜索框。 */
+.xjury-page #filter-card .select2-selection--multiple:not(:has(.select2-selection__choice)) {
+    padding-inline-end: 2em;
+    &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: .85em;
+        width: .5em;
+        height: .5em;
+        border: solid #65798c;
+        border-width: 0 1.6px 1.6px 0;
+        transform: translateY(-70%) rotate(45deg);
+        pointer-events: none;
+    }
+    &[aria-expanded="true"]::after { transform: translateY(-30%) rotate(225deg); }
+}
+.xjury-page #filter-card .select2-selection__choice {
+    padding: .14rem .4rem .14rem .1rem;
+    margin: 0 .25rem .25rem 0;
+    border-color: #bfd6ea;
+    background: #f0f7ff;
+    color: #25557f;
+    font-size: .93rem;
+    line-height: 1.35;
+}
+.xjury-page #filter-card .select2-selection__choice__remove {
+    flex: none;
+    width: 1.5rem;
+    height: 1.55rem;
+    margin-right: .1rem;
+    padding: 0;
+    background-size: .7rem;
+}
 /* Select2 在收起的筛选区中初始化时，会把搜索框宽度设为 0。 */
 .xjury-page #filter-card .select2-search__field:placeholder-shown { min-width: 4em; }
 .xjury-page :is(.xjury-form, #filter-card) .select2-selection__choice { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -581,9 +628,15 @@ body:has(.xjury-shell) .select2-dropdown .select2-results > .select2-results__op
     scrollbar-color: #bdcbd8 transparent;
 }
 body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+    .xjury-statusbar #filter-toggle, .xjury-statusbar .d-flex a.btn { min-height: 44px; }
+    .xjury-page #filter-card .select2-selection--multiple { padding-block: .65rem; }
+}
 @media (max-width: 575.98px) {
     .xjury-statusbar .xjury-views { flex: 1; }
-    .xjury-statusbar .xjury-views a.btn { padding: .65em .45em; }
+    .xjury-statusbar .xjury-views a { padding-inline: .35rem; }
+    .xjury-statusbar .d-flex, .xjury-statusbar .d-flex a { flex: auto; }
+    .xjury-page #filter-card button { padding-block: .75em; }
     .xjury-statusbar #filter-toggle { padding: .65em .6em; }
     .xjury-page .button-row > .btn { padding-inline: .75em; }
 }

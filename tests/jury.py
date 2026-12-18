@@ -106,10 +106,23 @@ def check_views(page, visit):
         panel.wait_for()
         assert panel.locator('label').all_inner_texts() == ['题目', '编程语言', '参赛分组', '学校与机构', '选手或队伍', '评测结果']
         assert panel.locator('button').all_inner_texts() == ['应用筛选', '清空筛选']
+        assert panel.locator('label').evaluate_all("""labels =>
+            new Set(labels.map(label => label.getBoundingClientRect().top)).size === 3""")
         assert panel.locator('label').evaluate_all("""labels => labels.every(label => {
             const search = label.control.nextElementSibling.querySelector('.select2-search__field');
             return label.id && search?.getAttribute('aria-labelledby') === label.id && search.offsetWidth > 0;
         })""")
+        # 只在浏览器中选择和清除，不提交筛选表单。
+        languages = panel.locator('select[name*="language_id"]')
+        if languages.locator('option').count() >= 2:
+            original = languages.evaluate('el => Array.from(el.selectedOptions, option => option.value)')
+            languages.select_option(index=[0, 1])
+            field = panel.locator('select[name*="language_id"] + .select2')
+            assert field.locator('.select2-selection__choice').count() == 2
+            field.locator('.select2-selection__choice__remove').first.click()
+            page.keyboard.press('Escape')
+            assert field.locator('.select2-selection__choice').count() == 1
+            languages.select_option(value=original)
         toggle.press('Space')
         page.locator('#filter-card').wait_for(state='hidden')
     page.set_viewport_size({'width': 1920, 'height': 1080})

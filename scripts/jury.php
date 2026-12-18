@@ -477,9 +477,9 @@ TWIG,
         // 视图切换使用普通链接，避免方向键触发整页刷新。
         $section('submissions', '<div class="btn-group btn-group-sm mb-3"', '    {% if disabledLangs %}') => <<<'TWIG'
 <div class="xjury-statusbar">
-        <nav class="btn-group btn-group-sm xjury-views" aria-label="提交状态">
+        <nav class="xmu-segmented xjury-views" aria-label="提交状态">
             {% for idx, type in viewTypes %}
-                <a href="{{ path('jury_submissions', {view: type}) }}" class="btn btn-secondary{{ idx == view ? ' active' }}"
+                <a href="{{ path('jury_submissions', {view: type}) }}"
                    {% if idx == view %}aria-current="page"{% endif %}>
                     {{ {all:'全部', unverified:'待核验', unjudged:'待评测', judging:'评测中'}[type]|default(type) }}
                 </a>
@@ -493,7 +493,7 @@ TWIG,
     <div id="filter-card" class="collapse{{ hasFilters ? ' show' }}">
         <div class="card mb-3">
             <div class="card-body">
-                {{ form_start(form, {attr: {class: 'row row-cols-1 row-cols-md-2 row-cols-lg-3'}}) }}
+                {{ form_start(form, {attr: {class: 'row row-cols-2 row-cols-lg-3 gx-2 gx-md-3'}}) }}
                 {% for key, label in {
                     problem_id:'题目', language_id:'编程语言', category_id:'参赛分组',
                     affiliation_id:'学校与机构', team_id:'选手或队伍', result:'评测结果'
@@ -552,11 +552,11 @@ TWIG,
         $section('clarifications', '<div class="float-end">', "    {%- endif %}\n\n    <script>") => <<<'TWIG'
 {% set currentFilter = currentFilter in ['new', 'handled', 'general'] ? currentFilter : null %}
         <div class="xjury-statusbar">
-            <nav class="btn-group btn-group-sm xjury-views" aria-label="答疑状态">
+            <nav class="xmu-segmented xjury-views" aria-label="答疑状态">
                 {% for type, label in {all:'全部', new:'待回复', handled:'已处理', general:'公告'} %}
                     {% set active = type == currentFilter|default('all') %}
                     <a href="{{ path('jury_clarifications', {filter: type, queue: currentQueue}) }}"
-                       class="btn btn-secondary{{ active ? ' active' }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+                       {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
             </nav>
             <div class="d-flex gap-2">
