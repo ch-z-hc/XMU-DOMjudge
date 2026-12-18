@@ -13,57 +13,108 @@
         });
     });
 
-    // LOJ 风格出题表单：支持「分栏编写（题目描述/输入格式/输出格式/数据范围与提示）」与「整篇 Markdown」切换，提交时自动拼装为 statement。
-    document.addEventListener('click', event => {
-        const modeBtn = event.target.closest('[data-loj-stmt-mode]');
-        if (!modeBtn) return;
-        const form = modeBtn.closest('form');
-        const mode = modeBtn.dataset.lojStmtMode;
-        if (!form) return;
-        form.dataset.stmtMode = mode;
-        form.querySelectorAll('[data-loj-stmt-mode]').forEach(btn => {
-            btn.classList.toggle('active', btn === modeBtn);
-            btn.classList.toggle('is-active', btn === modeBtn);
-            btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
-        });
-        const splitBox = form.querySelector('[data-loj-stmt-split]');
-        const rawBox = form.querySelector('[data-loj-stmt-raw]');
-        const rawField = form.querySelector('textarea[name="statement"]');
-        if (splitBox && rawBox && rawField) {
-            const isRaw = mode === 'raw';
-            if (isRaw && !rawField.value.trim()) {
-                rawField.value = composeLojStatement(form);
+    function setupAuthor(root) {
+        const tabs = [...root.querySelectorAll('[data-xmu-panel-tab]')];
+        const form = root.querySelector('form[data-loj-problem-form]');
+        const split = form.querySelector('[data-loj-stmt-split]');
+        const raw = form.querySelector('textarea[name="statement"]');
+        const fields = [...split.querySelectorAll('[data-loj-part]')];
+        const headings = {input: '输入格式', output: '输出格式', hint: '数据范围与提示'};
+        const compose = () => fields.map(field => {
+            const text = field.value;
+            const heading = headings[field.dataset.lojPart];
+            return text && heading ? '## ' + heading + '\n\n' + text : text;
+        }).filter(Boolean).join('\n\n');
+
+        // 仅拆分能无损还原的标准小节。其他 Markdown 原样放入描述，避免丢失或调换段落。
+        function distribute(text) {
+            const sections = text.split(/\n\n## (输入格式|输出格式|数据范围与提示)\n\n/);
+            const contents = new Map([['description', sections[0]]]);
+            for (let i = 1; i < sections.length; i += 2) {
+                contents.set(sections[i], sections[i + 1]);
             }
-            splitBox.hidden = isRaw;
-            rawBox.hidden = !isRaw;
-            rawField.required = isRaw;
-            const desc = splitBox.querySelector('[data-loj-part="description"]');
-            if (desc) desc.required = !isRaw;
+            fields.forEach(field => {
+                const key = field.dataset.lojPart;
+                field.value = contents.get(headings[key] || key) || '';
+            });
+            if (compose() !== text || sections.some(s => /^ {0,3}(?:\x60{3}|~{3})/m.test(s))) {
+                fields.forEach((field, i) => { field.value = i ? '' : text; });
+            }
         }
-    });
 
-    function composeLojStatement(form) {
-        const get = key => (form.querySelector(`[data-loj-part="${key}"]`)?.value || '').trim();
-        const sections = [];
-        const desc = get('description');
-        const inp = get('input');
-        const out = get('output');
-        const hint = get('hint');
-        if (desc) sections.push(desc);
-        if (inp) sections.push(`## 输入格式\n\n${inp}`);
-        if (out) sections.push(`## 输出格式\n\n${out}`);
-        if (hint) sections.push(`## 数据范围与提示\n\n${hint}`);
-        return sections.join('\n\n');
+        let invalidField;
+        function clearError() {
+            invalidField?.setCustomValidity('');
+            invalidField = null;
+        }
+        form.addEventListener('input', clearError);
+        form.addEventListener('change', clearError);
+        const modes = form.querySelectorAll('[data-loj-stmt-mode]');
+        modes.forEach(button => button.addEventListener('click', () => {
+            const mode = button.dataset.lojStmtMode;
+            if (form.dataset.stmtMode === mode) return;
+            clearError();
+            const isRaw = mode === 'raw';
+            if (isRaw) raw.value = compose();
+            else if (raw.value !== compose()) distribute(raw.value);
+            form.dataset.stmtMode = mode;
+            modes.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+            split.hidden = isRaw;
+            form.querySelector('[data-loj-stmt-raw]').hidden = !isRaw;
+            raw.required = isRaw;
+            fields[0].required = !isRaw;
+        }));
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(btn => {
+                    const active = btn === tab;
+                    btn.tabIndex = active ? 0 : -1;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', String(active));
+                    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+                    panel.hidden = !active;
+                    panel.classList.toggle('active', active);
+                });
+            });
+            tab.addEventListener('keydown', event => {
+                const dest = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1}[event.key];
+                if (dest === undefined) return;
+                event.preventDefault();
+                const next = tabs[(dest + tabs.length) % tabs.length];
+                next.click();
+                next.focus();
+            });
+        });
+
+        // 缺少测试点时保留整份表单。只有输入或只有输出的测试点也合法。
+        const dataFile = form.querySelector('#xmu-p-testdata');
+        form.addEventListener('submit', event => {
+            const editingRaw = form.dataset.stmtMode === 'raw';
+            if (!editingRaw) raw.value = compose();
+            const cases = [...form.querySelectorAll('[data-xmu-case-row] textarea')];
+            const title = form.elements.namedItem('name');
+            function invalid(field, message) {
+                event.preventDefault();
+                invalidField = field;
+                field.setCustomValidity(message);
+                field.reportValidity();
+            }
+            if (!title.value.trim() || /[<>]/.test(title.value)) {
+                invalid(title, '请填写题目名称，不能包含尖括号。');
+            } else if (!raw.value.trim() || new Blob([raw.value]).size > 2 * 1024 * 1024) {
+                invalid(editingRaw ? raw : fields[0], '请填写题面正文，最大 2 MB。');
+            } else if (!dataFile.files.length && !cases.some(field => field.value.trim())) {
+                invalid(cases[0], '请填写至少一组测试数据，或上传测试数据 ZIP。');
+            }
+        });
+        root.querySelectorAll('input[type=file]').forEach(input => {
+            input.addEventListener('change', () => {
+                input.setCustomValidity(input.files[0]?.size > 8 * 1024 * 1024 ? '请选择不超过 8 MB 的 ZIP 文件。' : '');
+                if (!input.validity.valid && input.files.length) input.reportValidity();
+            });
+        });
     }
-
-    document.addEventListener('submit', event => {
-        const form = event.target.closest('form[data-loj-problem-form]');
-        if (!form || form.dataset.stmtMode === 'raw') return;
-        const rawField = form.querySelector('textarea[name="statement"]');
-        if (rawField) {
-            rawField.value = composeLojStatement(form);
-        }
-    });
 
     document.addEventListener('xmu:jury-content', () => {
         document.querySelectorAll('.xjury-cases form').forEach(setupTestcases);
@@ -138,29 +189,11 @@
         });
     }
 
-    // 比赛管理页「在线出题 / 导入题包」面板切换。
-    document.addEventListener('click', event => {
-        const tabBtn = event.target.closest('[data-xmu-panel-tab]');
-        if (!tabBtn) return;
-        const root = tabBtn.closest('[data-xmu-tabs-root]');
-        if (!root) return;
-        const target = tabBtn.dataset.xmuPanelTab;
-        root.querySelectorAll('[data-xmu-panel-tab]').forEach(btn => {
-            const active = btn === tabBtn;
-            btn.classList.toggle('active', active);
-            btn.classList.toggle('is-active', active);
-            btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        root.querySelectorAll('[data-xmu-panel]').forEach(panel => {
-            panel.hidden = panel.dataset.xmuPanel !== target;
-            panel.classList.toggle('active', !panel.hidden);
-        });
-    });
-
     // 在线出题：动态增删测试点行，并同步 Sample 复选框下标。
     const reindexCases = list => {
         const rows = [...list.querySelectorAll('[data-xmu-case-row]')];
         rows.forEach((row, idx) => {
+            row.setAttribute('aria-label', '测试点 #' + (idx + 1));
             const label = row.querySelector('.xmu-case-index');
             if (label) label.textContent = `#${idx + 1}`;
             const cb = row.querySelector('input[name="case_sample[]"]');
@@ -170,7 +203,8 @@
                 cb.nextElementSibling.htmlFor = cb.id;
             }
             const del = row.querySelector('[data-xmu-remove-case]');
-            if (del) del.hidden = rows.length <= 1;
+            del.hidden = rows.length <= 1;
+            del.setAttribute('aria-label', '删除测试点 #' + (idx + 1));
         });
     };
 
@@ -196,8 +230,10 @@
             const list = row?.closest('[data-xmu-cases-list]');
             if (!row || !list) return;
             if (list.querySelectorAll('[data-xmu-case-row]').length > 1) {
+                const next = row.nextElementSibling || row.previousElementSibling;
                 row.remove();
                 reindexCases(list);
+                next.querySelector('textarea').focus();
             }
         }
     });
@@ -306,6 +342,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-xmu-tabs-root]').forEach(setupAuthor);
         document.querySelectorAll('details.xmu-action-menu').forEach(setupActionMenu);
         document.querySelectorAll(
             '.ui.main :is(#xmu-file-panel, .ui.form .field, .xjury-form, .xjury-import, .xjury-transfer, form[name=problem_attachment]) ' +

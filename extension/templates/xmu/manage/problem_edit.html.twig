@@ -6,40 +6,19 @@
     <form class="ui form" method="post" action="{{ path('xmu_manage_problem_edit', {id:contest.cid, pid:problem.probid}) }}" enctype="multipart/form-data">
       <input type="hidden" name="_token" value="{{ csrf_token('contest-edit-' ~ contest.cid ~ '-' ~ problem.probid) }}">
 
-      <div class="ui top attached tabular menu">
-        <a class="item active">编辑</a>
+      <div class="ui top attached tabular menu xmu-author-tabs">
+        <span class="item active" aria-current="page">编辑</span>
         <a class="item" href="{{ path('xmu_manage_preview', {id:contest.cid, pid:problem.probid}) }}">预览</a>
         <div class="right menu">
-          <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon"></i> 返回题目列表</a>
+          <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon" aria-hidden="true"></i>返回<span>题目列表</span></a>
         </div>
       </div>
 
       <div class="ui bottom attached tab segment active">
-        <div class="fields">
-          <div class="three wide field">
-            <label for="ep-id">题号</label>
-            <input id="ep-id" name="shortname" type="text" value="{{ entry.shortname }}" maxlength="16" pattern="[A-Za-z0-9_-]{1,16}" required>
-          </div>
-          <div class="eleven wide field">
-            <label for="ep-name">题目名称</label>
-            <input class="font-content" id="ep-name" name="name" type="text" value="{{ problem.name }}" maxlength="120" required>
-          </div>
-          <div class="two wide field">
-            <label for="ep-color">气球颜色</label>
-            <input id="ep-color" name="color" type="color" value="{{ entry.color|default('#3589dc') }}" style="height: 38px; padding: 4px;">
-          </div>
-        </div>
-
-        <div class="two fields" style="margin-top: 15px;">
-          <div class="field">
-            <label for="ep-tl">时间限制（s）</label>
-            <input id="ep-tl" name="timelimit" type="number" value="{{ problem.timelimit + 0 }}" min="0.01" max="60" step="any" required>
-          </div>
-          <div class="field">
-            <label for="ep-ml">内存限制（MB）</label>
-            <input id="ep-ml" name="memlimit" type="number" value="{{ memLimitMb }}" min="1" max="2048" step="1" required>
-          </div>
-        </div>
+        {% include 'xmu/partials/author_problem_fields.html.twig' with {
+          prefix:'ep', shortname:entry.shortname, name:problem.name, color:entry.color,
+          seconds:problem.timelimit + 0, memory:memLimitMb
+        } only %}
 
         <div class="field" style="margin-top: 15px;">
           <label for="ep-file">替换题面文件（当前：{{ rawType ? rawType|upper : '无' }}，支持 .pdf / .html / .txt）</label>
