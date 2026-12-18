@@ -1,0 +1,126 @@
+/* 积分榜组别和提交方式共用同一组选择按钮。 */
+.xmu-segmented {
+    display: inline-flex;
+    align-items: stretch;
+    padding: 3px;
+    border-radius: .5rem;
+    background: #edf1f5;
+}
+.xmu-segmented > :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(2.55rem - 6px);
+    padding: .3rem 1rem;
+    border: 0;
+    border-radius: .35rem;
+    font: 600 .96rem/1.25 var(--xmu-font);
+    color: #526071;
+    background: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.xmu-segmented > :is(a, button):hover { color: #1769aa; background: #ffffff99; }
+.xmu-segmented > :is([aria-current="page"], [aria-pressed="true"]) {
+    background: #1979bd;
+    color: #fff;
+    box-shadow: 0 1px 2px #14334d1a;
+}
+.xmu-segmented > :focus-visible { position: relative; outline: 2px solid #1769aa; outline-offset: 2px; }
+
+.ui.main .xmu-picker {
+    max-width: 100%;
+    min-height: 2.55rem;
+    padding: .4rem .75rem;
+    border: 1px solid #cfd9e2;
+    border-radius: .45rem;
+    background: #fff;
+    color: #243d55;
+    font: 500 .96rem/1.4 var(--xmu-font);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.ui.main .xmu-picker:hover { border-color: #85b7d9; }
+.ui.main .xmu-picker:focus-visible { border-color: #2185d0; outline: 2px solid #2185d033; }
+@media (max-width: 419.98px) {
+    .xmu-segmented > :is(a, button) { padding-inline: .7rem; font-size: .9rem; }
+}
+@media (pointer: coarse) {
+    .ui.main .xmu-picker { min-height: 44px; }
+    .xmu-segmented > :is(a, button) { min-height: 38px; }
+}
+
+/* 保留原生单选框的键盘导航、表单校验和触屏选择器。多选与 Select2 自行管理展开列表。 */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+    @media (pointer: fine) and (forced-colors: none) {
+        :is(.ui.main, .modal) select:not([multiple], [size]:not([size="0"], [size="1"]), [hidden], .select2-hidden-accessible, .search) {
+            &, &::picker(select) { appearance: base-select; }
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75em;
+            padding-inline-end: .85em;
+            min-inline-size: 0;
+            overflow-wrap: anywhere;
+            background-image: none;
+            cursor: pointer;
+            &:disabled { cursor: default; }
+            &:enabled:not(.is-invalid):hover { border-color: #85b7d9; }
+            &:enabled:not(.is-invalid):is(:open, :focus-visible) {
+                border-color: #79afd6;
+                outline: 2px solid #2185d033;
+                outline-offset: 0;
+            }
+            &::picker-icon {
+                content: "";
+                flex: none;
+                width: .5em;
+                height: .5em;
+                margin-inline: auto .1em;
+                border: solid #65798c;
+                border-width: 0 1.6px 1.6px 0;
+                transform: translateY(-.12em) rotate(45deg);
+            }
+            &:open::picker-icon {
+                border-color: #1769aa;
+                transform: translateY(.12em) rotate(225deg);
+            }
+            &::picker(select) {
+                max-block-size: min(20rem, 45dvh);
+                max-inline-size: calc(100dvw - 1rem);
+                position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+                margin-block: .32rem;
+                padding: .28rem;
+                border: 1px solid #d8e1ea;
+                border-radius: .58rem;
+                box-shadow: 0 4px 18px #20354d24, 0 1px 3px #20354d0d;
+                background: #fff;
+                color: #253749;
+                font: 400 .96rem/1.4 var(--xmu-font);
+                overflow: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: #b7c7d6 transparent;
+                scroll-padding-block: .28rem;
+            }
+            & option {
+                box-sizing: border-box;
+                min-height: 2.35rem;
+                gap: .85rem;
+                padding: .4rem .7rem;
+                border-radius: .34rem;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                cursor: pointer;
+            }
+            & option:enabled:hover { background: #f1f5f9; }
+            & option:checked { color: #1465a3; background: #e6f3ff; font-weight: 600; }
+            & option::checkmark { order: 1; margin-inline-start: auto; color: #1678c3; }
+            & option:focus-visible { outline: 2px solid #2185d0; outline-offset: -2px; }
+            & option:disabled { color: #758391; cursor: default; }
+        }
+        .xmu-submission-filters select[name="status"]::picker(select) {
+            min-inline-size: max(anchor-size(self-inline), min(16.5rem, 100dvw - 1rem));
+        }
+    }
+}

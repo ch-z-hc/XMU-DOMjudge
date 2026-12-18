@@ -200,8 +200,12 @@
 
         <div class="right menu xmu-account">
             {% if is_granted('IS_AUTHENTICATED_FULLY') %}
-                <div class="ui dropdown item" tabindex="0">
-                    <span class="xmu-account-name">{{ member ? member.effectiveName : app.user.username }}</span> <i class="dropdown icon"></i>
+                <details class="ui dropdown item xmu-action-menu">
+                    <summary>
+                        <span class="visually-hidden">账号菜单，</span>
+                        <span class="xmu-account-name">{{ member ? member.effectiveName : app.user.username }}</span>
+                        <i class="dropdown icon" aria-hidden="true"></i>
+                    </summary>
                     <div class="menu">
                         {% if member %}
                             <a class="item" href="{{ path('xmu_profile') }}" data-ajax-modal aria-haspopup="dialog"><i class="edit icon"></i>修改资料</a>
@@ -221,7 +225,7 @@
                         {% endif %}
                         <a class="item" href="{{ path('logout') }}"><i class="power icon"></i>注销</a>
                     </div>
-                </div>
+                </details>
             {% else %}
                 <div class="item">
                     <a class="ui button" href="{{ path('login', loginParams) }}">登录</a>

@@ -10,33 +10,27 @@
 {% set selectedContest = app.request.query.getInt('contest') %}
 <main class="ui main container xmu-rating">
   <div class="padding">
-    <div class="ui grid" style="margin-bottom: 10px;">
-      <div class="row">
-        <div class="sixteen wide column">
-          <div class="xmu-rating-nav">
-            <div class="ui mini buttons" aria-label="组别">
-              {% for mode in ['solo','team'] %}
-                <a class="ui{{ type == mode ? ' primary' : '' }} button" {% if type == mode %}aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ xmu_divisions['xmu-' ~ mode] }}</a>
-              {% endfor %}
-            </div>
-            {% if years|length > 1 %}
-              <form method="get">
-                {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
-                <select class="ui dropdown" name="year" aria-label="赛季" onchange="this.form.submit()">
-                  {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
-                </select>
-              </form>
-            {% else %}
-              <span class="ui label">{{ year }} 赛季</span>
-            {% endif %}
-          </div>
-        </div>
-      </div>
+    <div class="xmu-rating-nav">
+      <nav class="xmu-segmented" aria-label="积分榜组别">
+        {% for mode in ['solo','team'] %}
+          <a{% if type == mode %} aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ xmu_divisions['xmu-' ~ mode] }}</a>
+        {% endfor %}
+      </nav>
+      {% if years|length > 1 %}
+        <form method="get">
+          {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
+          <select class="xmu-picker" name="year" aria-label="赛季" onchange="this.form.submit()">
+            {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
+          </select>
+          <noscript><button type="submit" class="ui mini button">查看</button></noscript>
+        </form>
+      {% else %}
+        <span class="xmu-current-year">{{ year }}<span> 赛季</span></span>
+      {% endif %}
     </div>
-
-    <details class="xmu-rules" style="margin-bottom: 15px;">
-      <summary>查看 {{ year }} 赛季积分规则</summary>
-      <div class="ui segment font-content" style="margin-top: 8px;">
+    <details class="xmu-rules">
+      <summary>积分规则</summary>
+      <div class="ui segment font-content">
         <p>按开赛年份（北京时间）划分赛季。个人赛与团队赛分别排名，同分并列。</p>
         <p>取本赛季同组最近 8 场有效积分赛中最好的 6 场求平均。缺席记 0 分，不足 6 场时按实际场数计算。</p>
         <h4 class="ui header">单场积分</h4>
@@ -60,7 +54,7 @@
     {% if not ratings %}
       <div class="ui placeholder segment">
         <div class="ui icon header">
-          <i class="signal icon" style="margin-bottom: 20px;" aria-hidden="true"></i>
+          <i class="signal icon" aria-hidden="true"></i>
           本赛季还没有符合计分条件的{{ type == 'solo' ? '个人赛' : '团队赛' }}。
         </div>
       </div>
@@ -68,7 +62,7 @@
     <div class="table-responsive mt-3">
         <table class="table xmu-ranking align-middle text-end text-nowrap{{ stages|length > 1 ? ' xmu-multi' }}">
             {% if single %}
-                <caption class="caption-top small text-wrap"><a href="{{ path('xmu_after_view', {cid:stages[0].cid,tab:'board'}) }}">{{ stages[0].name }}</a> · {{ stages[0].date }}</caption>
+                <caption class="caption-top small text-wrap"><a href="{{ path('xmu_after_view', {cid:stages[0].cid,tab:'board'}) }}">{{ stages[0].name }}</a><time>{{ stages[0].date }}</time></caption>
             {% endif %}
             <thead>
                 <tr>
@@ -81,7 +75,7 @@
                     {% elseif stages %}
                         <th class="d-none d-lg-table-cell">参赛场次</th><th class="d-none d-lg-table-cell">单场最高分</th>
                         {% for stage in stages %}
-                            <th scope="col" class="d-none d-lg-table-cell"><a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}" aria-label="{{ stage.name }} · {{ stage.date }}">{{ stage.date }}</a></th>
+                            <th scope="col" class="d-none d-lg-table-cell"><a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}" aria-label="{{ stage.name }}，{{ stage.date }}">{{ stage.date }}</a></th>
                         {% endfor %}
                     {% endif %}
                 </tr>

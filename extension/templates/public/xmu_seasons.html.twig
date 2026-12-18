@@ -5,13 +5,16 @@
     {% include 'xmu/partials/loj_head.html.twig' %}
 {% endblock %}
 {# 图标只作装饰，奖项文字和原有的赛站链接保持可读。 #}
+{% macro emblem(award) %}
+  <svg class="season-emblem" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <use href="#season-{{ award == '打星' ? 'star' : 'medal' }}"/>
+  </svg>
+{% endmacro %}
 {% macro badge(award) %}
   {% if award %}
     <span class="season-badge">
       {% if award in ['金牌', '银牌', '铜牌', '打星'] %}
-        <svg class="season-emblem" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <use href="#season-{{ award == '打星' ? 'star' : 'medal' }}"/>
-        </svg>
+        {{ _self.emblem(award) }}
       {% endif %}
       {{- award -}}
     </span>
@@ -34,20 +37,28 @@
       </symbol>
     </svg>
     <div class="season-header">
+      <h1 id="season-title"><span class="season-school">厦门大学</span> ICPC / CCPC 赛季成绩</h1>
       <form method="get" action="{{ path('xmu_seasons') }}">
-        <select class="ui dropdown" name="year" aria-label="选择赛季" onchange="this.form.submit()">
+        <select class="season-picker xmu-picker" name="year" aria-label="选择赛季" onchange="this.form.submit()">
           {% for y in years %}
-            <option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}–{{ (y + 1)|slice(-2) }} 赛季</option>
+            <option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}–{{ (y + 1)|slice(-2) }}</option>
           {% endfor %}
         </select>
         <noscript><button type="submit" class="ui mini button">查看</button></noscript>
       </form>
-      <h1 id="season-title">厦门大学 ICPC / CCPC 赛季成绩</h1>
       <div class="season-totals">
-        <span>{{ events|length }} 站 · {{ teamCount }} 队次</span>
-        {% for medal in ['金牌', '银牌', '铜牌'] %}
-          {% if awards[medal] is defined %}<span data-award="{{ medal }}">{{ medal }} {{ awards[medal] }}</span>{% endif %}
-        {% endfor %}
+        <span><b>{{ events|length }}</b> 站</span>
+        <span><b>{{ teamCount }}</b> 队次</span>
+        {% set medals = ['金牌', '银牌', '铜牌']|filter(medal => awards[medal] is defined) %}
+        {% if medals %}
+          <div class="season-medals">
+            {% for medal in medals %}
+              <span data-award="{{ medal }}" title="{{ medal }} {{ awards[medal] }}">
+                {{ _self.emblem(medal) }}<span class="medal-name">{{ medal }}</span><b>{{ awards[medal] }}</b>
+              </span>
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
     </div>
     <div class="season-scroll" role="region" aria-labelledby="season-title" tabindex="0">

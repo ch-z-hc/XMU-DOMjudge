@@ -168,14 +168,82 @@
         });
     });
 
+    // 展开菜单仍使用原生 Tab 顺序。横屏或页面滚动后，避开固定导航再决定展开方向。
+    function setupActionMenu(root) {
+        const trigger = root.querySelector('summary');
+        const panel = root.querySelector('.menu');
+        const header = document.getElementById('menuDefault');
+        const position = () => {
+            const rect = root.getBoundingClientRect();
+            const top = header && !header.contains(root) ? header.getBoundingClientRect().bottom : 0;
+            if (rect.bottom <= top || rect.top >= innerHeight) {
+                root.open = false;
+                return;
+            }
+            const above = rect.top - top;
+            const below = innerHeight - rect.bottom;
+            const upward = above > below && below < panel.scrollHeight + 8;
+            root.classList.toggle('upward', upward);
+            panel.style.setProperty('--menu-space', Math.max(0, (upward ? above : below) - 8) + 'px');
+        };
+        const close = () => {
+            root.open = false;
+            trigger.focus({preventScroll: true});
+        };
+        const closeOutside = event => {
+            if (!root.contains(event.target)) root.open = false;
+        };
+
+        let listeners;
+        root.addEventListener('toggle', () => {
+            listeners?.abort();
+            if (!root.open) return;
+            if (!panel.contains(document.activeElement)) panel.scrollTop = 0;
+            position();
+            listeners = new AbortController();
+            const {signal} = listeners;
+            document.addEventListener('click', closeOutside, {capture: true, signal});
+            document.addEventListener('focusin', closeOutside, {signal});
+            window.addEventListener('resize', position, {signal});
+            window.addEventListener('scroll', position, {passive: true, signal});
+            document.body.addEventListener('scroll', position, {passive: true, signal});
+        });
+        panel.addEventListener('click', event => {
+            if (event.target.closest('.item')) close();
+        });
+        root.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && root.open) {
+                event.preventDefault();
+                close();
+                return;
+            }
+            if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+            event.preventDefault();
+            if (!root.open) {
+                root.open = true;
+                position();
+            }
+            const items = [...panel.querySelectorAll('a[href], button:enabled')].filter(el => el.offsetHeight);
+            const index = items.indexOf(document.activeElement);
+            const next = event.key === 'ArrowDown' ? items[index + 1] || items[0] : items[index - 1] || items.at(-1);
+            next?.focus();
+        });
+    }
+
+    // 「修改资料」通过 AJAX 打开，关闭后把焦点交回账号菜单。
+    document.addEventListener('show.bs.modal', event => {
+        const trigger = document.activeElement?.closest('.xmu-action-menu > summary');
+        if (trigger) event.target.addEventListener('hidden.bs.modal', () => trigger.focus(), {once: true});
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('details.xmu-action-menu').forEach(setupActionMenu);
         // 初始化 YbtOJ 原版 Semantic UI 下拉组件（恢复被 Bootstrap 5 在 DOMContentLoaded 覆盖的 $.fn.dropdown）。
         if (window.jQuery && typeof window.__suiDropdown === 'function') {
             window.jQuery.fn.dropdown = window.__suiDropdown;
             window.jQuery('#search_problems').dropdown({ fullTextSearch: true });
             if (window.initProblemOrder) document.querySelectorAll('#search_problems').forEach(initProblemOrder);
-            window.jQuery('.xmu-account .ui.dropdown, .xmu-new-problem .ui.dropdown, .xjury-shell .ui.dropdown').dropdown({action: 'hide'});
-            window.jQuery('#select_category').dropdown();
+            window.jQuery('.xjury-shell .ui.dropdown:not(.xmu-action-menu)').dropdown({action: 'hide'});
             window.jQuery('#add_problem_dropdown').dropdown();
         }
 

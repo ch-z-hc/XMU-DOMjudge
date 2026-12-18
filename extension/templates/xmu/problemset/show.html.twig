@@ -11,7 +11,7 @@
         width: 0px;
         background: transparent;
       }
-      #languages-menu .item::after, #testcase-menu .item::after {
+      #testcase-menu .item::after {
         display: none;
       }
     </style>
@@ -121,62 +121,41 @@
       <div class="row">
         <div class="column">
           <form action="{{ path('xmu_problemset_submit', {pid: problem.probid}) }}" method="post" id="submit_code" enctype="multipart/form-data"
-                data-pid="{{ problem.probid }}" data-limit="{{ xmu_source_limit() }}" data-lib="{{ asset('js/loj/')|split('?')|first }}"
+                data-limit="{{ xmu_source_limit() }}" data-lib="{{ asset('js/loj/')|split('?')|first }}"
                 data-basic-languages="{{ asset('js/monaco/vs/basic-languages') }}"
                 data-loader="{{ asset('js/loj/monaco-editor/0.16.2/min/vs/loader.js') }}"
                 data-editor="{{ asset('js/loj/self/monaco-editor.js') }}">
             {% include 'xmu/partials/judge_notice.html.twig' %}
             <input type="hidden" name="_token" value="{{ csrf_token('problemset-submit-' ~ problem.probid) }}">
-            <input name="language" type="hidden" id="xmu-submit-lang" value="{{ defaultLang }}">
+            {% set labels = xmu_language_labels() %}
             <div class="xmu-submit-method">
-              <div class="ui small buttons" role="group" aria-label="选择提交方式">
-                <button type="button" class="ui active button" data-source="code" aria-pressed="true">在线编辑</button>
-                <button type="button" class="ui button" data-source="file" aria-pressed="false">上传文件</button>
+              <div class="xmu-segmented" role="group" aria-label="选择提交方式">
+                <button type="button" data-source="code" aria-pressed="true">在线编辑</button>
+                <button type="button" data-source="file" aria-pressed="false">上传文件</button>
               </div>
-              <span>上限 {{ xmu_source_limit() }} KiB</span>
-            </div>
-            <div class="ui grid">
-              <div class="four wide column" style="padding-right: 0;">
-                {% set labels = xmu_language_labels() %}
-                <select id="xmu-language-select" aria-label="编程语言">
-                  {% for lang in languages %}
-                    <option value="{{ lang.langid }}"{{ lang.langid == defaultLang ? ' selected' : '' }}>{{ labels[lang.langid] ?? lang.name }}</option>
-                  {% endfor %}
-                </select>
-                <div class="ui attached vertical fluid pointing menu" id="languages-menu" style="height: 370px; overflow-y: auto; overflow-x: hidden;">
-                  {% for lang in languages %}
-                    {% set label = labels[lang.langid] ?? lang.name %}
-                    <button type="button" class="item{{ lang.langid == defaultLang ? ' active' }}"
-                       data-value="{{ lang.langid }}" data-name="{{ label }}"
-                       data-mode="{{ modes[lang.langid]|default('plaintext') }}"
-                       data-require-entry="{{ lang.requireEntryPoint ? '1' : '0' }}"
-                       data-entry-desc="{{ lang.entryPointDescription|default('程序入口') }}">
-                      {{ label }}
-                    </button>
-                  {% endfor %}
-                </div>
-              </div>
-              <div class="twelve wide stretched column" style="position: relative; padding-left: 0;">
-                <textarea id="xmu-submit-code" name="code" aria-label="源代码" spellcheck="false" autocapitalize="off" autocomplete="off">{{ app.request.request.get('code', '') }}</textarea>
-                <div id="editor" class="editor" hidden></div>
-                <div id="xmu-file-panel" hidden>
-                  <label for="answer">选择源文件</label>
-                  <input type="file" id="answer" name="answer" disabled>
-                </div>
-              </div>
-              <div class="ui form" style="width: 100%;">
-                <div class="inline fields" style="width: 100%;" id="xmu-entry-field" hidden>
-                  <div class="field" style="margin: 0 auto;">
-                    <label for="xmu-entry-input" id="xmu-entry-label">程序入口</label>
-                    <input type="text" id="xmu-entry-input" name="entry_point" placeholder="Main">
-                  </div>
-                </div>
+              <select id="xmu-language-select" class="xmu-picker" name="language" aria-label="编程语言">
+                {% for lang in languages %}
+                  <option value="{{ lang.langid }}"{{ lang.langid == defaultLang ? ' selected' : '' }}
+                          data-mode="{{ modes[lang.langid]|default('plaintext') }}"
+                          data-require-entry="{{ lang.requireEntryPoint ? '1' : '0' }}"
+                          data-entry-desc="{{ lang.entryPointDescription|default('程序入口') }}">{{ labels[lang.langid] ?? lang.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="ui input" id="xmu-entry-field" hidden>
+                <label for="xmu-entry-input" id="xmu-entry-label">程序入口</label>
+                <input type="text" id="xmu-entry-input" name="entry_point" placeholder="Main" disabled>
               </div>
             </div>
-            <div class="ui center aligned vertical segment" style="padding-bottom: 0;">
-              <div id="xmu-submit-error" class="ui negative message" role="alert" hidden></div>
-              <div id="xmu-submit-summary" aria-live="polite">#{{ problem.probid }} · {{ labels[defaultLang] ?? (languages|filter(lang => lang.langid == defaultLang)|first).name }} · 在线编辑</div>
-              <button type="submit" class="ui primary labeled icon button"><i class="ui edit icon"></i>提交</button>
+            <textarea id="xmu-submit-code" name="code" aria-label="源代码" aria-describedby="xmu-source-size" spellcheck="false" autocapitalize="off" autocomplete="off">{{ app.request.request.get('code', '') }}</textarea>
+            <div id="editor" class="editor" hidden></div>
+            <div id="xmu-file-panel" hidden>
+              <label for="answer">选择源文件</label>
+              <input type="file" id="answer" name="answer" aria-describedby="xmu-source-size" disabled>
+            </div>
+            <div id="xmu-submit-error" class="ui negative message" role="alert" hidden></div>
+            <div class="xmu-submit-actions">
+              <span id="xmu-source-size"><span>0 B</span> / {{ xmu_source_limit() }} KiB</span>
+              <button type="submit" class="ui primary button">提交 #{{ problem.probid }}</button>
             </div>
           </form>
         </div>
@@ -186,6 +165,6 @@
 </main>
 {% include 'xmu/partials/loj_footer.html.twig' %}
 {% if canSubmit and languages is not empty %}
-<script src="{{ asset('js/xmu-problem-submit.js') }}{{ '?' in asset('js/xmu-problem-submit.js') ? '&amp;' : '?' }}submit=3" defer></script>
+<script src="{{ asset('js/xmu-problem-submit.js') }}{{ '?' in asset('js/xmu-problem-submit.js') ? '&amp;' : '?' }}submit=4" defer></script>
 {% endif %}
 {% endblock %}

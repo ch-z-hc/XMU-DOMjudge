@@ -2,10 +2,8 @@
     'use strict';
     const form = document.getElementById('submit_code');
     if (!form) return;
-    const language = form.querySelector('#xmu-submit-lang');
-    const menu = form.querySelector('#languages-menu');
-    const select = form.querySelector('#xmu-language-select');
-    const items = Array.from(menu.querySelectorAll('.item'));
+    const language = form.querySelector('#xmu-language-select');
+    const entry = form.querySelector('#xmu-entry-input');
     const code = form.querySelector('#xmu-submit-code');
     const mount = form.querySelector('#editor');
     const file = form.querySelector('#answer');
@@ -14,36 +12,48 @@
     const modes = form.querySelectorAll('[data-source]');
     const limit = Number(form.dataset.limit);
     let editor, loading = false;
-    const activeLanguage = () => menu.querySelector('.item.active');
+    const activeLanguage = () => language.selectedOptions[0];
+    const meter = form.querySelector('#xmu-source-size');
+    const encoder = new TextEncoder();
 
-    function summary() {
-        const source = file.disabled ? '在线编辑' : (file.files[0]?.name || '上传文件');
-        form.querySelector('#xmu-submit-summary').textContent =
-            '#' + form.dataset.pid + ' · ' + activeLanguage().dataset.name + ' · ' + source;
+    function sourceSize() {
+        if (!file.disabled) return file.files[0]?.size || 0;
+        // multipart 表单将换行转成 CRLF，字节提示与提交校验使用相同口径。
+        const source = editor ? editor.getValue() : code.value;
+        return encoder.encode(source.replace(/\r\n?|\n/g, '\r\n')).length;
     }
-    file.addEventListener('change', summary);
 
-    function chooseLanguage(item) {
-        activeLanguage()?.classList.remove('active');
-        item.classList.add('active');
-        language.value = select.value = item.dataset.value;
-        if (menu.clientHeight && (item.offsetTop < menu.scrollTop ||
-            item.offsetTop + item.offsetHeight > menu.scrollTop + menu.clientHeight)) {
-            menu.scrollTop = item.offsetTop;
-        }
-        summary();
+    function updateSize() {
+        const size = sourceSize();
+        const over = size > limit * 1024;
+        meter.classList.toggle('over-limit', over);
+        meter.firstElementChild.textContent = size < 1024 || over
+            ? size.toLocaleString('en-US') + ' B' : Number((size / 1024).toFixed(2)) + ' KiB';
+        if (!status.hidden) message('');
+    }
+    file.addEventListener('change', updateSize);
+    code.addEventListener('input', updateSize);
+    updateSize();
+
+    function chooseLanguage() {
+        const item = activeLanguage();
         const required = item.dataset.requireEntry === '1';
         form.querySelector('#xmu-entry-field').hidden = !required;
         form.querySelector('#xmu-entry-label').textContent = item.dataset.entryDesc;
-        const entry = form.querySelector('#xmu-entry-input');
         entry.required = required;
         entry.disabled = !required;
         entry.placeholder = language.value === 'kt' ? 'MainKt' : 'Main';
         if (editor) window.monaco.editor.setModelLanguage(editor.getModel(), item.dataset.mode);
+        message('');
     }
-    items.forEach(item => item.addEventListener('click', () => chooseLanguage(item)));
-    select.addEventListener('change', () => chooseLanguage(items[select.selectedIndex]));
-    chooseLanguage(activeLanguage() || menu.querySelector('.item'));
+    language.addEventListener('change', chooseLanguage);
+    entry.addEventListener('input', () => message(''));
+    chooseLanguage();
+    // 浏览器返回时可能在 pageshow 之后才恢复下拉框，重新同步入口字段和高亮语言。
+    window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+        chooseLanguage();
+        updateSize();
+    }));
 
     function loadScript(url) {
         return new Promise((resolve, reject) => {
@@ -78,6 +88,7 @@
                     editor = window.createCodeEditor(mount, activeLanguage().dataset.mode, code.value);
                     window.editor = editor;
                     editor.updateOptions({minimap: {enabled: false}});
+                    editor.onDidChangeModelContent(updateSize);
                     code.hidden = true;
                 } catch {
                     editor = null;
@@ -110,11 +121,10 @@
     modes.forEach(button => button.addEventListener('click', () => {
         const useFile = button.dataset.source === 'file';
         for (const mode of modes) {
-            mode.classList.toggle('active', mode === button);
             mode.setAttribute('aria-pressed', String(mode === button));
         }
         file.disabled = !useFile;
-        summary();
+        updateSize();
         file.parentElement.hidden = !useFile;
         code.disabled = useFile;
         code.hidden = useFile || !!editor;
@@ -129,15 +139,18 @@
     form.addEventListener('submit', event => {
         event.preventDefault();
         if (send.disabled) return;
+        if (entry.required && !entry.value.trim()) {
+            message('请填写程序入口。');
+            entry.focus();
+            return;
+        }
         const useFile = !file.disabled;
         if (editor) code.value = editor.getValue();
         if (useFile ? !file.files[0]?.size : !code.value.trim()) {
             message(useFile ? '请选择非空源文件。' : '请先输入代码。');
             return;
         }
-        // multipart 文本字段会将换行转换为 CRLF，按实际发送的字节数检查。
-        const size = useFile ? file.files[0].size : new TextEncoder().encode(code.value.replace(/\n/g, '\r\n')).length;
-        if (size > limit * 1024) {
+        if (sourceSize() > limit * 1024) {
             message('源代码超过 ' + limit + ' KiB，请缩小后再提交。');
             return;
         }

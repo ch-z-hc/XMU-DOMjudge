@@ -1,16 +1,3 @@
-.xmu-rules summary {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    cursor: pointer;
-    color: #56616b;
-    padding: .2rem .35rem;
-    margin-left: -.35rem;
-    border-radius: .25rem;
-    transition: color .15s ease, background-color .15s ease;
-}
-.xmu-rules summary:hover { color: #1769aa; background: #f3f7fb; }
-.xmu-rules summary:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-formulas > div {
     display: grid;
     grid-template-columns: 16rem minmax(0, 1fr);
@@ -47,6 +34,52 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 }
 .xmu-loj-menu .xmu-account, .xmu-loj-menu .xmu-account > .ui.dropdown.item { min-width: 0; flex-shrink: 1; }
 .xmu-account-name { max-width: 20ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 操作菜单沿用站点的菜单样式，用原生展开控件保留链接和按钮的键盘行为。 */
+.ui.dropdown.xmu-action-menu > summary {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    list-style: none;
+    cursor: pointer;
+}
+.xmu-action-menu > summary::-webkit-details-marker { display: none; }
+.xmu-action-menu > summary > .dropdown.icon { width: auto; margin: 0 0 0 1em; font-size: .857143em; line-height: 1; }
+.xmu-action-menu[open] > summary > .dropdown.icon { transform: rotate(180deg); }
+#menuDefault.xmu-loj-menu > .ui.container > .right.menu > details.xmu-action-menu { padding: 0; }
+.xmu-account .xmu-action-menu > summary { align-self: stretch; padding-inline: 1.14em; }
+.xjury-current .xmu-action-menu > summary { min-height: 2.25rem; }
+.ui.dropdown.xmu-action-menu[open] > .menu {
+    display: block;
+    box-sizing: border-box;
+    max-height: min(20rem, var(--menu-space, 45vh));
+    margin-block: .32rem;
+    padding: .28rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #b7c7d6 transparent;
+    border: 1px solid #d8e1ea;
+    border-radius: .58rem;
+    box-shadow: 0 4px 18px #20354d24, 0 1px 3px #20354d0d;
+}
+.xmu-new-problem .ui.dropdown.xmu-action-menu > .menu { left: auto; right: 0; }
+.ui.dropdown.xmu-action-menu > .menu > .item { box-sizing: border-box; border-radius: .34rem; }
+.ui.dropdown.xmu-action-menu > .menu > button.item { width: 100%; background: transparent; }
+.ui.dropdown.xmu-action-menu > .menu > .item:hover { background: #f1f5f9; }
+.ui.dropdown.xmu-action-menu > .menu > .active.item { color: #1465a3; background: #e6f3ff; }
+.xmu-action-menu > summary:focus-visible,
+.xmu-action-menu > .menu > .item:focus-visible {
+    outline: 2px solid #2185d0;
+    outline-offset: -2px;
+}
+.xjury-current .xmu-action-menu > summary:focus-visible { outline-offset: 2px; border-radius: .2rem; }
+@media (min-width: 992px) {
+    .xjury-current .ui.dropdown.xmu-action-menu > .menu { left: auto; right: 0; }
+}
+@media (max-width: 767.98px) {
+    .xmu-account .xmu-action-menu > summary { padding-inline: 12px; }
+}
 .xmu-contests .ui.table,
 .xmu-problemset-page .ui.table,
 .xmu-submission-list .ui.table,
@@ -55,11 +88,28 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-problemset-page .ui.table thead th,
 .xmu-submission-list .ui.table thead th,
 .xmu-testdata-page .ui.very.basic.table thead th { color: #495461; font-weight: 600; }
-.ui.main.container .ui.placeholder.segment { border-color: rgba(34, 36, 38, .12); box-shadow: none; }
+/* Bootstrap 的 .placeholder 用于加载占位，这里的 Semantic UI 空状态已加载完成。 */
+.ui.main.container .ui.placeholder.segment {
+    min-height: 13rem;
+    opacity: 1;
+    cursor: auto;
+    border-color: #e1e6eb;
+    box-shadow: none;
+}
+.ui.main .ui.placeholder.segment .ui.header {
+    color: #526477;
+    font-size: 1.03rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+.ui.main .ui.placeholder.segment .ui.header i.icon {
+    font-size: 2.25rem;
+    margin-bottom: 1rem;
+    color: #7997b0;
+}
 .xmu-contests #select_category:focus-visible,
 .xmu-problem-tools .ui.dropdown:focus-visible,
-.xmu-problem-tools .ui.buttons .button:focus-visible,
-.xmu-rating-nav .ui.buttons .button:focus-visible {
+.xmu-problem-tools .ui.buttons .button:focus-visible {
     outline: 2px solid #2185d0;
     outline-offset: 2px;
 }
@@ -128,30 +178,33 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     margin-bottom: 1.25rem;
     flex-wrap: wrap;
 }
-.xmu-submission-filters label { display: grid; gap: .35rem; color: #394858; }
-.xmu-submission-filters label:nth-of-type(1) { width: 7rem; }
-.xmu-submission-filters label:nth-of-type(2) { width: 11rem; }
+.xmu-submission-filters label { display: grid; gap: .35rem; min-width: 0; color: #394858; }
+.xmu-submission-filters label:has([name=problem_id]) { width: 7rem; }
+.xmu-submission-filters label:has([name=submitter]) { width: 11rem; }
+.xmu-submission-filters label:has([name=language]) { width: 10rem; }
+.xmu-submission-filters label:has([name=status]) { width: 15.5rem; }
+.xmu-submission-actions { display: flex; align-items: center; flex-wrap: wrap; gap: inherit; }
 .xmu-submission-filters.ui.form :is(input, select) { height: 2.65rem; min-width: 0; transition: border-color .15s ease, box-shadow .15s ease; }
 .xmu-submission-filters.ui.form :is(input, select):focus-visible {
     outline: none;
     border-color: #85b7d9;
     box-shadow: 0 0 0 2px rgba(33, 133, 208, .15);
 }
-.xmu-submission-filters.ui.form .ui.button:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
+.xmu-submission-filters.ui.form :is(button, a):focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-submission-filters.ui.form input[aria-invalid="true"] {
     border-color: #e0b4b4;
     background: #fff6f6;
     color: #9f3a38;
 }
-.xmu-submission-filters.ui.form select { display: block; min-width: 9rem; }
+.xmu-submission-filters.ui.form select { width: 100%; }
 .xmu-submission-filters.ui.form .ui.button { margin: 0; height: 2.65rem; white-space: nowrap; }
-.xmu-submission-filters.ui.form > a:not(.button) {
+.xmu-submission-actions a:not(.button) {
     display: inline-flex;
     align-items: center;
     height: 2.65rem;
     padding-inline: .35rem;
 }
-.xmu-submission-filters.ui.form > a:not(.button):hover { text-decoration: underline; }
+.xmu-submission-actions a:not(.button):hover { text-decoration: underline; }
 .xmu-submission-alert {
     padding: .65rem .9rem;
     margin: 0 0 1rem;
@@ -162,10 +215,19 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     line-height: 1.5;
 }
 @media (min-width: 768px) and (max-width: 991.98px) {
-    .xmu-submission-filters.ui.form { gap: .6rem; }
-    .xmu-submission-filters label:nth-of-type(1) { width: 5.5rem; }
-    .xmu-submission-filters label:nth-of-type(2) { width: 9rem; }
-    .xmu-submission-filters.ui.form select { min-width: 8rem; }
+    .xmu-submission-filters.ui.form { gap: .4rem; }
+    .xmu-submission-filters label:has([name=problem_id]) { width: 5rem; }
+    .xmu-submission-filters label:has([name=submitter]) { width: 7rem; }
+    .xmu-submission-filters label:has([name=language]) { width: 8.5rem; }
+    .xmu-submission-filters label:has([name=status]) { width: 14.5rem; }
+    .xmu-submission-filters.ui.form :is(input, select) { padding-inline: .45rem; }
+    .xmu-submission-filters.ui.form label select[name] { gap: .35em; }
+    .xmu-submission-filters.ui.form .ui.button { padding-inline: .65rem; }
+    .xmu-submission-actions a:not(.button) { padding-inline: .2rem; }
+}
+@media (pointer: coarse) {
+    .xmu-submission-filters.ui.form :is(input, select, button, a) { min-height: 44px; }
+    .xmu-submission-filters.ui.form .ui.button { display: inline-flex; align-items: center; justify-content: center; }
 }
 .xmu-submission-list td { overflow-wrap: anywhere; }
 .xmu-submission-list pre { overflow: auto; }
@@ -333,7 +395,6 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     #loginform .padding > .ui.grid { margin-inline: 0; }
     #loginform .ui.grid > .row > .column { padding-inline: 0; }
     body .ui.main.container .ui.form input[type=file] { min-width: 0; max-width: 100%; }
-    #submit_code .xmu-submit-method { flex-wrap: wrap; gap: .5rem; font-size: .9rem; }
     .xmu-problem-tools .ui.search { width: 100%; }
     .xmu-rules .katex-display { overflow: auto hidden; padding-block: .65em; margin-block: -.65em; }
     .xmu-problem-page .xmu-statement-body { overflow-wrap: anywhere; }
@@ -379,10 +440,12 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     }
     .xmu-contests .ui.table tr[data-xmu-contest-row] td:nth-child(3)::before { content: "开始　"; }
     .xmu-contests .ui.table tr[data-xmu-contest-row] td:nth-child(4)::before { content: "结束　"; }
-    .xmu-submission-filters.ui.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .xmu-submission-filters.ui.form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 3fr); gap: .6rem; }
     .xmu-submission-filters.ui.form label { width: 100%; }
-    .xmu-submission-filters.ui.form select { min-width: 0; }
-    .xmu-submission-filters.ui.form > a:not(.button) { justify-self: start; padding-inline: .25rem; }
+    .xmu-submission-filters.ui.form select { padding-inline: .55rem; }
+    .xmu-submission-filters [name=mine] ~ label:has([name=status]),
+    .xmu-submission-actions { grid-column: 1 / -1; }
+    .xmu-submission-filters.ui.form .ui.button { flex: 1; padding-inline: .7rem; }
     .xmu-submission-list .ui.table tbody tr { padding: .65rem 0 !important; }
     .xmu-submission-list .ui.table tbody td[data-label] {
         display: grid !important;
@@ -391,6 +454,10 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
         padding: .22rem 0 !important;
     }
     .xmu-submission-list td[data-label]::before { content: attr(data-label); color: #576476; font-weight: 400; }
+}
+@media (max-width: 389.98px) {
+    .xmu-submission-filters.ui.form { grid-template-columns: minmax(0, 1fr); }
+    .xmu-submission-filters label { grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; }
 }
 
 .xmu-rating {
@@ -402,25 +469,63 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     --xmu-line: #dedfe1;
     --xmu-hover: #f7f9fb;
 }
-.xmu-rating-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .65rem; }
-.xmu-rating-nav .ui.label { margin: 0; padding: .48em .8em; font-variant-numeric: tabular-nums; }
-.xmu-rating-nav form { margin: 0; }
-.xmu-rating-nav select.ui.dropdown {
-    padding: .36em .65em;
-    font-size: .85714286rem;
-    font-weight: 600;
-    color: #24272b;
-    background: #fff;
-    border: 1px solid rgba(34, 36, 38, .18);
-    border-radius: .28571429rem;
-    cursor: pointer;
-    transition: border-color .15s ease, box-shadow .15s ease;
+.xmu-rating-nav {
+    float: left;
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    max-width: 100%;
 }
-.xmu-rating-nav select.ui.dropdown:hover { border-color: #85b7d9; }
-.xmu-rating-nav select.ui.dropdown:focus-visible {
-    outline: none;
-    border-color: #2185d0;
-    box-shadow: 0 0 0 2px rgba(33, 133, 208, .18);
+.xmu-rating-nav form { margin: 0; }
+.xmu-current-year {
+    color: #526274;
+    font-size: .98rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.xmu-rules { margin-bottom: 1rem; }
+.xmu-rules summary {
+    display: flex;
+    align-items: center;
+    gap: .7em;
+    width: max-content;
+    min-height: 2.55rem;
+    margin-left: auto;
+    padding-inline: .6em;
+    color: #266593;
+    border-radius: .35rem;
+    cursor: pointer;
+}
+.xmu-rules summary::-webkit-details-marker { display: none; }
+.xmu-rules summary::after {
+    content: "";
+    width: .48em;
+    height: .48em;
+    border: solid currentColor;
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-.12em) rotate(45deg);
+}
+.xmu-rules[open] summary::after { transform: translateY(.12em) rotate(225deg); }
+.xmu-rules summary:hover { color: #1769aa; background: #f3f7fb; }
+.xmu-rules summary:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
+.xmu-rules > .ui.segment { clear: both; margin-top: 1rem; }
+.xmu-rating .xmu-ranking caption time { margin-left: .85rem; white-space: nowrap; }
+@media (pointer: coarse) {
+    .xmu-rules summary { min-height: 44px; }
+}
+@media (max-width: 419.98px) {
+    .xmu-rating-nav { gap: .65rem; }
+    .xmu-rating-nav .xmu-segmented a { padding-inline: .55rem; }
+    .xmu-rating-nav:has(form) { display: block; float: none; }
+    .xmu-rating-nav:has(form) nav { display: flex; margin-bottom: .6rem; }
+    .xmu-rating-nav:has(form) a { flex: 1; }
+    .xmu-rating-nav form { float: left; }
+    .xmu-current-year, .xmu-rules summary { font-size: .9rem; }
+    .xmu-rules summary { padding-inline: .35em; gap: .45em; }
+}
+@media (max-width: 359.98px) {
+    .xmu-current-year span { display: none; }
 }
 .xmu-rating table { font-variant-numeric: tabular-nums; font-size: .9375rem; --bs-table-border-color: var(--xmu-line); }
 .xmu-ranking { table-layout: fixed; }

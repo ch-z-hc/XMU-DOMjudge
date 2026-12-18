@@ -1,0 +1,254 @@
+"""检查隔离实例的题库提交表单。仅登录请求可写入，所有模拟提交都在浏览器内拦截。"""
+import argparse
+from email import policy
+from email.parser import BytesParser
+from getpass import getpass
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def fields(request):
+    # 读取 Chromium 实际发送的 multipart 字节，包含 CRLF 转换和文件载荷。
+    assert request.headers.get('x-requested-with') == 'XMLHttpRequest'
+    header = 'Content-Type: ' + request.headers['content-type'] + '\r\n\r\n'
+    message = BytesParser(policy=policy.default).parsebytes(header.encode() + request.post_data_buffer)
+    parts = list(message.iter_parts())
+    data = {part.get_param('name', header='content-disposition'): part.get_payload(decode=True) for part in parts}
+    assert len(data) == len(parts) and data.get('_token')
+    del data['_token']
+    return data
+
+
+def layout(page, form):
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        assert form.evaluate("""async form => {
+            await new Promise(requestAnimationFrame);
+            const controls = form.querySelectorAll(
+                '.xmu-submit-method, .xmu-submit-actions, select, #xmu-entry-field, #editor, #xmu-submit-code, #answer'
+            );
+            return document.documentElement.scrollWidth <= innerWidth && form.scrollWidth <= form.clientWidth + 1 &&
+                [...controls].every(e => !e.offsetWidth || (e.getBoundingClientRect().left >= 0 &&
+                    e.getBoundingClientRect().right <= innerWidth && (e.tagName === 'TEXTAREA' || e.scrollWidth <= e.clientWidth + 1)));
+        }"""), width
+
+
+def check_languages(page, language, entry, monaco):
+    options = language.locator('option').evaluate_all("""items => items.map(o =>
+        [o.value, o.dataset.mode, o.dataset.requireEntry === '1'])""")
+    if page.evaluate("matchMedia('(pointer: fine) and (forced-colors: none)').matches && CSS.supports('appearance: base-select')"):
+        assert language.evaluate("e => getComputedStyle(e).appearance === 'base-select'")
+        initial = language.input_value()
+        language.press('Space')
+        page.keyboard.press('End')
+        assert language.locator('option:focus').get_attribute('value') == options[-1][0]
+        page.keyboard.press('Escape')
+        assert language.input_value() == initial and language.evaluate("el => !el.matches(':open') && el === document.activeElement")
+    plain = next(value for value, _, required in options if not required)
+    entries = [value for value, _, required in options if required]
+    required_lang = 'kt' if 'kt' in entries else next(iter(entries), None)
+    for value, mode, required in options:
+        language.select_option(value)
+        assert entry.is_visible() == entry.is_enabled() == required
+        assert entry.evaluate('e => e.required') == required
+        if monaco:
+            assert page.evaluate('editor.getModel().getModeId()') == mode, value
+    return len(options), plain, required_lang
+
+
+def check(page, root, user, password, pid):
+    page.set_default_timeout(12000)
+    problem = root + '/p/' + str(pid)
+    result = root + '/mock-submit-result'
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    endpoint = loader = reply = None
+    submissions = 0
+    logging_in = True
+
+    def intercept(route):
+        nonlocal submissions
+        request = route.request
+        if logging_in and request.method == 'POST' and request.url == root + '/login':
+            return route.continue_()
+        if request.url == loader:
+            return route.abort()
+        if request.method == 'GET' and request.url.startswith(root + '/'):
+            if request.url == result:
+                return route.fulfill(content_type='text/html', body='<title>模拟提交详情</title>')
+            return route.continue_()
+        if request.method != 'POST' or request.url != endpoint:
+            errors.append('非预期请求 ' + request.method)
+            return route.abort()
+        submissions += 1
+        if reply == 'offline':
+            return route.abort()
+        if reply == 'ok':
+            return route.fulfill(json={'url': result})
+        return route.fulfill(status=422, json={'error': '模拟校验错误'})
+
+    page.context.route('**/*', intercept)
+    page.goto(root + '/login')
+    page.fill('#username', user)
+    page.fill('#inputPassword', password)
+    page.click('button#login')
+    page.wait_for_url(lambda url: url != root + '/login')
+    logging_in = False
+    form = page.locator('#submit_code')
+    language = form.locator('select[name=language]')
+    entry = form.locator('[name=entry_point]')
+    upload = form.locator('[name=answer]')
+    text = form.locator('[name=code]')
+    send = form.locator('button[type=submit]')
+    error = form.locator('#xmu-submit-error')
+    meter = form.locator('#xmu-source-size')
+    editor = form.locator('#editor .monaco-editor')
+
+    def choose_file(data):
+        upload.set_input_files({'name': 'sample.txt', 'mimeType': 'text/plain', 'buffer': data})
+
+    def size(value, over=False):
+        assert meter.inner_text().replace(',', '') == f'{value} / {limit} KiB'
+        assert meter.evaluate("el => el.classList.contains('over-limit')") == over
+        assert error.is_hidden()
+
+    def rejected(message):
+        before = submissions
+        send.click()
+        expect(error).to_contain_text(message)
+        assert send.is_enabled() and submissions == before
+
+    def submit(outcome, **values):
+        nonlocal reply
+        reply = outcome
+        before = submissions
+        with page.expect_request(endpoint) as pending:
+            send.click()
+        if outcome == 'ok':
+            page.wait_for_url(result)
+        else:
+            expect(error).to_contain_text('重试' if outcome == 'offline' else '模拟校验错误')
+            expect(send).to_be_enabled()
+        assert submissions == before + 1
+        assert fields(pending.value) == values
+
+    def open_problem():
+        page.goto(problem)
+        page.locator('a[href="#submit_code"]').click()
+        return form.evaluate('f => f.action')
+
+    for monaco in (True, False):
+        if monaco:
+            endpoint = open_problem()
+            editor.wait_for()
+        else:
+            loader = form.evaluate('f => new URL(f.dataset.loader, location.href).href')
+            with page.expect_event('requestfailed', lambda request: request.url == loader):
+                endpoint = open_problem()
+            text.wait_for()
+        assert endpoint.startswith(root + '/') and form.get_attribute('method') == 'post'
+        language_count, plain, required_lang = check_languages(page, language, entry, monaco)
+
+        write = (lambda source: page.evaluate('s => editor.setValue(s)', source)) if monaco else text.fill
+
+        limit = int(form.get_attribute('data-limit'))
+        sample = '题🙂\nX\r\n'
+        wire = sample.replace('\r\n', '\n').replace('\n', '\r\n').encode()
+        capacity = limit * 1024
+        exact = sample + 'x' * (capacity - len(wire))
+        file_bytes = sample.encode().ljust(capacity, b'x')
+        language.select_option(plain)
+        size('0 B')
+        rejected('输入代码')
+        write('   \n')
+        rejected('输入代码')
+        write(sample)
+        size(f'{len(wire)} B')
+        if required_lang:
+            language.select_option(required_lang)
+            if required_lang == 'kt':
+                assert entry.get_attribute('placeholder') == 'MainKt'
+            send.click()
+            assert entry.evaluate('e => e.validity.valueMissing && e === document.activeElement')
+            entry.fill('   ')
+            rejected('程序入口')
+            entry.fill('MainKt')
+            assert error.is_hidden()
+        layout(page, form)
+        write(exact + 'x')
+        size(f'{capacity + 1} B', over=True)
+        rejected('超过')
+        write(exact)
+        size(f'{limit} KiB')
+
+        file_mode = form.locator('[data-source=file]')
+        code_mode = form.locator('[data-source=code]')
+        file_mode.press('Enter')
+        assert upload.is_enabled() and text.is_disabled() and editor.is_hidden()
+        size('0 B')
+        rejected('源文件')
+        choose_file(b'')
+        size('0 B')
+        rejected('源文件')
+        choose_file(file_bytes + b'x')
+        size(f'{capacity + 1} B', over=True)
+        rejected('超过')
+        choose_file(file_bytes)
+        size(f'{limit} KiB')
+        layout(page, form)
+
+        # 往返切换后两份内容都要保留，提交时只传当前来源。
+        language.select_option(plain)
+        code_mode.press('Space')
+        assert upload.is_disabled() and text.is_enabled() and editor.is_visible() == monaco
+        size(f'{limit} KiB')
+        submit('reject', language=plain.encode(), code=wire.ljust(capacity, b'x'))
+        file_mode.click()
+        assert file_mode.get_attribute('aria-pressed') == 'true'
+        size(f'{limit} KiB')
+        submit('reject', language=plain.encode(), answer=file_bytes)
+        code_mode.click()
+        assert code_mode.get_attribute('aria-pressed') == 'true'
+
+        write(sample)
+        chosen = required_lang or plain
+        language.select_option(chosen)
+        values = {'language': chosen.encode(), 'code': wire}
+        if required_lang:
+            entry.fill('MainKt')
+            values['entry_point'] = b'MainKt'
+        submit('offline', **values)
+        submit('ok', **values)
+
+        # 浏览器可能在 pageshow 后才恢复所选语言，入口字段和语法高亮应保持同步。
+        page.go_back()
+        expect(send).to_be_enabled()
+        expect(language).to_have_value(chosen)
+        assert not send.get_attribute('data-xmu-sending')
+        if required_lang:
+            expect(entry).to_be_visible()
+            assert entry.is_enabled() and entry.evaluate('e => e.required')
+        if monaco:
+            editor.wait_for()
+            assert page.evaluate('editor.getModel().getModeId()') == language.locator('option:checked').get_attribute('data-mode')
+        else:
+            assert text.is_visible() and editor.is_hidden()
+    assert not errors, errors
+    assert submissions == 8
+    print(f'已检查 {language_count} 种语言，限制 {limit} KiB。' + ('必填入口检查通过。' if required_lang else '本实例未提供必填入口语言。'))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', required=True, type=int, help='本机隔离测试服务端口')
+    parser.add_argument('--user', default='admin')
+    parser.add_argument('--problem', type=int, default=1, help='允许当前账号提交的题号')
+    args = parser.parse_args()
+    if not 1024 <= args.port <= 65535 or args.port in (3188, 8080) or args.problem < 1:
+        parser.error('请指定独立的本机测试端口和有效题号。')
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        tab = browser.new_page(locale='zh-CN', service_workers='block')
+        check(tab, f'http://127.0.0.1:{args.port}', args.user, getpass('测试账号密码 '), args.problem)
+        browser.close()
+    print('题库编辑器、文本框回退、上传、大小校验、失败重试与浏览器返回检查通过。')

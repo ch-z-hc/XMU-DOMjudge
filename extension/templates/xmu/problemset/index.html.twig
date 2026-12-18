@@ -23,13 +23,13 @@
       {% endif %}
       {% if canAdd %}
         <div class="xmu-new-problem">
-          <div class="ui labeled icon mini dropdown button" tabindex="0">
-            <i class="plus icon"></i> 添加题目
+          <details class="ui dropdown xmu-action-menu">
+            <summary class="ui labeled icon mini button"><i class="plus icon" aria-hidden="true"></i> 添加题目</summary>
             <div class="menu">
               <a class="item" href="{{ path('xmu_problemset_new') }}"><i class="file icon"></i> 新建题目</a>
               <a class="item" href="{{ path('xmu_problemset_new', {mode: 'zip'}) }}"><i class="cloud download icon"></i> 导入题目</a>
             </div>
-          </div>
+          </details>
         </div>
       {% endif %}
     </div>
@@ -76,7 +76,7 @@
     {% else %}
       <div class="ui placeholder segment">
         <div class="ui icon header">
-          <i class="list icon" style="margin-bottom: 20px;"></i>
+          <i class="list icon" aria-hidden="true"></i>
           暂无题目
         </div>
       </div>
@@ -84,7 +84,7 @@
 
     <div class="ui placeholder segment" data-xmu-prob-empty hidden>
       <div class="ui icon header">
-        <i class="search icon" style="margin-bottom: 20px;"></i>
+        <i class="search icon" aria-hidden="true"></i>
         找不到符合条件的题目
       </div>
     </div>

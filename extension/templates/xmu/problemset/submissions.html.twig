@@ -20,10 +20,10 @@
     <form action="{{ path('xmu_submissions') }}" class="ui small form xmu-submission-filters" method="get">
       {% if form.practice %}
         <input type="hidden" name="practice" value="{{ form.practice }}">
-        <a href="{{ path('xmu_after_view', {cid:form.practice}) }}">本场补题</a>
       {% endif %}
       <label>题目
-        <input name="problem_id" type="text" placeholder="题号" value="{{ form.problem_id }}" aria-invalid="{{ invalidPid ? 'true' : 'false' }}">
+        <input name="problem_id" type="text" placeholder="题号" value="{{ form.problem_id }}"
+               aria-invalid="{{ invalidPid ? 'true' : 'false' }}"{% if invalidPid %} aria-describedby="xmu-problem-id-error"{% endif %}>
       </label>
       {% if form.mine %}
         <input type="hidden" name="mine" value="1">
@@ -48,13 +48,16 @@
           {% endfor %}
         </select>
       </label>
-      <button class="ui small button" type="submit">查询</button>
-      {% if myTeamId %}
-        <a class="ui small blue button" href="{{ path('xmu_submissions', form|merge({mine: form.mine ? null : 1, submitter: null, practice: null})) }}">{{ form.mine ? '全部提交' : '我的提交' }}</a>
-      {% endif %}
-      {% if isFiltered %}<a href="{{ path('xmu_submissions') }}">重置</a>{% endif %}
+      <div class="xmu-submission-actions">
+        <button class="ui small button" type="submit">查询</button>
+        {% if myTeamId %}
+          <a class="ui small blue button" href="{{ path('xmu_submissions', form|merge({mine: form.mine ? null : 1, submitter: null, practice: null})) }}">{{ form.mine ? '全部提交' : '我的提交' }}</a>
+        {% endif %}
+        {% if form.practice %}<a href="{{ path('xmu_after_view', {cid:form.practice}) }}">本场补题</a>{% endif %}
+        {% if isFiltered %}<a href="{{ path('xmu_submissions') }}">重置</a>{% endif %}
+      </div>
     </form>
-    {% if invalidPid %}<p class="xmu-submission-alert" role="alert">题号格式不正确，请输入数字，例如 12 或 #12。</p>{% endif %}
+    {% if invalidPid %}<p id="xmu-problem-id-error" class="xmu-submission-alert" role="alert">题号格式不正确，请输入数字，例如 12 或 #12。</p>{% endif %}
     {% include 'xmu/partials/judge_notice.html.twig' %}
 
     {% if items is not empty %}
@@ -103,7 +106,7 @@
     {% else %}
       <div class="ui placeholder segment">
         <div class="ui icon header">
-          <i class="{{ isFiltered ? 'search' : 'file' }} icon" style="margin-bottom: 20px;"></i>
+          <i class="{{ isFiltered ? 'search' : 'file' }} icon" aria-hidden="true"></i>
           {{ isFiltered ? '找不到符合条件的提交' : '暂无提交' }}
         </div>
       </div>

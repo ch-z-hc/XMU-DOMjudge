@@ -91,6 +91,15 @@ def check(page, root):
         visit('/contests')
 
     divisions = {'xmu-solo': 'Individual', 'xmu-team': 'Team'}
+    category = page.locator('#select_category > summary')
+    category.press('ArrowUp')
+    assert page.locator('[data-xmu-filter="xmu-team"]:focus').count()
+    page.keyboard.press('Enter')
+    assert page.locator('[data-xmu-filter="xmu-team"][aria-pressed="true"]').count()
+    assert category.evaluate('e => !e.parentElement.open && e === document.activeElement')
+    category.press('ArrowDown')
+    page.keyboard.press('Escape')
+    assert category.evaluate('e => !e.parentElement.open && e === document.activeElement')
     for group, label in divisions.items():
         page.locator('#select_category').click()
         page.locator(f'[data-xmu-filter="{group}"]').click()
@@ -103,6 +112,15 @@ def check(page, root):
         visit('/rating/' + group.removeprefix('xmu-'))
         assert page.title() == '积分榜'
         assert page.locator('.xmu-rating-nav a[aria-current="page"]').inner_text().strip() == label
+        rules = page.locator('.xmu-rules > summary')
+        rules.press('Enter')
+        assert page.locator('.xmu-rules[open] .xmu-formulas').is_visible()
+        for width in [320, 768, 1440]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert page.locator('.xmu-rating-nav').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        rules.press('Space')
+        assert not page.locator('.xmu-rules[open]').count()
         toggle = page.locator('.xmu-rating-row button[aria-controls]').first
         if toggle.count():
             detail_id = '#' + toggle.get_attribute('aria-controls')
@@ -118,6 +136,7 @@ def check(page, root):
             details.wait_for(state='hidden')
         else:
             assert page.get_by_text('本赛季还没有符合计分条件的').is_visible()
+            assert page.locator('.xmu-rating .placeholder').evaluate("e => getComputedStyle(e).opacity === '1'")
 
     page.locator('#menuDefault a[href="/seasons"]').click()
     page.wait_for_url(root + '/seasons')
@@ -131,6 +150,15 @@ def check(page, root):
             selector.select_option(str(year))
             page.wait_for_url(root + '/seasons?year=' + str(year))
         assert selector.input_value() == str(year)
+        totals = page.locator('.season-totals')
+        assert totals.locator(':scope > span b').all_inner_texts() == [
+            str(page.locator('.season-scroll tbody').count()), str(page.locator('.season-scroll tbody tr').count())]
+        for medal in ['金牌', '银牌', '铜牌']:
+            count = page.locator(f'td[data-award="{medal}"]').count()
+            badge = totals.locator(f'[data-award="{medal}"]')
+            assert badge.locator('b').all_inner_texts() == ([str(count)] if count else []), (year, medal)
+            assert badge.locator('svg use').count() == int(count > 0)
+        assert '·' not in page.locator('.season-header').inner_text()
         assert page.locator('.xmu-seasons table').count() == 1
         columns = ['赛站', '参赛队伍', '奖牌', '成绩', '队排', '校排', '奖牌线']
         if page.locator('.season-members').count():
@@ -258,6 +286,29 @@ def check(page, root):
         else:
             results.append(records)
     assert results[0] == results[1], '带 # 的题号和数字题号查询不一致'
+    filters = page.locator('.xmu-submission-filters')
+    problem = filters.locator('[name=problem_id]')
+    assert problem.get_attribute('aria-invalid') == 'true'
+    assert problem.get_attribute('aria-describedby') == page.locator('[role=alert]').get_attribute('id')
+    problem.fill(problem_id)
+    language = filters.locator('[name=language]')
+    selected = language.select_option(index=1)
+    status = filters.locator('[name=status]')
+    status.select_option('output-limit')
+    filters.get_by_role('button', name='查询').click()
+    assert status.input_value() == 'output-limit' and language.input_value() == selected[0]
+    assert problem.get_attribute('aria-invalid') == 'false'
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        assert filters.evaluate("""form => {
+            const actions = [...form.querySelectorAll('.xmu-submission-actions > *')];
+            return document.documentElement.scrollWidth <= innerWidth && form.scrollWidth <= form.clientWidth + 1
+                && actions.every(e => e.offsetTop === actions[0].offsetTop)
+                && [...form.querySelectorAll('select')].every(e => e.scrollWidth <= e.clientWidth + 1);
+        }"""), width
+    filters.get_by_role('link', name='重置').click()
+    page.wait_for_url(root + '/submissions')
+    assert not any(control.input_value() for control in [status, language, problem])
 
 
 if __name__ == '__main__':
