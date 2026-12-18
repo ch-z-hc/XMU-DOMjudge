@@ -102,6 +102,8 @@ TWIG,
 TWIG,
     ],
     'jury/contests' => [
+        '{{ upcoming_contest.name }}' => '{{ upcoming_contest.name|xmu_contest_label }}',
+        '{{ contest.name }}' => '{{ contest.name|xmu_contest_label }}',
         '<h1>Contests</h1>' => $list,
         '<h3>Current contests</h3>' => '{% if current_contests or upcoming_contest %}<details class="xjury-options mb-3"><summary>查看赛程与封榜时间</summary>',
         '<h3>All available contests</h3>' => '</details>{% endif %}',
@@ -150,6 +152,7 @@ TWIG,
         '{{ problem.lazyEvalResults | printLazyMode }}' => "{{ {'On demand':'按需', 'Yes':'是', 'No':'否'}[problem.lazyEvalResults|printLazyMode]|default('—') }}",
     ],
     'jury/contest_finalize' => [
+        '{{ contest.name }}' => '{{ contest.name|xmu_contest_label }}',
         '<div class="col-md-5">' => '<div class="table-responsive">',
         'Contest can not yet be finalized' => '暂时无法确认成绩',
         '{{ blocker }}' => "{{ blocker|replace({'Contest not ended yet (will end at ': '比赛尚未结束（结束时间 ', ')': '）', 'Unjudged submissions found: ': '还有未评测的提交 ', 'Unanswered clarifications found: ': '还有未回复的提问 '}) }}",
@@ -164,7 +167,7 @@ TWIG,
     ],
     'jury/problems' => [
         '{% if current_contest %}' => "$list\n    {% if current_contest %}",
-        '<h1>Problems in contest {{ current_contest.name }}</h1>' => '<h2 class="h5">{{ current_contest.name }}</h2>',
+        '<h1>Problems in contest {{ current_contest.name }}</h1>' => '<h2 class="h5">{{ current_contest.name|xmu_contest_label }}</h2>',
         '<h1>Problems in other contests</h1>' => "{% if current_contest %}<h2 class=\"h5\">其他题目</h2>{% endif %}",
         '{{ macros.table(problems_other, table_fields) }}' =>
             "{{ macros.table(problems_other, table_fields|filter((column, key) => key != 'badges')) }}",
@@ -392,7 +395,9 @@ TWIG,
                         {%- else %}{{- headings[column.title]|default(column.title)|nl2br -}}{% endif %}
 TWIG,
         '{% elseif key == "country" %}' => <<<'TWIG'
-{% elseif key == 'num_teams' and item.value == 'all' %}
+{% elseif route == 'jury_contests' and key == 'name' %}
+                                {{- item.value|xmu_contest_label -}}
+                            {% elseif key == 'num_teams' and item.value == 'all' %}
                                 全部
                             {% elseif route == 'jury_languages' and key == 'entrypoint' %}
                                 {{- item.value == 'yes' ? '需要' : '无需指定' -}}
@@ -609,6 +614,7 @@ TWIG,
         '</i> Send</button>' => '</i> 发送</button>', 'Add canned answer...' => '选择常用回复',
     ],
     'jury/problem' => [
+        '{{ contestProblem.contest.name }}' => '{{ contestProblem.contest.name|xmu_contest_label }}',
         '<th>CID</th>' => '<th>编号</th>', '<th>Contest<br/>shortname</th>' => '<th>简称</th>',
         '<th>Contest<br/>name</th>' => '<th>比赛名称</th>', '<th>Problem<br/>shortname</th>' => '<th>题号</th>',
         '<th>Allow<br/>submit</th>' => '<th>允许提交</th>', '<th>Allow<br/>judge</th>' => '<th>允许评测</th>',
@@ -666,8 +672,8 @@ foreach (['user', 'team', 'problem'] as $entity) {
 
 // 沿用原有 POST 表单及权限，用可直接操作的原生开关替代加载后拼装的按钮。
 foreach ([
-    'contest' => "contest.name ~ ' ' ~ {submit:'允许提交', balloons:'发放气球', tiebreaker:'同分时比较运行时间', medals:'启用奖牌', public:'公开比赛'}[type]",
-    'problem' => "contestProblem.contest.name ~ ' 题目 ' ~ contestProblem.shortname ~ ' ' ~ (type == 'submit' ? '允许提交' : '允许评测')",
+    'contest' => "contest.name|xmu_contest_label ~ ' ' ~ {submit:'允许提交', balloons:'发放气球', tiebreaker:'同分时比较运行时间', medals:'启用奖牌', public:'公开比赛'}[type]",
+    'problem' => "contestProblem.contest.name|xmu_contest_label ~ ' 题目 ' ~ contestProblem.shortname ~ ' ' ~ (type == 'submit' ? '允许提交' : '允许评测')",
     'language' => "language.name ~ ' ' ~ {jury_language_toggle_submit:'允许提交', jury_language_toggle_judge:'允许评测', jury_language_toggle_filter_compiler_files:'按扩展名过滤文件'}[path]",
 ] as $entity => $label) {
     $pages["jury/partials/{$entity}_toggle"] = [
@@ -760,7 +766,7 @@ foreach ([
     'external_contest_manage' => ['Configure external contest', '配置外部比赛'],
     'shadow_differences' => ['Shadow differences', '影子评测差异'],
     'tail_log' => ['Last 200 lines of <kbd>{{ logFile }}</kbd>', '日志 <kbd>{{ logFile }}</kbd> 的最近 200 行'],
-    'balloons' => ['Balloons - {{ current_contest.name }}', '<small class="xjury-kind">气球发放</small> {{ current_contest.name }}'],
+    'balloons' => ['Balloons - {{ current_contest.name }}', '<small class="xjury-kind">气球发放</small> {{ current_contest.name|xmu_contest_label }}'],
 ] as $view => [$from, $to]) {
     $pages["jury/$view"]["<h1>$from</h1>"] = "<h1>$to</h1>";
     $tabTitles[$view] ??= $to;
@@ -794,6 +800,7 @@ $pages['jury/delete_modal'] += [
     '{% if isError %}OK{% else %}Cancel{% endif %}' => '{% if isError %}关闭{% else %}取消{% endif %}',
     '{% block buttonText %}Delete' => '{% block buttonText %}删除',
 ];
+$pages['jury/refresh_cache']['{{ current_contest.name }}'] = '{{ current_contest.name|xmu_contest_label }}';
 $pages['jury/balloons']['<h1>Balloons</h1>'] = '<h1>气球发放</h1>';
 foreach ([
     'External ID'=>'外部 ID', 'Entry point'=>'程序入口', 'Allow submit'=>'允许提交', 'Allow judge'=>'允许评测',
@@ -825,7 +832,7 @@ $pages['jury/executables']['<h1>Unused executables</h1>'] = '<h2>未使用的评
 $pages['jury/executable']['<h1>Content</h1>'] = '<h2>脚本内容</h2>';
 $pages['jury/problem_testcases']['<h2>Create new testcase</h2>'] = '<h2>添加测试点</h2>';
 $pages['jury/analysis/problem']['<h1>Problem {{ problem.probid }}: '] = '<h1><small class="xjury-kind">题目统计</small> ';
-$pages['jury/analysis/contest_overview']['<h1>{{ current_contest.name }}</h1>'] = '<h1><small class="xjury-kind">比赛统计</small> {{ current_contest.name }}</h1>';
+$pages['jury/analysis/contest_overview']['<h1>{{ current_contest.name }}</h1>'] = '<h1><small class="xjury-kind">比赛统计</small> {{ current_contest.name|xmu_contest_label }}</h1>';
 // 图表下载按钮会改变标题栏高度，与图表容器同时生成。
 $downloadGraphs = "{% include 'jury/analysis/download_graphs.html.twig' %}";
 foreach (['contest_overview', 'team', 'problem'] as $view) {

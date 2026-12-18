@@ -37,7 +37,7 @@
             <td>{{ division }}</td>
             <td>
               <a href="{{ path('xmu_manage_show', {id:c.cid}) }}">
-                {{ c.name }}
+                {{ c.name|xmu_contest_label }}
                 <span class="ui mini {{ statusColor }} label">{{ statusLabel }}</span>
               </a>
             </td>

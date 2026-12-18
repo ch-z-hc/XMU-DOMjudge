@@ -48,7 +48,7 @@
         {% for c in contests %}
           {% set stage = stages[c.stage] %}
           <tr>
-            <td class="left aligned"><a href="{{ path('jury_contest', {contestId: c.cid}) }}">{{ c.name }}</a></td>
+            <td class="left aligned"><a href="{{ path('jury_contest', {contestId: c.cid}) }}">{{ c.name|xmu_contest_label }}</a></td>
             <td data-label="题数">{{ c.problems }}</td>
             <td data-label="开始">{{ c.start_at|date('Y-m-d H:i', 'Asia/Shanghai') }}</td>
             <td data-label="结束">{{ c.end_at|date('Y-m-d H:i', 'Asia/Shanghai') }}</td>

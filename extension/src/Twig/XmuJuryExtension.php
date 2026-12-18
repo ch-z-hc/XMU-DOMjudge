@@ -2,9 +2,11 @@
 
 namespace App\Twig;
 
+use App\Form\Extension\XmuContestChoiceExtension;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Extension\AbstractExtension;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 final class XmuJuryExtension extends AbstractExtension
@@ -13,6 +15,11 @@ final class XmuJuryExtension extends AbstractExtension
         private readonly Connection $db,
         private readonly AuthorizationCheckerInterface $auth,
     ) {}
+
+    public function getFilters(): array
+    {
+        return [new TwigFilter('xmu_contest_label', XmuContestChoiceExtension::label(...))];
+    }
 
     public function getFunctions(): array
     {

@@ -20,7 +20,7 @@
 <main class="ui main container">
   <div class="padding">
     <h1>
-      {{ contest.name }}
+      {{ contest.name|xmu_contest_label }}
       {% if mGroupName %}<span class="ui tiny label" style="vertical-align: middle;">{{ mGroupName }}</span>{% endif %}
       {% if not contest.enabled %}<span class="ui tiny yellow label" style="vertical-align: middle;">草稿</span>{% endif %}
     </h1>

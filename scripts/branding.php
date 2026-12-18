@@ -99,6 +99,7 @@ TWIG,
             "{% include 'xmu/partials/browser_tab.html.twig' with {pageTitle:pageTitle} only %}",
     ],
     'partials/problem_list' => [
+        "{{ contest.name | default('Contest') }}" => "{{ contest.name|default('Contest')|xmu_contest_label }}",
         <<<'TWIG'
                                         <h4 class="card-subtitle mb-2 text-muted">
                                             Type: {{ problem.problem.typesAsString }}
@@ -220,7 +221,7 @@ TWIG,
     'jury/contest' => [
         '<h1>Contest {{ contest.name }}</h1>' => <<<'TWIG'
 <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <h1 class="my-0 text-break">{{ contest.name }}</h1>
+    <h1 class="my-0 text-break">{{ contest.name|xmu_contest_label }}</h1>
     {% if is_granted('ROLE_ADMIN') and not contest.isLocked %}
         {{ button(path('jury_contest_edit', {contestId: contest.cid}), '编辑比赛', 'primary', 'edit') }}
     {% endif %}
@@ -255,6 +256,7 @@ TWIG,
         '>Login</a>.' => '>登录</a>',
     ],
     'partials/scoreboard' => [
+        '{{ current_contest.name }}' => '{{ current_contest.name|xmu_contest_label }}',
         '<div class="card" {% if refreshstop is defined %}data-ajax-refresh-stop="1"{% endif %}>' => <<<'TWIG'
     {% set xmuStandings = not jury and scoreboard is not null and not scoreboard.isScoring %}
     <div class="card" {% if refreshstop is defined %}data-ajax-refresh-stop="1"{% endif %}>

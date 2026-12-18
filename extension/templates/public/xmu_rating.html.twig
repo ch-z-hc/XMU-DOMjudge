@@ -62,7 +62,7 @@
     <div class="table-responsive mt-3">
         <table class="table xmu-ranking align-middle text-end text-nowrap{{ stages|length > 1 ? ' xmu-multi' }}">
             {% if single %}
-                <caption class="caption-top small text-wrap"><a href="{{ path('xmu_after_view', {cid:stages[0].cid,tab:'board'}) }}">{{ stages[0].name }}</a><time>{{ stages[0].date }}</time></caption>
+                <caption class="caption-top small text-wrap"><a href="{{ path('xmu_after_view', {cid:stages[0].cid,tab:'board'}) }}">{{ stages[0].name|xmu_contest_label }}</a><time>{{ stages[0].date }}</time></caption>
             {% endif %}
             <thead>
                 <tr>
@@ -75,7 +75,7 @@
                     {% elseif stages %}
                         <th class="d-none d-lg-table-cell">参赛场次</th><th class="d-none d-lg-table-cell">单场最高分</th>
                         {% for stage in stages %}
-                            <th scope="col" class="d-none d-lg-table-cell"><a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}" aria-label="{{ stage.name }}，{{ stage.date }}">{{ stage.date }}</a></th>
+                            <th scope="col" class="d-none d-lg-table-cell"><a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}" aria-label="{{ stage.name|xmu_contest_label }}，{{ stage.date }}">{{ stage.date }}</a></th>
                         {% endfor %}
                     {% endif %}
                 </tr>
@@ -121,7 +121,7 @@
                                 {% set item = row.scores[stage.cid] %}
                                 <tr{% if not item.participated %} class="xmu-absent"{% endif %}>
                                     <td class="text-start text-wrap text-break">
-                                        <a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}">{{ stage.name }}</a> <span class="small text-muted">{{ stage.date }}</span>
+                                        <a href="{{ path('xmu_after_view', {cid:stage.cid,tab:'board'}) }}">{{ stage.name|xmu_contest_label }}</a> <span class="small text-muted">{{ stage.date }}</span>
                                     </td>
                                     <td data-label="名次">{{ item.solved ? item.rank : '—' }}
                                         {% if item.solved and item.avgRank != item.rank %}

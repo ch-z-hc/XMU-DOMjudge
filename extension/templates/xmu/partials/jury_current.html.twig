@@ -6,12 +6,12 @@
       <details class="ui dropdown xmu-action-menu" data-current-contest="{{ current_contest_id }}">
         <summary>
           <span class="visually-hidden">切换比赛，</span>
-          <span class="text" title="{{ current_contest.name|default('选择比赛') }}">{{ current_contest.shortname|default('选择比赛') }}</span>
+          <span class="text" title="{{ current_contest.name|default('选择比赛')|xmu_contest_label }}">{{ current_contest.shortname|default('选择比赛') }}</span>
           <i class="dropdown icon" aria-hidden="true"></i>
         </summary>
         <div class="menu">
           {% for c in current_contests %}
-            <a class="item{{ c == current_contest ? ' active' }}"{% if c == current_contest %} aria-current="true"{% endif %} href="{{ path('jury_change_contest', {contestId: c.cid}) }}">{{ c.name }}</a>
+            <a class="item{{ c == current_contest ? ' active' }}"{% if c == current_contest %} aria-current="true"{% endif %} href="{{ path('jury_change_contest', {contestId: c.cid}) }}">{{ c.name|xmu_contest_label }}</a>
           {% endfor %}
           {% if current_contest %}
             <div class="divider"></div>
@@ -20,7 +20,7 @@
         </div>
       </details>
     {% else %}
-      <span>{{ current_contest.name }}</span>
+      <span>{{ current_contest.name|xmu_contest_label }}</span>
     {% endif %}
     {% if current_contest %}{% include 'partials/menu_countdown.html.twig' with {contest: current_contest} %}{% endif %}
   </div>

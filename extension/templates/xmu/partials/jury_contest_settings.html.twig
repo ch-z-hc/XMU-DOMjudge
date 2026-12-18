@@ -97,7 +97,7 @@
                 {% endif %}
                 {% set banner = contest.externalid|assetPath('contest') ?: globalBannerAssetPath() %}
                 {% if banner %}
-                    <div><dt>横幅</dt><dd><img src="{{ asset(banner) }}" alt="{{ contest.name }}"></dd></div>
+                    <div><dt>横幅</dt><dd><img src="{{ asset(banner) }}" alt="{{ contest.name|xmu_contest_label }}"></dd></div>
                 {% endif %}
             </dl>
         </details>
