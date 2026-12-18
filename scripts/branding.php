@@ -256,6 +256,14 @@ TWIG,
         '>Login</a>.' => '>登录</a>',
     ],
     'partials/scoreboard' => [
+        '>No active contest</p>' => ">{{ jury ? '暂无进行中的比赛' : 'No active contest' }}</p>",
+        'preliminary results - not final' => "{{ jury ? '成绩待确认' : 'preliminary results - not final' }}",
+        'final standings' => "{{ jury ? '最终成绩' : 'final standings' }}",
+        'contest over, waiting for results' => "{{ jury ? '比赛已结束，等待成绩' : 'contest over, waiting for results' }}",
+        '>The public scoreboard</a>' => '>公开榜单</a>',
+        'was frozen with {{ current_contest.minutesRemaining }} minutes remaining.' =>
+            '在比赛结束前 {{ current_contest.minutesRemaining }} 分钟封榜。',
+        'Submissions after the freeze are indicated with a blue corner.' => '蓝色角标表示封榜后的提交。',
         '{{ current_contest.name }}' => '{{ current_contest.name|xmu_contest_label }}',
         '<div class="card" {% if refreshstop is defined %}data-ajax-refresh-stop="1"{% endif %}>' => <<<'TWIG'
     {% set xmuStandings = not jury and scoreboard is not null and not scoreboard.isScoring %}
@@ -263,7 +271,7 @@ TWIG,
 TWIG,
         "{{ current_contest.starttime | printelapsedminutes(now) }}" => <<<'TWIG'
 {{ current_contest.starttime | printelapsedminutes(now) }}
-                    {% elseif xmuStandings %}
+                    {% elseif jury or xmuStandings %}
                         <i class="far fa-clock" aria-hidden="true"></i>
                         {{ current_contest.starttime | printtime }} – {{ current_contest.endtime | printtime }}
 TWIG,
@@ -272,6 +280,8 @@ TWIG,
 TWIG,
         "{% if showFlags and affiliation.country is defined %}\n                                                {{ affiliation.country|countryFlag }}\n                                            {% endif %}" => '',
         '<p id="lastmod">' => '{% if jury %}<p id="lastmod">',
+        "Last Update: {{ null | printtime('D d M Y H:i:s T') }}<br/>" => "更新于 {{ null | printtime('H:i:s') }}",
+        'using <a href="https://www.domjudge.org/"' => '<a href="https://www.domjudge.org/"',
         '    </p>' => '    </p>{% endif %}',
     ],
     'partials/scoreboard_table' => $flagCells + [
@@ -290,7 +300,7 @@ TWIG,
         '{% set problems = scoreboard.problems %}' => <<<'TWIG'
 {% set problems = scoreboard.problems %}
 {% set xmuBoard = not jury and not scoringScoreboard %}
-{% set juryBoard = app.request and app.request.attributes.get('_route') == 'jury_scoreboard' %}
+{% set juryBoard = app.request and app.request.attributes.get('_route') in ['jury_scoreboard', 'jury_team'] %}
 {% set xmuHome = xmuBoard and not public and limitToTeams is not null and submissions is defined %}
 {% set xmuUpsolves = xmuBoard and showTeamSubmissions ? xmu_upsolves(contest) : {} %}
 {% set xmuSolo = xmuBoard and (contest.teamCategories|first).externalid|default('') == 'xmu-solo' %}
@@ -329,9 +339,10 @@ TWIG,
         $nameHeading => '{% if juryBoard %}<th scope="col" colspan="{{ teamColspan }}">选手或队伍</th>{% elseif xmuBoard %}<th class="xmu-name-col" scope="col" colspan="{{ teamColspan }}">{{ xmuSolo ? "name" : "team" }}</th>{% else %}' . $nameHeading . '{% endif %}',
         '>rank</th>' => '>{{ juryBoard ? "排名" : "rank" }}</th>',
         '>score</th>' => '>{{ juryBoard ? "成绩" : "score" }}</th>',
+        '<table id="cell_legend"' => '<table id="cell_legend"{% if juryBoard %} aria-label="状态说明"{% endif %}',
         '>Cell colours</th>' => '>{{ juryBoard ? "状态说明" : "Cell colours" }}</th>',
         '<td>{{ description }}</td>' => <<<'TWIG'
-<td>{{ juryBoard ? {
+<td>{% if juryBoard %}<span class="score_{{ color }}" aria-hidden="true"></span>{% endif %}{{ juryBoard ? {
     'Solved, fastest':'最快通过', 'Solved first':'首次通过', 'Solved':'已通过',
     'Tried, incorrect':'未通过', 'Tried, pending':'评测中', 'Untried':'未提交'
 }[description]|default(description) : description }}</td>
@@ -359,6 +370,13 @@ TWIG,
         '{% set problemSpan = 2 %}' => '{% set problemSpan = showFlags ? 2 : 1 %}',
     ],
     'partials/scoreboard_summary' => [
+        'title="first solved"' => 'title="{{ juryBoard ? "首次通过时间" : "first solved" }}"',
+        'title="number of pending submissions"' => 'title="{{ juryBoard ? "待评测次数" : "number of pending submissions" }}"',
+        'title="number of rejected submissions"' => 'title="{{ juryBoard ? "未通过次数" : "number of rejected submissions" }}"',
+        'title="number of accepted submissions"' => 'title="{{ juryBoard ? "通过次数" : "number of accepted submissions" }}"',
+        'title="total solved"' => 'title="{{ juryBoard ? "通过总数" : "total solved" }}"',
+        'title="Summary"' => 'title="{{ juryBoard ? "汇总" : "Summary" }}"',
+        '>Summary</td>' => '>{{ juryBoard ? "汇总" : "Summary" }}</td>',
         '{% set summaryColspan = 2 %}' => '{% set summaryColspan = showFlags ? 2 : 1 %}',
     ],
     'team/team_modal' => $teamModal,

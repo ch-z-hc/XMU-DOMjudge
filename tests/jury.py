@@ -314,6 +314,24 @@ def check(page, root, username, password):
 
     page.set_viewport_size({'width': 768, 'height': 1024})
     visit('/scoreboard')
+    # 模拟定时刷新替换宽榜单，不能把评委带回左上角。
+    if page.locator('.desktop-scoreboard:visible').count():
+        assert page.evaluate('''() => {
+            const target = document.querySelector('[data-ajax-refresh-target]');
+            const area = target.querySelector('.desktop-scoreboard').closest('.table-responsive-xl');
+            area.style.maxHeight = '50px';
+            area.querySelector('table').style.minWidth = '1500px';
+            area.scrollTo(170, 27);
+            window[target.dataset.ajaxRefreshBefore]();
+            const next = area.cloneNode(true);
+            area.replaceWith(next);
+            window[target.dataset.ajaxRefreshAfter]();
+            const kept = next.scrollLeft === 170 && next.scrollTop === Math.min(27, next.scrollHeight - next.clientHeight);
+            next.style.removeProperty('max-height');
+            next.querySelector('table').style.removeProperty('min-width');
+            next.scrollTo(0, 0);
+            return kept;
+        }''')
     assert page.locator('.desktop-scoreboard:visible').evaluate_all("""tables => tables.every(table => {
         const first = table.querySelector('tr[data-team-id]');
         const header = table.querySelector('.scoreheader th');

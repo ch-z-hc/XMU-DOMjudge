@@ -73,6 +73,9 @@ TWIG,
                             const content = document.currentScript.parentElement;
                             document.currentScript.remove();
                             document.dispatchEvent(new Event('xmu:jury-content'));
+                            {% if refresh.ajax|default(false) %}
+                                {% include 'xmu/partials/jury_refresh.html.twig' %}
+                            {% endif %}
                             if (window.jQuery?.fn.bootstrapToggle) {
                                 $(content).find('input[data-toggle="toggle"]').not('[data-jury-table] input').bootstrapToggle();
                             }
@@ -644,6 +647,16 @@ TWIG,
         '{{ user.enabled | printYesNo }}' => "{{ user.enabled ? '是' : '否' }}",
         '                            Set' => '                            已设置',
         '                            Not set' => '                            未设置',
+    ],
+    'jury/scoreboard' => [
+        ' data-ajax-refresh-after="pinScoreheader"' => '',
+        $section('scoreboard', '{% block extrafooter %}', '{% endblock %}') . '{% endblock %}' => '',
+    ],
+    'jury/partials/team_score_and_submissions' => [
+        '>Score</h2>' => '>本场成绩</h2>',
+        '    Submissions' => '    提交记录',
+        'restricted to {{ restrictionText }}' => '仅显示 {{ restrictionText }}',
+        '>show all</a>' => '>查看全部</a>',
     ],
     'jury/team' => ["'Send message', 'secondary'" => "'发送消息', 'secondary'"],
 ];

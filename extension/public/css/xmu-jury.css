@@ -557,7 +557,26 @@ body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wra
     max-height: calc(100dvh - 5rem);
     overflow: auto;
 }
-.xjury-page .table-responsive-xl .desktop-scoreboard .scoreheader th { top: 0 !important; }
+.xjury-page .table-responsive-xl .desktop-scoreboard .scoreheader th { top: 0; }
+.xjury-page .mobile-scoreboard .scoreheader th { top: 89px; }
+.xjury-page #cell_legend { width: auto; }
+.xjury-page #cell_legend thead { display: none; }
+.xjury-page #cell_legend tbody { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.4rem; }
+.xjury-page #cell_legend tr { height: auto; border: 0; background: transparent; }
+.xjury-page #cell_legend td {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    width: auto;
+    border: 0;
+    color: var(--jury-muted);
+    font-size: .92rem;
+    white-space: nowrap;
+}
+.xjury-page #cell_legend td span { width: 1em; height: 1em; border-radius: .2em; border: 1px solid #0002; }
+.xjury-page #lastmod { position: static; margin: 1.1rem 0 0; }
+.xjury-page #lastmod, .xjury-page #lastmod a { color: var(--jury-muted); font-size: .88rem; }
+.xjury-page #lastmod a { margin-left: .8rem; }
 @media (max-width: 767.98px) {
     .xjury-page :is(.xjury-content,[data-configuration-info]) > .row > div > .table:not(.data-table) { table-layout: fixed; }
     .xjury-page .xjury-content .output_text { max-width: 100%; }
