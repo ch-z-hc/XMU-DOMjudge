@@ -56,25 +56,46 @@ final class XmuJuryExtension extends AbstractExtension
         return [new TwigFunction('xmu_jury_schedule', $this->schedule(...))];
     }
 
-    // 与比赛列表使用同一评委权限。值班人员优先看到进行中的比赛和最近的排期。
-    public function schedule(): array
+    public function schedule(int $page = 1, int $perPage = 15, ?string $division = null): array
     {
         if (!$this->auth->isGranted('ROLE_JURY')) {
-            return [];
+            return ['items' => [], 'page' => 1, 'pages' => 1, 'total' => 0, 'division' => null];
         }
-        return $this->db->fetchAllAssociative(
-            "SELECT c.cid, c.name, FLOOR(c.starttime) AS start_at, FLOOR(c.endtime) AS end_at,
+        // 和前台一样只将单一组别的比赛归入对应组。全部比赛仍包含无组别和多组别的比赛。
+        $division = in_array($division, ['xmu-solo', 'xmu-team'], true) ? $division : null;
+        $from = 'FROM contest c LEFT JOIN (
+                    SELECT cc.cid, CASE WHEN COUNT(*) = 1 THEN MAX(tc.externalid) END AS division
+                      FROM contestteamcategory cc JOIN team_category tc ON tc.categoryid = cc.categoryid
+                     GROUP BY cc.cid
+                 ) g ON g.cid = c.cid';
+        $params = [];
+        if ($division !== null) {
+            $from .= ' WHERE g.division = :division';
+            $params['division'] = $division;
+        }
+        // 先按组别筛选，再统计页数和取当前页。
+        $perPage = max(1, min(100, $perPage));
+        $total = (int) $this->db->fetchOne('SELECT COUNT(*) ' . $from, $params);
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min($pages, $page));
+        $offset = ($page - 1) * $perPage;
+        $items = $this->db->fetchAllAssociative(
+            "SELECT c.cid, c.name, c.shortname, c.is_locked AS locked, c.open_to_all_teams,
+                    c.starttime, c.endtime, g.division,
                     (SELECT COUNT(*) FROM contestproblem cp WHERE cp.cid = c.cid) AS problems,
-                    CASE WHEN c.starttime_enabled = 0 THEN 'paused'
+                    CASE WHEN c.enabled = 0 THEN 'disabled'
+                         WHEN c.starttime_enabled = 0 THEN 'paused'
                          WHEN c.starttime > UNIX_TIMESTAMP() THEN 'upcoming'
                          WHEN c.endtime <= UNIX_TIMESTAMP() THEN 'finished'
                          WHEN c.freezetime <= UNIX_TIMESTAMP() AND
                              (c.unfreezetime IS NULL OR c.unfreezetime > UNIX_TIMESTAMP()) THEN 'frozen'
                          ELSE 'live' END AS stage
-               FROM contest c WHERE c.enabled = 1
-              ORDER BY FIELD(stage, 'live', 'frozen', 'upcoming', 'paused', 'finished'),
+               $from
+              ORDER BY FIELD(stage, 'live', 'frozen', 'upcoming', 'paused', 'finished', 'disabled'),
                        IF(c.starttime > UNIX_TIMESTAMP(), c.starttime, -c.starttime), c.cid DESC
-              LIMIT 5"
+              LIMIT $perPage OFFSET $offset",
+            $params
         );
+        return ['items' => $items, 'page' => $page, 'pages' => $pages, 'total' => $total, 'division' => $division];
     }
 }

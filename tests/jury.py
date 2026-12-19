@@ -354,40 +354,61 @@ def check_rejudge_dialog(page, table, identifier):
 def check_schedule_layout(page):
     table = page.get_by_role('table', name='比赛列表')
     if not table.count():
+        assert page.get_by_text('暂无比赛', exact=True).is_visible()
         return
+    assert table.locator('thead th').all_text_contents() == ['组别', '比赛名称', '开始时间', '结束时间']
     page.evaluate('document.fonts.ready')
-    # 只在浏览器中加长赛名。桌面时间列不应移动，手机状态应与赛名首行对齐。
+    # 只在浏览器中加长赛名。桌面时间列不应移动，手机两行时间要避开题数和榜单。
     for width in [320, 375, 390, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 820})
         assert table.locator('tbody tr').first.evaluate("""row => {
-            const [name, time, , state, actions] = row.cells;
-            const title = name.querySelector('a');
-            const original = title.textContent;
-            const left = time.getBoundingClientRect().left;
+            const [group, name, start, end] = row.cells;
+            const title = name.querySelector('a[title="管理比赛"]');
+            const original = title.firstChild.nodeValue;
+            const left = start.getBoundingClientRect().left;
             try {
-                title.textContent = '长赛名 XMU'.repeat(20);
-                const badge = state.querySelector('.xjury-pill').getBoundingClientRect();
-                const first = title.getClientRects()[0];
-                return document.documentElement.scrollWidth <= innerWidth &&
-                    actions.getBoundingClientRect().right <= innerWidth &&
-                    (innerWidth >= 768 ? Math.abs(time.getBoundingClientRect().left - left) < 1 :
-                        badge.top < first.bottom && badge.bottom > first.top);
+                title.firstChild.nodeValue = '长赛名 XMU'.repeat(20);
+                const info = name.querySelector('.xjury-row-info').getBoundingClientRect();
+                if (!title.querySelector('.ui.label') || info.right > innerWidth ||
+                    document.documentElement.scrollWidth > innerWidth) return false;
+                if (innerWidth >= 768) return Math.abs(start.getBoundingClientRect().left - left) < 1;
+                return group.getBoundingClientRect().left >= name.getBoundingClientRect().right &&
+                    start.getBoundingClientRect().bottom <= end.getBoundingClientRect().top &&
+                    [...row.querySelectorAll('time')].every(time =>
+                        time.getClientRects().length === 1 && time.getBoundingClientRect().right <= info.left);
             } finally {
-                title.textContent = original;
+                title.firstChild.nodeValue = original;
             }
         }"""), width
 
     page.set_viewport_size({'width': 320, 'height': 568})
-    menu = page.locator('.xjury-more-menu')
-    trigger = menu.locator('summary')
-    trigger.press('ArrowDown')
-    menu.locator('.menu a:first-child:focus').wait_for()
-    assert menu.locator('.menu').evaluate("""el => {
-        const rect = el.getBoundingClientRect();
-        return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+    category = page.locator('#select_category')
+    category.locator('summary').press('ArrowDown')
+    page.keyboard.press('ArrowDown')
+    category.locator('a[href*="division=xmu-solo"]:focus').press('Enter')
+    page.wait_for_url('**/jury?division=xmu-solo')
+    assert category.locator('summary').inner_text().strip() == 'Individual'
+    assert not page.locator('[data-xmu-contest-row]:not([data-xmu-division="xmu-solo"])').count()
+    assert page.locator('.xmu-contest-toolbar').evaluate("""bar => {
+        const rect = bar.getBoundingClientRect();
+        return bar.scrollWidth <= bar.clientWidth && [...bar.children].every(el =>
+            Math.abs(el.getBoundingClientRect().top - rect.top) < 1);
     }""")
-    page.keyboard.press('Escape')
-    assert trigger.evaluate('el => el === document.activeElement && !el.parentElement.open')
+    category.locator('summary').press('ArrowDown')
+    category.locator('a:first-child:focus').press('Enter')
+    page.wait_for_url('**/jury')
+    assert table.is_visible()
+
+    for menu in page.locator('#select_category, .xjury-more-menu').all():
+        trigger = menu.locator('summary')
+        trigger.press('ArrowDown')
+        menu.locator('.menu a:first-child:focus').wait_for()
+        assert menu.locator('.menu').evaluate("""el => {
+            const rect = el.getBoundingClientRect();
+            return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+        }""")
+        page.keyboard.press('Escape')
+        assert trigger.evaluate('el => el === document.activeElement && !el.parentElement.open')
 
 
 def check(page, root, username, password):
@@ -462,9 +483,6 @@ def check(page, root, username, password):
         assert page.evaluate('document.body.scrollWidth <= innerWidth'), width
         columns = nav.locator('section').evaluate_all('items => new Set(items.map(el => el.offsetLeft)).size')
         assert columns == (2 if width < 768 else 4), width
-        if width < 768:
-            assert page.locator('.xjury-schedule tr td:first-child').evaluate_all(
-                'cells => cells.every(td => td.clientWidth >= td.parentElement.clientWidth * .6)'), width
     nav.get_by_role('link', name='登录账号').click()
     page.wait_for_url(root + '/jury/users')
     assert page.title() == '登录账号'

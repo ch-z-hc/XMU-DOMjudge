@@ -1,4 +1,4 @@
 {%- set name = contest.name|default('XMU Judge') -%}
-{%- set group = (contest.teamCategories|default([])|first).externalid|default('') -%}
+{%- set group = group ?? (contest.teamCategories|default([])|first).externalid|default('') -%}
 {%- set suffix = xmu_divisions[group] is defined ? ' · ' ~ xmu_divisions[group] : '' -%}
 {{- suffix and name ends with suffix ? name|slice(0, -(suffix|length)) : name|xmu_contest_label -}}
