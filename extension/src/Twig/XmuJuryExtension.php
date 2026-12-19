@@ -82,7 +82,6 @@ final class XmuJuryExtension extends AbstractExtension
         $items = $this->db->fetchAllAssociative(
             "SELECT c.cid, c.name, c.shortname, c.is_locked AS locked, c.open_to_all_teams,
                     c.starttime, c.endtime, g.division,
-                    (SELECT COUNT(*) FROM contestproblem cp WHERE cp.cid = c.cid) AS problems,
                     CASE WHEN c.enabled = 0 THEN 'disabled'
                          WHEN c.starttime_enabled = 0 THEN 'paused'
                          WHEN c.starttime > UNIX_TIMESTAMP() THEN 'upcoming'

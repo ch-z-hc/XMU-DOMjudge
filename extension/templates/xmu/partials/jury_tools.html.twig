@@ -94,27 +94,27 @@
     </a>
 {% endmacro %}
 
-<nav class="{{ compact ? 'xjury-nav' : 'xjury-tools' }}" aria-label="评委后台">
-  {% if compact %}
-    <a href="{{ path('jury_index') }}"><i class="angle left icon" aria-hidden="true"></i>工作台</a>
-  {% endif %}
-  {% for group in groups|filter(group => group.visible) %}
-    {% set links = group.links|filter(item => item) %}
-    {% set more = group.more|filter(item => item) %}
-    {% if compact %}
-      <div class="dropdown{{ group.active ? ' is-current' }}">
-        <button type="button" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ group.label }}">
-          <span>{{ group.label }}</span><span>{{ group.short }}</span>
-        </button>
-        <div class="dropdown-menu">
-          {% for item in links %}{{ _self.link(item, alerts, true, false) }}{% endfor %}
-          {% if more %}
-            <hr class="dropdown-divider">
-            {% for item in more %}{{ _self.link(item, alerts, true, true) }}{% endfor %}
-          {% endif %}
-        </div>
-      </div>
-    {% else %}
+{% if compact %}
+  {% set peopleItems %}
+    {% for item in groups.people.links|merge(groups.people.more)|filter(item => item) %}
+      {{ _self.link(item, alerts, false, true) }}
+    {% endfor %}
+  {% endset %}
+  {% set moreItems %}
+    {% for key, group in groups|filter(group => group.visible) %}
+      {% if key != 'people' %}
+        {% for item in group.links|merge(group.more)|filter(item => item and item[0] not in ['jury_submissions','jury_clarifications','jury_scoreboard']) %}
+          {{ _self.link(item, alerts, false, true) }}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  {% endset %}
+  {% include 'xmu/partials/jury_bar.html.twig' %}
+{% else %}
+  <nav class="xjury-tools" aria-label="评委后台">
+    {% for group in groups|filter(group => group.visible) %}
+      {% set links = group.links|filter(item => item) %}
+      {% set more = group.more|filter(item => item) %}
       <section>
         <h2 class="ui small dividing header">{{ group.label }}</h2>
         {% for item in links %}{{ _self.link(item, alerts, false, false) }}{% endfor %}
@@ -127,7 +127,6 @@
           </div>
         {% endif %}
       </section>
-    {% endif %}
-  {% endfor %}
-  {% if compact %}{% include 'xmu/partials/jury_current.html.twig' %}{% endif %}
-</nav>
+    {% endfor %}
+  </nav>
+{% endif %}

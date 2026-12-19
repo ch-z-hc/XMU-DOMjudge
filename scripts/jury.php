@@ -570,6 +570,7 @@ TWIG,
         'Edit all judgehosts' => '编辑全部评测机',
     ],
     'jury/submissions' => [
+        '<h1>Submissions</h1>' => '<h1 class="visually-hidden">{{ block(\'title\') }}</h1>',
         // 视图切换使用普通链接，避免方向键触发整页刷新。
         $section('submissions', '<div class="btn-group btn-group-sm mb-3"', '    {% if disabledLangs %}') => <<<'TWIG'
 <div class="xjury-statusbar">
@@ -647,7 +648,8 @@ TWIG => <<<'TWIG'
 TWIG,
     ],
     'jury/clarifications' => [
-        '<div class="alert alert-danger">No active contests</div>' => "{% include 'xmu/partials/jury_empty.html.twig' with {message:'暂无已开放的比赛', icon:'calendar'} only %}",
+        '<h1>Clarifications</h1>' => '<h1 class="visually-hidden">{{ block(\'title\') }}</h1>',
+        '<div class="alert alert-danger">No active contests</div>' => "{% include 'xmu/partials/jury_empty.html.twig' with {message:'当前没有开放的比赛', icon:'calendar'} only %}",
         $section('clarifications', '<div class="float-end">', "    {%- endif %}\n\n    <script>") => <<<'TWIG'
 {% set currentFilter = currentFilter in ['new', 'handled', 'general'] ? currentFilter : null %}
         <div class="xjury-statusbar">
@@ -737,6 +739,14 @@ TWIG,
         "'Judge remaining testcases'" => "'评测剩余测试点'",
     ],
     'jury/scoreboard' => [
+        '<div data-ajax-refresh-target' => "<h1 class=\"visually-hidden\">{{ block('title') }}</h1>\n    <div data-ajax-refresh-target",
+        $section('scoreboard', "{% include 'partials/scoreboard.html.twig'", "\n    </div>") => <<<'TWIG'
+{% if current_contest %}
+            {% include 'partials/scoreboard.html.twig' with {jury: is_granted('ROLE_JURY'), public: not is_granted('ROLE_JURY'), show_balloon_public_message: not is_granted('ROLE_JURY')} %}
+        {% else %}
+            {% include 'xmu/partials/jury_empty.html.twig' with {message: current_contests ? '请选择比赛' : '当前没有开放的比赛', icon:'calendar'} only %}
+        {% endif %}
+TWIG,
         ' data-ajax-refresh-after="pinScoreheader"' => '',
         $section('scoreboard', '{% block extrafooter %}', '{% endblock %}') . '{% endblock %}' => '',
     ],
@@ -968,7 +978,7 @@ TWIG,
     'Refresh now!' => '立即刷新',
 ];
 $pages['jury/balloons'] += [
-    '<p class="nodata">No active contest</p>' => "{% include 'xmu/partials/jury_empty.html.twig' with {message:'暂无已开放的比赛', icon:'calendar'} only %}",
+    '<p class="nodata">No active contest</p>' => "{% include 'xmu/partials/jury_empty.html.twig' with {message:'当前没有开放的比赛', icon:'calendar'} only %}",
     'is now frozen.' => '已封榜。', 'Scoreboard of c' => '比赛 c',
     '</i> Filter' => '</i> 筛选',
     'Filter on affiliation(s)' => '学校与机构', 'Filter on locations(s)' => '座位', 'Filter on category(s)' => '参赛分组',

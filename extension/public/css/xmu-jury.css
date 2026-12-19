@@ -484,31 +484,7 @@ body:has(.xjury-shell) .modal .btn {
 }
 .xjury-page-head, .xjury-list-top { justify-content: space-between; }
 .xjury-page-head h1 { margin: 0 !important; }
-.xjury-content .xjury-title-tabs {
-    display: flex;
-    align-items: stretch;
-    gap: 1.75rem;
-}
-.xjury-content .xjury-title-tabs > :is(h1:not(.ui), a) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    margin: 0;
-    padding: 0 0 .45rem;
-    border-bottom: 2px solid transparent;
-    color: #526071;
-    font: 500 1rem/1.4 var(--xmu-font);
-    white-space: nowrap;
-    text-decoration: none;
-    letter-spacing: normal;
-}
-.xjury-content .xjury-title-tabs > h1:not(.ui) {
-    color: #1769aa;
-    font-weight: 700;
-    border-color: var(--jury-blue);
-}
-.xjury-content .xjury-title-tabs > a:hover { color: #1769aa; border-color: #b4d4ed; }
-.xjury-title-tabs a:focus-visible, .xjury-list-top .ui.button:focus-visible,
+.xjury-list-top .ui.button:focus-visible,
 .xjury-statusbar .ui.button:focus-visible, .xjury-columns:focus-within {
     outline: 2px solid var(--jury-blue);
     outline-offset: 2px;
@@ -531,15 +507,9 @@ body:has(.xjury-shell) .modal .btn {
 }
 .xjury-columns input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--jury-blue); }
 @media (max-width: 767.98px) {
-    .xjury-content .xjury-title-tabs { width: 100%; justify-content: space-between; gap: .35rem; }
-    .xjury-content .xjury-title-tabs > :is(h1:not(.ui), a) { min-height: 40px; font-size: .95rem; }
     .xjury-list-filters { flex: 1 0 min(100%, 20rem); }
     .xjury-list-filters .ui.search { flex: 1; min-width: 0; }
 }
-@media (max-width: 359.98px) {
-    .xjury-content .xjury-title-tabs > :is(h1:not(.ui), a) { font-size: .9rem; }
-}
-
 .xjury-list-header ~ h2.h5 { margin-block: 1.25rem .4rem; color: var(--jury-ink); font-size: 1rem; font-weight: 600; }
 .xjury-content td.xjury-name > a:has(.xjury-group-color) {
     display: inline-flex;
@@ -639,28 +609,180 @@ body:has(.xjury-shell) .modal .btn {
 }
 /* 读屏用的绝对定位表头必须随表格滚动，不能撑宽整个视口。 */
 .xjury-page .table-responsive { position: relative; }
-.xjury-bar { margin-bottom: 1.4rem; }
-.xjury-bar-links { gap: .5rem; }
+/* 评委导航与赛外菜单共用蓝色下划线。 */
+.xjury-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin-bottom: 1.35rem;
+    border-bottom: var(--jury-rule);
+}
+.xjury-bar-links {
+    display: flex;
+    align-items: stretch;
+    gap: 1.6rem;
+}
+.xjury-bar-links > details { display: flex; align-items: stretch; }
 .xjury-bar-links > a,
-.xjury-bar-links .xjury-more-menu > summary {
-    min-height: 36px;
-    padding: 0 1rem;
+.xjury-bar-links > .ui.dropdown.xmu-action-menu > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    padding: 0 .18rem;
+    white-space: nowrap;
+    color: var(--jury-text);
+    font: 500 1rem/1.4 var(--xmu-font);
+    text-decoration: none;
+    cursor: pointer;
+}
+.xjury-bar-links > a:hover,
+.xjury-bar-links > details:is([open], :hover) > summary {
+    color: var(--jury-blue-ink);
+    border-bottom-color: #9cc8ec;
+}
+.xjury-bar-links > a[aria-current],
+.xjury-bar-links > details.is-current > summary {
+    color: #1678c2;
+    font-weight: 700;
+    border-bottom-color: var(--jury-blue);
+}
+.xjury-bar-links > a:focus-visible,
+.xjury-bar-links > details > summary:focus-visible {
+    outline: 2px solid var(--jury-blue);
+    outline-offset: -2px;
+}
+.xjury-bar-links > details > summary > .dropdown.icon {
+    margin: 0 0 0 .4rem;
+    font-size: .8em;
+    opacity: .75;
+}
+.xjury-shell .ui.dropdown.xmu-action-menu[open]:not(:where(#select_category)) > .menu {
+    border: 1px solid #dbe4ee !important;
+    border-radius: var(--jury-radius) !important;
+    box-shadow: 0 2px 6px #22384e1f !important;
+    padding: .35rem !important;
+    background: #fff !important;
+}
+.xjury-more-panel {
+    min-width: 12.5rem !important;
+    z-index: 40 !important;
+}
+.xjury-more-panel a.item,
+.xjury-inline-menu > .menu > .item {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: .52rem .75rem !important;
+    font-size: .9rem !important;
+    font-weight: 400 !important;
+    color: var(--jury-text) !important;
+    border-radius: var(--jury-radius) !important;
+    text-decoration: none !important;
+    transition: background-color .12s ease, color .12s ease;
+}
+.xjury-more-panel a.item:hover,
+.xjury-inline-menu > .menu > .item:hover {
+    background: #f3f6fa !important;
+    color: var(--jury-ink) !important;
+}
+.xjury-more-panel a.item.active {
+    background: var(--jury-blue-soft) !important;
+    color: var(--jury-blue-ink) !important;
+    font-weight: 600 !important;
+}
+.xjury-more-panel a.item:focus-visible,
+.xjury-inline-menu > .menu > .item:focus-visible {
+    outline: 2px solid var(--jury-blue);
+    outline-offset: -2px;
+}
+.xjury-more-panel .divider,
+.xjury-inline-menu > .menu > .divider {
+    margin: .3rem .25rem !important;
+    border-top: 1px solid #e4ebf2 !important;
+}
+
+/* 仅在赛中页显示的比赛切换器 */
+.xjury-bar-right {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+.xjury-bar-right:not(:has(.xjury-current)) { display: none; }
+.xjury-current {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    color: var(--jury-muted);
+    font-size: .86rem;
+}
+.xjury-current .ui.dropdown { display: inline-flex; align-items: center; min-width: 0; }
+.xjury-current .xmu-action-menu > summary {
+    min-height: 32px;
+    padding: 0 .7rem;
     border-radius: var(--jury-radius);
-    font-size: 1rem;
+    background: #fff;
+    border: 1px solid #d7e1eb;
+    box-shadow: none;
+    color: var(--jury-ink);
+    font-weight: 500;
+    gap: .35rem;
+    transition: border-color .14s ease, background-color .14s ease;
+}
+.xjury-current .xmu-action-menu > summary:hover {
+    border-color: #bccad8;
+    background: var(--jury-surface);
+}
+.xjury-current .xmu-action-menu > summary > .dropdown.icon {
+    margin: 0 !important;
+    font-size: .8em !important;
+    opacity: .65;
+}
+.xjury-current .ui.dropdown .text {
+    max-width: 11em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.xjury-current .ui.dropdown .menu > .item {
+    max-width: min(26em, 85vw);
+    white-space: normal;
+    line-height: 1.5;
+}
+.xjury-current .navbar-text {
+    padding: 0;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-size: .83rem;
+    color: var(--jury-muted);
+}
+.xjury-current .navbar-text > span { padding-left: 0 !important; }
+
+@media (max-width: 991.98px) {
+    .xjury-bar { border: 0; margin-bottom: 1rem; }
+    .xjury-bar-links { width: 100%; border-bottom: var(--jury-rule); }
+    .xjury-bar-right { margin-left: 0; width: 100%; }
+    .xjury-current { justify-content: space-between; width: 100%; }
 }
 @media (max-width: 767.98px) {
+    .xjury-bar-links { gap: 1rem; }
     .xjury-bar-links:has(.xjury-more-menu) {
-        flex: 0 1 25rem;
         display: grid;
-        grid-template-columns: repeat(3, 1fr) 1.2fr;
+        grid-template-columns: repeat(4, 1fr) repeat(2, 1.15fr);
+        gap: 0;
     }
     .xjury-bar-links > a,
-    .xjury-bar-links .xjury-more-menu > summary {
-        justify-content: center;
-        min-height: 38px;
-        padding: 0 .6rem;
-    }
-    .xjury-bar-links .xjury-more-menu > summary { box-sizing: border-box; width: 100%; }
+    .xjury-bar-links > .ui.dropdown.xmu-action-menu > summary { padding: 0; width: 100%; }
+    .xjury-bar-links:has(.xjury-more-menu) > a > span,
+    .xjury-bar-links > .xjury-people-menu > summary > span { display: none; }
+    .xjury-bar-links > details > summary > .dropdown.icon { margin-left: .17rem; }
+    .xjury-bar-links > details.ui.dropdown > .menu { left: auto; right: 0; }
 }
 
 .xjury-pager {
@@ -714,15 +836,7 @@ a.xjury-page-btn:focus-visible {
 /* 反向按 Tab 时为固定顶栏留出空间，连续切换焦点时不等待平滑滚动。 */
 html:has(.xjury-home) { scroll-padding-block: 4rem .5rem; }
 html:has(.xjury-home :focus-visible) { scroll-behavior: auto; }
-.xjury-row-info {
-    display: inline-block;
-    margin-inline-start: .45rem;
-    color: #536073;
-    font-size: 13px;
-    font-weight: 400;
-    white-space: nowrap;
-}
-.xjury-row-info a { margin-inline-start: .6rem; }
+.xjury-home .xjury-row-board { margin-inline-start: .6rem; white-space: nowrap; font-size: .93rem; }
 .xjury-home .xjury-clean-table a:focus-visible,
 .xjury-shell .xjury-text-action:focus-visible {
     outline: 2px solid var(--jury-blue);
@@ -740,20 +854,6 @@ html:has(.xjury-home :focus-visible) { scroll-behavior: auto; }
 }
 @media (max-width: 767.98px) {
     html:has(.xjury-home) { scroll-padding-top: 7rem; }
-    /* 题数和榜单排在时间旁边，组别宽度不挤压日期。 */
-    .xjury-home tr[data-xmu-contest-row] { position: relative; }
-    .xjury-home .xmu-contests .ui.table tr[data-xmu-contest-row] td:nth-child(n+3) {
-        padding-right: 4.5rem !important;
-    }
-    .xjury-row-info {
-        position: absolute;
-        right: .75rem;
-        bottom: calc(12px + .25rem);
-        display: grid;
-        grid-template-rows: repeat(2, 1fr);
-        justify-items: end;
-        gap: .8rem;
-    }
     .xjury-duty .xjury-page-head { margin-bottom: .85rem; }
     .xjury-duty .xjury-clean-table { border-top: var(--jury-rule); }
     .xjury-duty .xjury-clean-table tbody tr {

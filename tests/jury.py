@@ -22,12 +22,6 @@ def check_list(page, path):
 
     # 窄屏只收起次要列。即使横向滚动完整的表格，搜索框仍留在原处。
     page.set_viewport_size({'width': 320, 'height': 820})
-    tabs = page.locator('.xjury-title-tabs')
-    if tabs.count():
-        assert tabs.evaluate("""nav => {
-            const boxes = [...nav.children].map(el => el.getBoundingClientRect());
-            return boxes.every(box => box.top < boxes[0].bottom && box.right <= innerWidth);
-        }"""), path
     if path == '/teams':
         for group, original in [('个人组', 'Individual'), ('团队组', 'Team')]:
             match = tables.locator(f'.xjury-group[title="{original}"]').first
@@ -369,7 +363,14 @@ def check_schedule_layout(page):
         return
     assert table.locator('thead th').all_text_contents() == ['组别', '比赛名称', '开始时间', '结束时间']
     page.evaluate('document.fonts.ready')
-    # 只在浏览器中加长赛名。桌面时间列不应移动，手机两行时间要避开题数和榜单。
+    assert table.locator('tbody td:nth-child(2)').evaluate_all(r'''cells => cells.every(cell => {
+        const stage = cell.querySelector('a[title="管理比赛"] .label').textContent.trim();
+        const board = cell.querySelector('a[href$="/scoreboard"]');
+        const extra = [...cell.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join('');
+        return !/\d+\s*题/.test(extra) && !cell.querySelector('.xjury-row-info') &&
+            Boolean(board) === ['进行中', '封榜中'].includes(stage);
+    })''')
+    # 只在浏览器中加长赛名。桌面时间列不应移动，手机两行时间应保持完整。
     for width in [320, 375, 390, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 820})
         assert table.locator('tbody tr').first.evaluate("""row => {
@@ -379,14 +380,14 @@ def check_schedule_layout(page):
             const left = start.getBoundingClientRect().left;
             try {
                 title.firstChild.nodeValue = '长赛名 XMU'.repeat(20);
-                const info = name.querySelector('.xjury-row-info').getBoundingClientRect();
-                if (!title.querySelector('.ui.label') || info.right > innerWidth ||
+                const board = name.querySelector('a[href$="/scoreboard"]');
+                if (!title.querySelector('.ui.label') || board?.getBoundingClientRect().right > innerWidth ||
                     document.documentElement.scrollWidth > innerWidth) return false;
                 if (innerWidth >= 768) return Math.abs(start.getBoundingClientRect().left - left) < 1;
                 return group.getBoundingClientRect().left >= name.getBoundingClientRect().right &&
                     start.getBoundingClientRect().bottom <= end.getBoundingClientRect().top &&
                     [...row.querySelectorAll('time')].every(time =>
-                        time.getClientRects().length === 1 && time.getBoundingClientRect().right <= info.left);
+                        time.getClientRects().length === 1 && time.getBoundingClientRect().right <= innerWidth);
             } finally {
                 title.firstChild.nodeValue = original;
             }
@@ -410,7 +411,7 @@ def check_schedule_layout(page):
     page.wait_for_url('**/jury')
     assert table.is_visible()
 
-    for menu in page.locator('#select_category, .xjury-more-menu').all():
+    for menu in page.locator('#select_category, .xjury-people-menu, .xjury-more-menu').all():
         trigger = menu.locator('summary')
         trigger.press('ArrowDown')
         menu.locator('.menu a:first-child:focus').wait_for()
@@ -444,7 +445,7 @@ def check(page, root, username, password):
         assert response.ok, (path, response.status)
         assert page.evaluate('window.juryUnstyled') == [], path
         assert page.title() and not page.title().endswith((' · 评委后台', ' · XMU Judge')), path
-        page.locator('nav.xjury-nav').wait_for()
+        page.locator('nav.xjury-bar').wait_for()
         page.evaluate('document.fonts.ready')
         assert menu.count() == 1 and entry.get_attribute('aria-current') == 'page', path
         assert page.locator('link[href*="/loj/semantic.min.css"]').count() == 1, path
@@ -498,15 +499,24 @@ def check(page, root, username, password):
     page.wait_for_url(root + '/jury/users')
     assert page.title() == '登录账号'
     assert entry.get_attribute('aria-current') == 'page'
-    assert nav.locator('.is-current button').get_attribute('aria-label') == '人员管理'
-    assert nav.get_by_role('link', name='工作台').is_visible()
+    assert nav.locator('.is-current summary').get_attribute('aria-label') == '人员管理'
+    assert nav.get_by_role('link', name='比赛管理').is_visible()
     assert page.locator('[id=menuDefault]').count() == 1
     for width in [1440, 1200, 1024, 992, 768, 390, 320]:
         page.set_viewport_size({'width': width, 'height': 820})
         assert nav.evaluate('el => el.scrollWidth <= el.clientWidth'), width
-        assert nav.locator('button').evaluate_all('items => new Set(items.map(el => el.getBoundingClientRect().top)).size === 1'), width
+        assert nav.locator('.xjury-bar-links > *').evaluate_all('items => new Set(items.map(el => el.getBoundingClientRect().top)).size === 1'), width
     page.set_viewport_size({'width': 1920, 'height': 1080})
-    nav.get_by_role('button', name='人员管理').click()
+    for label in ['提交记录', '比赛答疑', '比赛榜单']:
+        link = nav.get_by_role('link', name=label, exact=True)
+        target = link.get_attribute('href')
+        link.press('Enter')
+        page.wait_for_url(root + target)
+        assert nav.locator('.xjury-bar-links > a[aria-current="page"]').count() == 1
+        assert link.get_attribute('aria-current') == 'page'
+        assert not page.locator('.xjury-title-tabs').count()
+        assert page.locator('.xjury-content h1').first.inner_text() == label
+    nav.locator('.xjury-people-menu summary').click()
     assert nav.get_by_role('link', name='登录账号').is_visible()
 
     for path in ['/users', '/teams', '/problems', '/contests', '/categories', '/affiliations']:
@@ -710,10 +720,10 @@ def check(page, root, username, password):
         return !first || !header || header.getBoundingClientRect().bottom <= first.getBoundingClientRect().top + 1;
     })""")
     page.set_viewport_size({'width': 390, 'height': 844})
-    nav.get_by_role('button', name='系统管理').click()
+    nav.locator('.xjury-more-menu summary').click()
     nav.get_by_role('link', name='评测机').click()
     page.wait_for_url(root + '/jury/judgehosts')
-    nav.get_by_role('link', name='工作台').click()
+    nav.get_by_role('link', name='比赛管理', exact=True).click()
     page.wait_for_url(root + '/jury')
     # 等首页首轮告警更新完成，再操作评测机入口。
     page.evaluate("""() => new Promise(resolve => $(() => {

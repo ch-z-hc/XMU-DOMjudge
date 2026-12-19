@@ -77,9 +77,9 @@
           </a>
           {% if juryList %}
             {% if c.locked %}<span class="ui mini basic label">已锁定</span>{% endif %}
-            <span class="xjury-row-info">{{ c.problems }} 题{% if stage in ['live', 'frozen'] %}
-              <a href="{{ path('jury_scoreboard') }}">榜单</a>
-            {% endif %}</span>
+            {% if stage in ['live', 'frozen'] %}
+              <a class="xjury-row-board" href="{{ path('jury_scoreboard') }}">榜单</a>
+            {% endif %}
           {% endif %}
         </td>
         {% for time in [c.starttime, c.endtime] %}
