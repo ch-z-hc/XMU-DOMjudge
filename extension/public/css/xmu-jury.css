@@ -199,7 +199,7 @@
     vertical-align: middle;
     cursor: pointer;
 }
-.xjury-content .xjury-switch .form-check-input {
+.xjury-content :is(.xjury-switch, .xjury-columns) .form-check-input {
     width: 2.35rem;
     height: 1.32rem;
     margin: 0;
@@ -522,7 +522,7 @@ body:has(.xjury-shell) .modal .btn {
 .xjury-page-head, .xjury-list-top { justify-content: space-between; }
 .xjury-page-head h1 { margin: 0 !important; }
 .xjury-list-top .ui.button:focus-visible,
-.xjury-statusbar .ui.button:focus-visible, .xjury-columns:focus-within {
+.xjury-statusbar .ui.button:focus-visible, .xjury-columns input:focus-visible {
     outline: 2px solid var(--jury-blue);
     outline-offset: 2px;
 }
@@ -533,16 +533,27 @@ body:has(.xjury-shell) .modal .btn {
 .xjury-list-actions .ui.button, .xjury-statusbar .ui.button { margin: 0; }
 .xjury-list-header .xjury-list-top { margin-top: 1rem; }
 .xjury-list-filters { gap: 1rem; }
-.xjury-columns {
+.xjury-columns.form-switch {
     display: inline-flex;
     align-items: center;
     gap: .45rem;
-    min-height: 36px;
+    min-height: 38px;
+    padding: 0;
     color: #526071;
     cursor: pointer;
     white-space: nowrap;
 }
-.xjury-columns input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--jury-blue); }
+@media (pointer: coarse) {
+    .xjury-columns.form-switch { min-height: 44px; }
+}
+@media (forced-colors: active) {
+    .xjury-content .xjury-columns input.form-check-input {
+        appearance: auto;
+        width: 1.25rem;
+        height: 1.25rem;
+        background-image: none;
+    }
+}
 @media (max-width: 767.98px) {
     .xjury-list-filters { flex: 1 0 min(100%, 20rem); }
     .xjury-list-filters .ui.search { flex: 1; min-width: 0; }

@@ -53,7 +53,7 @@ def check_awards(page, root):
 
 def check_list(page, path):
     search = page.locator('#xjury-search')
-    columns = page.locator('#xjury-columns')
+    columns = page.get_by_role('switch', name='全部列', exact=True)
     tables = page.locator('[data-jury-table]')
     assert search.is_visible() and not page.locator('.table-wrapper .dt-search').count(), path
     assert page.locator('.xmu-list-search #xjury-search').count() == 1, path
@@ -78,8 +78,11 @@ def check_list(page, path):
                 search.fill('')
     wide = tables.locator('thead .xjury-wide-field').first
     wide.wait_for(state='detached')
+    search.press('Tab')
+    assert columns.evaluate("""input => input === document.activeElement &&
+        getComputedStyle(input).outlineStyle !== 'none'"""), path
     columns.press('Space')
-    assert tables.locator('thead .xjury-extra').count(), path
+    assert columns.is_checked() and tables.locator('thead .xjury-extra').count(), path
     assert page.evaluate("""() => {
         const input = document.getElementById('xjury-search');
         const left = input.getBoundingClientRect().left;
@@ -578,7 +581,8 @@ def check(page, root, username, password):
         assert table.evaluate('el => el.clientWidth >= el.closest(".table-wrapper").clientWidth - 2'), path
         headers = table.locator('thead th:visible')
         before = headers.count()
-        page.locator('#xjury-columns').check()
+        page.locator('.xjury-columns').click()
+        assert page.locator('.xjury-columns').evaluate("label => getComputedStyle(label).outlineStyle === 'none'"), path
         assert headers.count() > before, path
         page.locator('#xjury-columns').uncheck()
         assert headers.count() == before, path
