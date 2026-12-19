@@ -68,7 +68,7 @@
               <div class="fields" style="margin-bottom: 0;">
                 <div class="nine wide field">
                   <select name="probid" aria-label="从题库选择题目" style="height: 38px;" required>
-                    <option value="">从题库选择题目加入本场比赛 …</option>
+                    <option value="">从题库选择题目</option>
                     {% for item in pickable %}
                       <option value="{{ item.probid }}">#{{ item.probid }}. {{ item.name }}{{ item.private ? '（私有）' : '' }}</option>
                     {% endfor %}

@@ -1,0 +1,41 @@
+{% macro row(option, columns, index, key, value) %}
+  {% import 'xmu/partials/jury_config_label.html.twig' as text %}
+  {% set name = 'config_' ~ option.name ~ '[' ~ index ~ ']' %}
+  <div data-collection-item>
+    {% for column, label in columns %}
+      {% set choices = column == 'key' ? option.key_options : option.value_options %}
+      {% set selected = column == 'key' ? key : value %}
+      {% set field = name ~ (option.type == 'array_keyval' ? '[' ~ column ~ ']' : '') %}
+      {% if choices is not null %}
+        <select class="form-select" name="{{ field }}" aria-label="{{ label }}">
+          {% for id, title in choices %}
+            <option value="{{ id }}"{{ selected is not null and selected == id ? ' selected' }}>
+              {{- title == '' ? label : text.choice(option.name, id, title) -}}
+            </option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="text" class="form-control" name="{{ field }}" value="{{ selected }}"
+               placeholder="{{ label }}" aria-label="{{ label }}"{% if option.name == 'results_prio' %} inputmode="numeric"{% endif %}>
+      {% endif %}
+    {% endfor %}
+    <button type="button" class="xjury-config-remove" aria-label="移除本行" title="移除本行">
+      <i class="fas fa-trash-alt" aria-hidden="true"></i>
+    </button>
+  </div>
+{% endmacro %}
+
+{% set columns = {
+  results_prio:{key:'评测结果', val:'优先级'}, results_remap:{key:'原结果', val:'映射结果'},
+  clar_categories:{key:'分类标识', val:'分类名称'}, clar_queues:{key:'队列标识', val:'队列名称'},
+  external_judgement_types:{key:'结果编号', val:'结果名称'}
+}[key] ?? (option.type == 'array_val' ? {val:'回复内容'} : {key:'键', val:'值'}) %}
+<div data-collection="{{ key }}">
+  {% for k, value in option.value %}
+    {{ _self.row(option, columns, loop.index0, k, value) }}
+  {% endfor %}
+  <template data-index="{{ option.value|length }}">{{ _self.row(option, columns, '__idx__', null, null) }}</template>
+  <button type="button" class="xjury-config-add">
+    <i class="fas fa-plus" aria-hidden="true"></i>{{ {results_prio:'添加结果', results_remap:'添加映射', clar_categories:'添加分类', clar_queues:'添加队列', clar_answers:'添加回复', external_judgement_types:'添加类型'}[key] ?? '添加一行' }}
+  </button>
+</div>

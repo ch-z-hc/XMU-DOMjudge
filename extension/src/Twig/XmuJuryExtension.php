@@ -43,6 +43,12 @@ final class XmuJuryExtension extends AbstractExtension
             return "测试点 #$m[1] 和 #$m[2] 的输入相同。";
         }
         return match ($message) {
+            'Some errors occurred while saving configuration, please check the data you entered.' =>
+                '保存失败，请检查标出的设置项。',
+            'After changing specific scoring related settings, you might need to refresh the scoreboard (cache).' =>
+                '计分设置已更改，可能需要重新计算榜单。',
+            'After changing specific judging related settings, you might need to rejudge affected submissions.' =>
+                '评测设置已更改，可能需要重判受影响的提交。',
             'You cannot edit a locked contest.' => '比赛已锁定，无法编辑。',
             'You cannot delete a locked contest.' => '比赛已锁定，无法删除。',
             'You cannot delete a problem from a locked contest.' => '比赛已锁定，无法移出题目。',

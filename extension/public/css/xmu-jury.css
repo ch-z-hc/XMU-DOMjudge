@@ -1354,22 +1354,110 @@ body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wra
 .xjury-page .source-tab-nav a { overflow-wrap: anywhere; }
 .xjury-page .scoreboard tr { border-bottom-color: rgba(34,36,38,.15); }
 .xjury-page .scoreboard :is(th,td) { border-right-color: rgba(34,36,38,.12); }
-/* 系统设置沿用站内分段选择的选中颜色，保留 Bootstrap 的标签页键盘行为。 */
-.xjury-content #configtablist {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    padding: 3px;
-    border-radius: .5rem;
-    background: #edf1f5;
-    margin-bottom: 1rem;
-    --bs-nav-pills-link-active-bg: #1979bd;
-    --bs-nav-link-color: #526071;
+/* 系统设置 */
+.xjury-config-notice { padding: .75rem 1rem; margin-bottom: .75rem; background: var(--jury-blue-soft); color: var(--jury-blue-ink); }
+.xjury-config-notice summary { cursor: pointer; }
+.xjury-config-notice ul { padding-left: 1.25rem; margin-top: .5rem; line-height: 1.7; }
+.xjury-config-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    background: white;
+    border-bottom: var(--jury-rule);
 }
-.xjury-content #configtablist .nav-link { padding-inline: .2rem; font-weight: 600; }
-.xjury-config-key { font-weight: 400; color: #637489; overflow-wrap: anywhere; }
-.xjury-content #configtab .list-group-item { border-color: rgba(34,36,38,.1); }
-.xjury-content #configtab .list-group-item .small { line-height: 1.65; overflow-wrap: anywhere; }
-.xjury-content #configtab .form-label { margin-right: .5rem; }
+.xjury-content #configtablist { margin: 0; border: 0; gap: 0 1.25rem; }
+.xjury-content #configtablist .nav-link {
+    padding: .9rem .15rem;
+    white-space: nowrap;
+    color: var(--jury-muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+}
+.xjury-content #configtablist .nav-link:hover { color: var(--jury-ink); }
+.xjury-content #configtablist .nav-link.active { color: var(--jury-blue); border-color: currentColor; font-weight: 600; }
+.xjury-config-bar #save { margin: 0; white-space: nowrap; }
+.xjury-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    align-items: center;
+    gap: .5rem 1.5rem;
+    padding: 1rem 0;
+    border-bottom: var(--jury-rule);
+}
+.xjury-setting-name, .xjury-config-notice { overflow-wrap: anywhere; }
+.xjury-setting-name > :is(label, span) { margin: 0; font-weight: 500; color: var(--jury-ink); }
+.xjury-setting-name > label { cursor: pointer; }
+.xjury-setting-note { margin-top: .3rem; color: #637489; font-size: .92rem; line-height: 1.55; }
+.xjury-setting-note a + a { margin-left: .8rem; }
+.xjury-setting-value {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .4rem .75rem;
+}
+.xjury-setting-bool { grid-template-columns: minmax(0, 1fr) auto; padding-block: .4rem; }
+.xjury-config .xjury-switch { justify-content: end; margin: 0; min-width: 44px; min-height: 44px; }
+.xjury-config .xjury-setting-value input[type=number] { width: 10rem; font-variant-numeric: tabular-nums; }
+.xjury-config-unit { min-width: 2rem; font-size: .93rem; }
+.xjury-config-check { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; }
+.xjury-config-check input.form-check-input { margin: 0; }
+.xjury-config .has-error :is(.form-select, .form-control) { border-color: var(--bs-danger); }
+.xjury-config button:focus-visible { outline: 2px solid var(--jury-blue); outline-offset: 2px; }
+html:has(.xjury-config) { scroll-behavior: auto; }
+.xjury-config { scroll-margin-top: 49px; }
+.xjury-config #configtab :is(input, select, button) { scroll-margin-top: 8rem; }
+.xjury-setting:has([data-collection]) { grid-template-columns: minmax(0, 1fr) minmax(0, 63%); align-items: start; }
+.xjury-setting [data-collection] { width: 100%; }
+.xjury-setting [data-collection-item] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.6rem;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .6rem;
+}
+.xjury-setting [data-collection="results_prio"] [data-collection-item] { grid-template-columns: minmax(0, 1fr) 7rem 2.6rem; }
+.xjury-setting-array_val [data-collection-item] { grid-template-columns: minmax(0, 1fr) 2.6rem; }
+.xjury-config :is(.xjury-config-add, .xjury-config-remove) {
+    border: 0;
+    padding: .55rem 0;
+    background: transparent;
+    color: var(--jury-blue-ink);
+}
+.xjury-config-add i { margin-right: .5rem; font-size: .9em; }
+.xjury-config-add:hover { text-decoration: underline; }
+.xjury-config .xjury-config-remove { color: var(--jury-muted); }
+.xjury-config-remove:hover { color: var(--bs-danger); }
+@media (min-height: 540px) {
+    .xjury-config-bar { position: sticky; top: 49px; z-index: 3; }
+}
+@media (max-width: 767.98px) {
+    body:has(.xjury-config) { overflow-x: clip; }
+    .xjury-config { scroll-margin-top: 89px; }
+    .xjury-config-bar { top: 89px; }
+    .xjury-config #configtab :is(input, select, button) { scroll-margin-top: 12.5rem; }
+    .xjury-content #configtablist { gap: 0 .75rem; }
+    .xjury-config-bar #save { padding-inline: .8rem; }
+    .xjury-setting:not(.xjury-setting-bool) { grid-template-columns: minmax(0, 1fr); }
+    .xjury-setting:not(.xjury-setting-bool) .xjury-setting-value { justify-content: flex-start; }
+    .xjury-config-check { min-height: 2.5rem; }
+}
+@media (max-width: 540px) {
+    .xjury-content #configtablist { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; gap: 0 .25rem; }
+    .xjury-content #configtablist .nav-link { padding: .65rem 0; font-size: .93rem; }
+    .xjury-config-bar { gap: .4rem; }
+    .xjury-setting [data-collection-item]:has(input + input) {
+        grid-template-columns: minmax(0, 1fr) 2.6rem;
+        gap: .35rem .6rem;
+        margin-bottom: 1rem;
+    }
+    .xjury-setting [data-collection-item] input + input { grid-column: 1; }
+    .xjury-setting [data-collection-item] input + input + button { grid-area: 1 / 2 / 3; }
+    .xjury-setting [data-collection="results_prio"] [data-collection-item] { grid-template-columns: minmax(0, 1fr) 5rem 2.6rem; }
+}
+
 .xjury-content .xjury-analysis-filter label { margin: 0; }
 .xjury-analysis-filter input:checked + label { background: #1979bd; color: white; }
 .xjury-analysis-filter input:focus-visible + label { outline: 2px solid #1769aa; }
@@ -1384,12 +1472,9 @@ body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wra
 .xjury-content .xjury-analysis .row > div { min-width: 0; }
 .xjury-content .xjury-analysis svg { max-width: 100%; }
 @media (max-width: 991.98px) {
-    .xjury-content #configtablist { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .xjury-analysis .row > [id^="graph_"], .xjury-analysis .row > .col-md-3 { width: 100%; }
 }
 @media (max-width: 575.98px) {
-    .xjury-content #configtablist .nav-link { padding-block: .75rem; font-size: .93rem; }
-    .xjury-config-key { display: block; margin-top: .25rem; }
     .xjury-content .xjury-analysis-filter { display: flex; }
     .xjury-content .xjury-analysis-filter label { flex: 1; padding-inline: .2rem; }
     .xjury-content .table.table-full-clickable-cell > thead > tr > th,

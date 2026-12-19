@@ -15,7 +15,7 @@
   <div class="xjury-list-top">
     <div class="xjury-list-filters">
       {% set searchLabel = '搜索' ~ page[0]|replace({'管理':''}) %}
-      {% include 'xmu/partials/list_search.html.twig' with {id:'xjury-search', label:searchLabel, placeholder:searchLabel ~ ' …'} only %}
+      {% include 'xmu/partials/list_search.html.twig' with {id:'xjury-search', label:searchLabel, placeholder:searchLabel} only %}
       <label class="form-switch xjury-columns">
         <input class="form-check-input" type="checkbox" role="switch" id="xjury-columns" autocomplete="off">
         全部列

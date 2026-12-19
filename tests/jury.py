@@ -125,6 +125,7 @@ def check_list(page, path):
     tables = page.locator('[data-jury-table]')
     assert search.is_visible() and not page.locator('.table-wrapper .dt-search').count(), path
     assert page.locator('.xmu-list-search #xjury-search').count() == 1, path
+    assert not search.get_attribute('placeholder').endswith(('…', '...')), path
     if path == '/categories':
         assert not tables.locator('tbody tr[style*="background-color"]').count()
     assert tables.locator('tbody input[name="ids[]"]').evaluate_all("""boxes => boxes.every(box =>
@@ -540,6 +541,54 @@ def check_schedule_layout(page):
         assert trigger.evaluate('el => el === document.activeElement && !el.parentElement.open')
 
 
+def check_config(page):
+    tabs = page.locator('#configtablist [role=tab]')
+    assert tabs.all_inner_texts() == ['计分', '评测', '答疑', '显示', '身份验证', '外部系统']
+    assert not page.locator('#configtab .toggle, #configtab [data-toggle=toggle]').count()
+    assert page.locator('#configtab input[role=switch]').evaluate_all("""items => items.length > 0 &&
+        items.every(el => el.labels.length && el.closest('.xjury-switch'))""")
+    for width in [1440, 768, 320, 390]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        for tab in tabs.all():
+            tab.click()
+            pane = page.locator('#' + tab.get_attribute('aria-controls'))
+            assert pane.is_visible() and page.locator('#save').is_visible()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert pane.locator('input, select, button').evaluate_all("""items => items.every(el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1;
+            })"""), width
+
+        page.locator('#Display-tab').click()
+        page.evaluate("window.scrollTo({top: 420, behavior: 'instant'})")
+        assert page.locator('#save').evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+        }"""), width
+        page.locator('#Judging-tab').click()
+        assert page.locator('#config_memory_limit').evaluate("""el =>
+            el.getBoundingClientRect().top >= document.querySelector('.xjury-config-bar').getBoundingClientRect().bottom
+        """), width
+
+    page.locator('#Clarifications-tab').click()
+    group = page.locator('[data-collection=clar_answers]')
+    items = group.locator('[data-collection-item]')
+    total = items.count()
+    group.locator('.xjury-config-add').click()
+    assert items.count() == total + 1 and items.last.locator('input').evaluate('el => el === document.activeElement')
+    assert items.last.locator('input').get_attribute('name') == f'config_clar_answers[{total}]'
+    items.last.locator('.xjury-config-remove').click()
+    assert items.count() == total
+    page.locator('#Clarifications-tab').press('ArrowRight')
+    toggle = page.get_by_role('switch', name='榜单显示待评测提交')
+    before = toggle.is_checked()
+    toggle.press('Space')
+    assert toggle.is_checked() != before
+    page.locator('label[for=config_show_pending]').click()
+    assert toggle.is_checked() == before
+    assert page.locator('#config_show_compile option').all_text_contents() == ['不显示', '仅编译出错时显示', '始终显示']
+
+
 def check(page, root, username, password):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -934,6 +983,8 @@ def check(page, root, username, password):
                 assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
                     fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
             page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/config':
+            check_config(page)
         if path == '/xmu-members':
             check_members(page, root)
         if path == '/xmu-members' and page.locator('.xjury-people-menu a[href$="/awards"]').count():

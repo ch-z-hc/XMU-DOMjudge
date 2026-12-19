@@ -317,6 +317,7 @@ def check(page, root):
     problem_id = first.get_attribute('href').split('/')[-1]
     title = first.inner_text().strip()
     search = page.locator('[data-xmu-prob-search]')
+    assert search.get_attribute('placeholder') == '题号或题目名称'
     for width in [320, 360, 390, 430, 767, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 844})
         assert page.evaluate("""() => [...document.querySelectorAll('#menuDefault a')].every(a => {

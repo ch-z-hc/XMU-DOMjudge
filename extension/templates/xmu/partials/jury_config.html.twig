@@ -1,0 +1,202 @@
+{% import 'xmu/partials/jury_config_label.html.twig' as text %}
+{% set categories = {Scoring:'计分', Judging:'评测', Clarifications:'答疑', Display:'显示', Authentication:'身份验证', 'External systems':'外部系统'} %}
+{% set units = {
+  penalty_time:'分钟', process_limit:'个', sourcefiles_limit:'个', memory_limit:'kB', output_limit:'kB', sourcesize_limit:'kB', script_timelimit:'秒',
+  script_memory_limit:'kB', script_filesize_limit:'kB', output_storage_limit:'字节', judgehost_warning:'秒',
+  judgehost_critical:'秒', diskspace_error:'kB', output_display_limit:'字节', thumbnail_size:'像素',
+  team_column_width:'像素', external_contest_source_critical:'秒'
+} %}
+{% set notes = {
+  compile_penalty:'开启后，榜单也会显示编译错误。',
+  penalty_time:'仅在该题最终通过时计入。',
+  results_prio:'数字越大，优先级越高。优先级相同时，以最先出错的测试点为准。',
+  results_remap:'将指定的测试点结果替换为另一种结果。',
+  score_in_seconds:'关闭时，榜单按分钟计时。',
+  memory_limit:'含启动进程和解释器。Java 虚拟机约占 300 MB。单题可另设上限。',
+  output_limit:'超出的输出会被截断，单题可另设上限。',
+  process_limit:'包含启动进程和解释器。',
+  sourcefiles_limit:'设为 1 时，只允许提交单个文件。',
+  script_memory_limit:'适用于编译脚本和答案比较脚本。',
+  script_filesize_limit:'包含编译中间文件和最终产物，超限会导致编译错误。',
+  timelimit_overshoot:'超时后额外允许运行的时间。可填 1s 或 10%，用 + 求和、| 取较大值、& 取较小值。',
+  output_storage_limit:'限制数据库保存的错误和系统输出。设为 -1 时不限制。',
+  lazy_eval_results:'仅按请求评测时不会自动开始。分析模式会选择部分测试点评测。',
+  judgehost_warning:'从评测机上次联系服务器时算起。',
+  judgehost_critical:'超过此时间未联系服务器，标记为离线。',
+  diskspace_error:'低于此值时报告内部错误。',
+  output_display_limit:'限制评委后台显示的运行输出、差异和错误信息。设为 -1 时不限制。',
+  show_teams_submissions:'适用于公开榜单和队伍榜单。',
+  team_column_width:'设为 0 时不限制。',
+  ip_autologin:'使用 IP 验证时跳过登录页。',
+  print_command:'填写后，队伍和评委可通过此命令打印源码。',
+  external_contest_sources_allow_untrusted_certificates:'开启后，读取外部比赛数据时会接受无法验证的 TLS 证书。',
+  external_judgement_types:'新增的结果类型均计入罚时。',
+  external_ccs_submission_url:'用 [id] 代表提交编号，[contest] 代表比赛编号。留空时隐藏外部链接。',
+  icat_url:'填写后，评委可在提交核验区打开 iCAT。',
+  external_contest_source_critical:'外部比赛源超过此时间未上报，标记为离线。'
+} %}
+
+{% macro change(option, value) %}
+  {%- import 'xmu/partials/jury_config_label.html.twig' as text -%}
+  {%- if option.type == 'bool' -%}
+    {{- value ? '开启' : '关闭' -}}
+  {%- elseif value is null or value is same as('') or value is same as([]) -%}
+    未设置
+  {%- elseif value is iterable -%}
+    {%- for id, item in value -%}
+      {%- if not loop.first %}，{% endif -%}
+      {%- if option.type == 'array_keyval' -%}
+        {{- text.choice(option.name, id, id) }} {{ option.name == 'results_remap' ? '映射为' : '为' }}
+      {%- endif %}
+      {{- text.choice(option.name, item, item) -}}
+    {%- endfor -%}
+  {%- else -%}
+    {{- text.choice(option.name, value, option.options[value] ?? value) -}}
+  {%- endif -%}
+{% endmacro %}
+
+{% if diffs is not null and not errors %}
+  {% set changes = {} %}
+  {% for category in options %}
+    {% for option in category.data %}
+      {% set change = diffs[option.name] ?? null %}
+      {% if change and (option.type != 'bool' or (change.before ? 1 : 0) != (change.after ? 1 : 0)) %}
+        {% if not changes %}{% set activeCategory = category.name %}{% endif %}
+        {% set changes = changes|merge({(option.name):option}) %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  <div class="xjury-config-notice" role="status">
+    {% if changes %}
+      <details>
+        <summary>已保存 {{ changes|length }} 项更改</summary>
+        <ul class="mb-0">
+          {% for key, option in changes %}
+            <li>{{ text.caption(key) }}　{{ _self.change(option, diffs[key].before) }} → {{ _self.change(option, diffs[key].after) }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% else %}
+      设置没有变化
+    {% endif %}
+  </div>
+{% endif %}
+
+<form method="post" class="xjury-config">
+  <div class="xjury-config-bar">
+    <nav class="nav nav-tabs" id="configtablist" role="tablist" aria-label="设置分类">
+      {% for category in options %}
+        {% set id = category.name|replace({' ':''}) %}
+        {% set current = category.name == activeCategory %}
+        <button type="button" class="nav-link{{ current ? ' active' }}" id="{{ id }}-tab" role="tab"
+                data-bs-toggle="tab" data-bs-target="#{{ id }}" aria-controls="{{ id }}"
+                aria-selected="{{ current ? 'true' : 'false' }}">{{ categories[category.name] ?? category.name }}</button>
+      {% endfor %}
+    </nav>
+    <button type="submit" class="ui small primary button" id="save" name="save" value="1">保存更改</button>
+  </div>
+  <div class="tab-content" id="configtab">
+    {% for category in options %}
+      {% set id = category.name|replace({' ':''}) %}
+      <section class="tab-pane{{ category.name == activeCategory ? ' show active' }}" id="{{ id }}" role="tabpanel" aria-labelledby="{{ id }}-tab">
+        {% for option in category.data %}
+          {% set key = option.name %}
+          {% set field = 'config_' ~ key %}
+          {% set caption = text.caption(key) %}
+          {% set list = option.type in ['array_val','array_keyval'] %}
+          {% set error = errors[key] ?? null %}
+          {% set unit = units[key] ?? null %}
+          {% set note %}
+            {%- if key == 'time_format' -%}
+              使用 <a href="https://www.php.net/manual/zh/datetime.format.php">PHP 日期时间格式</a>。
+            {%- elseif key == 'event_feed_format' -%}
+              <a href="https://ccs-specs.icpc.io/draft/contest_api#event-feed">事件流规范</a>
+              <a href="https://ccs-specs.icpc.io/">版本列表</a>
+            {%- elseif notes[key] is defined -%}
+              {{ notes[key] }}
+            {%- elseif caption|trim == key -%}
+              {{ option.description|markdown_to_html }}
+            {%- endif -%}
+          {% endset %}
+          <div class="xjury-setting xjury-setting-{{ option.type }}{{ error ? ' has-error' }}">
+            <div class="xjury-setting-name">
+              {% if list %}
+                <span id="{{ field }}_label" title="{{ key }}">{{ caption }}</span>
+              {% else %}
+                <label id="{{ field }}_label" for="{{ field }}" title="{{ key }}">{{ caption }}</label>
+              {% endif %}
+              {% if note|trim %}<div class="xjury-setting-note" id="{{ field }}_note">{{ note }}</div>{% endif %}
+            </div>
+            <div class="xjury-setting-value"{% if list %} role="group" aria-labelledby="{{ field }}_label"{% endif %}>
+              {% set descriptions = [unit ? field ~ '_unit', note|trim ? field ~ '_note', error ? field ~ '_error']|filter(id => id) %}
+              {% set attributes -%}
+                id="{{ field }}" name="{{ field }}"
+                {% if descriptions %}aria-describedby="{{ descriptions|join(' ') }}"{% endif %}
+                {% if error %}aria-invalid="true"{% endif %}
+              {%- endset %}
+              {% if option.type == 'bool' %}
+                <label class="form-switch xjury-switch">
+                  <input type="checkbox" role="switch" class="form-check-input" {{ attributes }}{% if option.value %} checked{% endif %}>
+                </label>
+              {% elseif option.type == 'array_val' and option.options is not null %}
+                {% for value in option.options %}
+                  <label class="xjury-config-check">
+                    <input class="form-check-input" type="checkbox" name="{{ field }}[]" value="{{ value }}"{{ value in option.value ? ' checked' }}>
+                    {{ text.choice(key, value, value) }}
+                  </label>
+                {% endfor %}
+              {% elseif list %}
+                {% include 'xmu/partials/jury_config_list.html.twig' %}
+              {% elseif option.options is not null %}
+                <select class="form-select" {{ attributes }}>
+                  {% for value, label in option.options %}
+                    <option value="{{ value }}"{{ option.value == value ? ' selected' }}>{{ text.choice(key, value, label) }}</option>
+                  {% endfor %}
+                </select>
+              {% else %}
+                <input class="form-control" type="{{ option.type == 'int' ? 'number' : 'text' }}" {{ attributes }} value="{{ option.value }}">
+                {% if unit %}<span class="xjury-config-unit" id="{{ field }}_unit">{{ unit }}</span>{% endif %}
+              {% endif %}
+              {% if error %}<div class="invalid-feedback d-block" id="{{ field }}_error">{{ text.message(error) }}</div>{% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+</form>
+<script>
+{
+    const form = document.currentScript.previousElementSibling;
+    const bar = form.querySelector('.xjury-config-bar');
+    form.querySelector('[aria-invalid="true"]')?.focus();
+    bar.addEventListener('shown.bs.tab', () => {
+        if (form.getBoundingClientRect().top < bar.getBoundingClientRect().top) {
+            form.scrollIntoView();
+        }
+    });
+    form.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        const list = button?.closest('[data-collection]');
+        if (!list) return;
+        if (button.matches('.xjury-config-add')) {
+            const template = list.querySelector('template');
+            const row = template.content.firstElementChild.cloneNode(true);
+            const index = template.dataset.index++;
+            row.querySelectorAll('[name]').forEach(input => input.name = input.name.replace('__idx__', index));
+            template.before(row);
+            row.querySelector('input,select').focus();
+        } else {
+            const row = button.closest('[data-collection-item]');
+            const next = row.nextElementSibling.querySelector('input,select');
+            row.remove();
+            (next || list.querySelector('.xjury-config-add')).focus();
+        }
+    });
+    form.addEventListener('invalid', event => {
+        if (event.target !== form.querySelector(':invalid')) return;
+        const pane = event.target.closest('.tab-pane');
+        bootstrap.Tab.getOrCreateInstance(document.getElementById(pane.id + '-tab')).show();
+    }, true);
+}
+</script>

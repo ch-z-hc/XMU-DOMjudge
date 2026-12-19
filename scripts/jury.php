@@ -86,9 +86,6 @@ TWIG,
                             {% if refresh.ajax|default(false) %}
                                 {% include 'xmu/partials/jury_refresh.html.twig' %}
                             {% endif %}
-                            if (window.jQuery?.fn.bootstrapToggle) {
-                                $(content).find('input[data-toggle="toggle"]').not('[data-jury-table] input').bootstrapToggle();
-                            }
                             if (window.jQuery && content.querySelector('.editor')) {
                                 content.classList.add('xjury-editor-loading');
                                 $(function () {
@@ -538,9 +535,6 @@ $().ready(function () {
             $('.data-table').DataTable({
 TWIG => <<<'TWIG'
 $('[data-jury-table]:not(.dataTable)').each(function () {
-            if ($.fn.bootstrapToggle) {
-                $(this).find('input[data-toggle="toggle"]').bootstrapToggle();
-            }
             $(this).DataTable({
 TWIG,
         "{aTargets: ['sortable'], bSortable: true}," => "{aTargets: ['xjury-extra'], bVisible: false},\n                    {% if wide %}{aTargets: ['xjury-wide-field'], bVisible: !matchMedia('(max-width: 767.98px)').matches || $('#xjury-columns').is(':checked')},{% endif %}
@@ -953,14 +947,16 @@ $pages['jury/analysis/problem']['<h1>Problem {{ problem.probid }}: '] = '<h1><sm
 $pages['jury/analysis/contest_overview']['<h1>{{ current_contest.name }}</h1>'] = '<h1><small class="xjury-kind">比赛统计</small> {{ current_contest.name|xmu_contest_label }}</h1>';
 // 保留 DOMjudge 的字段名、选项值、警告和权限判断，只修改展示层。
 $pages['jury/config'] += [
-    '{{ category.name }}</a>' => <<<'TWIG'
-{{ {Scoring:'计分', Judging:'评测', Clarifications:'答疑', Display:'显示', Authentication:'身份验证', 'External systems':'外部系统'}[category.name]|default(category.name) }}</a>
-TWIG,
-    '{{ option.name | replace({\'_\': \' \'}) | capitalize }}:' => "{% include 'xmu/partials/jury_config_label.html.twig' with {key:option.name} only %}",
-    'Saved changes:' => '已保存的更改',
-    'No changes made, no changes saved.' => '设置没有变化，未保存任何更改。',
-    'value="Save all changes"' => 'value="保存全部更改"',
-    'data-on="Yes"' => 'data-on="是"', 'data-off="No"' => 'data-off="否"',
+    $section('config', '{% block extrahead %}', '{% block content %}') => '',
+    $section('config', '    {% if diffs is not null %}', '    <h1>Configuration</h1>') => '',
+    $section('config', '    <form method="post">', '{% endblock %}') =>
+        "    {% include 'xmu/partials/jury_config.html.twig' %}\n",
+    $section('config', '{% block extrafooter %}', '{% endblock %}') . '{% endblock %}' => '',
+];
+$pages['jury/refresh_scoreboard'] = [
+    '<strong>Warning:</strong> Refresh scoreboard cache' => '<strong>刷新榜单缓存</strong>',
+    '{{ message }}' => '{{ message|xmu_jury_notice }}',
+    'Recalculate caches now' => '重新计算榜单',
 ];
 $pages['jury/config_check'] += [
     '>System information<' => '>系统信息<', '>Environment:<' => '>运行环境<', '>Debug:<' => '>调试模式<',
@@ -1127,10 +1123,9 @@ foreach (['contest' => '<table class="table table-sm table-striped">', 'team' =>
     $pages[$view] = [$prefix => "{% include 'xmu/partials/jury_{$kind}_fields.html.twig' %}\n"];
 }
 // 在正文解析完成时同步设置联动字段，避免刷新时先显示全部选项。
-foreach (['partials/team_form', 'partials/contest_form', 'partials/language_form', 'config'] as $form) {
+foreach (['partials/team_form', 'partials/contest_form', 'partials/language_form'] as $form) {
     $pages["jury/$form"]['$(function () {'] = "document.addEventListener('xmu:jury-content', function () {";
 }
-$pages['jury/config']["{% endblock %}\n\n{% block extrafooter %}\n    <script>"] = '<script>';
 $pages['jury/partials/contest_form'] += [
     'data-delete class="btn btn-danger"' =>
         'data-delete class="btn btn-outline-danger" title="移出本场比赛" aria-label="移出本场比赛"',
