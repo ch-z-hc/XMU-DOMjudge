@@ -15,12 +15,12 @@
 - `extension/public/css/loj/` 存放 Semantic UI、代码高亮样式和配套字体。
 - `extension/public/js/loj/` 存放 Monaco Editor、语法分析器、KaTeX 和页面组件。
 - `extension/public/css/custom/` 和 `extension/public/js/custom/` 存放 XMU Judge 的适配。使用 `.xmu-loj-header` 限定赛外样式，避免影响比赛和 Jury。
-- 赛季积分榜使用 `templates/public/xmu_rating.html.twig`。只有一个赛季时也保留选择框。切换赛季再用浏览器后退、前进，确认所选年份与榜单一致。手机和桌面共用一份分场成绩，手机只在展开时显示各场明细。
+- 赛季积分榜使用 `templates/public/xmu_rating.html.twig`。左侧「个人榜」「团队榜」用蓝色下划线标记当前榜单，右侧为无边框的赛季选择和「积分规则」。只有一个赛季时也保留选择框。切换赛季再用浏览器后退、前进，确认所选年份与榜单一致。手机和桌面共用一份分场成绩，手机只在展开时显示各场明细。
 - [赛季成绩](http://xmuxcpc.cn/seasons)按年份倒序展示赛站数和金银铜牌数。首页共用这张表，展示最近 3 个赛季。「查看全部」打开汇总，点击年份进入 `/seasons?year=年份`，通过「全部赛季」返回。详情页使用 `templates/public/xmu_seasons.html.twig`，同站队伍共用赛站和奖牌线，相邻的正式队共用校排。窄屏固定首列，只有表格横向滚动。浅黄和浅蓝分别用于 ICPC 和 CCPC。
 
 ## 选择与提交
 
-[共用控件样式](extension/public/css/custom/xmu-controls.css)用于赛外页面和评委后台。积分榜组别、提交方式和后台状态切换共用 `.xmu-segmented`。页面跳转使用链接和 `aria-current`，原地切换保留按钮或单选框的键盘行为。支持 `base-select` 的桌面浏览器限制下拉列表高度。触屏和强制颜色模式保留系统选择器。多选框使用 Select2，搜索框与字段共用标签。
+[共用控件样式](extension/public/css/custom/xmu-controls.css)用于赛外页面和评委后台。提交方式和后台状态切换共用 `.xmu-segmented`。页面跳转使用链接和 `aria-current`，原地切换保留按钮或单选框的键盘行为。支持 `base-select` 的桌面浏览器限制下拉列表高度。触屏和强制颜色模式保留系统选择器。多选框使用 Select2，搜索框与字段共用标签。
 
 题库的[提交区](extension/templates/xmu/problemset/show.html.twig)在编辑器上方选择语言和提交方式。下方计数与提交校验共用[同一套计算](extension/public/js/xmu-problem-submit.js)。在线代码按表单实际发送的 UTF-8 字节数计算，换行按 CRLF 计。上传文件按文件大小计算。检查慢网和浏览器返回时，确认已输入的代码、语言、入口字段和计数仍然一致。
 

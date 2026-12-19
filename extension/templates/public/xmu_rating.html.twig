@@ -11,39 +11,39 @@
 <main class="ui main container xmu-rating">
   <div class="padding">
     <div class="xmu-rating-nav">
-      <nav class="xmu-segmented" aria-label="积分榜组别">
-        {% for mode in ['solo','team'] %}
-          <a{% if type == mode %} aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ xmu_divisions['xmu-' ~ mode] }}</a>
+      <nav aria-label="积分榜组别">
+        {% for mode, label in {solo:'个人榜', team:'团队榜'} %}
+          <a{% if type == mode %} aria-current="page"{% endif %} href="{{ path('xmu_rating', {type:mode, year:year, contest:selectedContest ?: null}) }}">{{ label }}</a>
         {% endfor %}
       </nav>
       <form method="get">
         {% if selectedContest %}<input type="hidden" name="contest" value="{{ selectedContest }}">{% endif %}
-        <select class="xmu-picker" name="year" autocomplete="off" aria-label="赛季" onchange="this.form.submit()">
+        <select name="year" autocomplete="off" aria-label="赛季" onchange="this.form.submit()">
           {% for y in years %}<option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }} 赛季</option>{% endfor %}
         </select>
         <noscript><button type="submit" class="ui mini button">查看</button></noscript>
       </form>
-    </div>
-    <details class="xmu-rules">
-      <summary>积分规则</summary>
-      <div class="ui segment font-content">
-        <p>按开赛年份（北京时间）划分赛季。个人赛与团队赛分别排名，同分并列。</p>
-        <p>取本赛季同组最近 8 场有效积分赛中最好的 6 场求平均。缺席记 0 分，不足 6 场时按实际场数计算。</p>
-        <h4 class="ui header">单场积分</h4>
-        <p>单场积分为解题分与名次分之和，满分 100 分。未解出有效题记 0 分。</p>
-        <div class="xmu-formulas">
-          <div>
-            {{ math.solvePoints() }}
-            <p>{{ math.problems() }} 为有效题数，{{ math.best() }} 为全场最高解题数，{{ math.solved() }} 为{{ type == 'solo' ? '本人' : '本队' }}解题数。<br>只计公开榜上分值大于 0 的题目。</p>
+      <details class="xmu-rules">
+        <summary>积分规则</summary>
+        <div class="ui segment font-content">
+          <p>按开赛年份（北京时间）划分赛季。个人赛与团队赛分别排名，同分并列。</p>
+          <p>取本赛季同组最近 8 场有效积分赛中最好的 6 场求平均。缺席记 0 分，不足 6 场时按实际场数计算。</p>
+          <h4 class="ui header">单场积分</h4>
+          <p>单场积分为解题分与名次分之和，满分 100 分。未解出有效题记 0 分。</p>
+          <div class="xmu-formulas">
+            <div>
+              {{ math.solvePoints() }}
+              <p>{{ math.problems() }} 为有效题数，{{ math.best() }} 为全场最高解题数，{{ math.solved() }} 为{{ type == 'solo' ? '本人' : '本队' }}解题数。<br>只计公开榜上分值大于 0 的题目。</p>
+            </div>
+            <div>
+              {{ math.rankPoints() }}
+              <p>{{ math.count() }} 为赛时解出有效题的{{ type == 'solo' ? '选手人数' : '队伍数' }}，{{ math.rank() }} 为{{ type == 'solo' ? '本人' : '本队' }}在其中的 ICPC 名次。<br>并列时取所占名次的平均值。</p>
+            </div>
           </div>
-          <div>
-            {{ math.rankPoints() }}
-            <p>{{ math.count() }} 为赛时解出有效题的{{ type == 'solo' ? '选手人数' : '队伍数' }}，{{ math.rank() }} 为{{ type == 'solo' ? '本人' : '本队' }}在其中的 ICPC 名次。<br>并列时取所占名次的平均值。</p>
-          </div>
+          <p>公开比赛须在赛前指定为积分赛，且至少有 4 {{ type == 'solo' ? '名选手' : '支队伍' }}在赛时解出有效题。<br>比赛结束并解冻后结算，赛后补题不计分。</p>
         </div>
-        <p>公开比赛须在赛前指定为积分赛，且至少有 4 {{ type == 'solo' ? '名选手' : '支队伍' }}在赛时解出有效题。<br>比赛结束并解冻后结算，赛后补题不计分。</p>
-      </div>
-    </details>
+      </details>
+    </div>
 
     {% set single = stages|length == 1 %}
     {% set xmuImages = ratings ? xmu_images(ratings|map(row => row.id)) : {} %}

@@ -124,8 +124,8 @@ def check(page, root):
         rows = page.locator(f'[data-xmu-division="{group}"]')
         assert rows.locator('td:first-child:visible').all_inner_texts() == [label] * rows.count()
 
-    for group, label in divisions.items():
-        visit('/rating/' + group.removeprefix('xmu-'))
+    for group, label in [('solo', '个人榜'), ('team', '团队榜')]:
+        visit('/rating/' + group)
         assert page.title() == '积分榜'
         assert page.locator('.xmu-rating-nav a[aria-current="page"]').inner_text().strip() == label
         picker = page.get_by_role('combobox', name='赛季', exact=True)
@@ -139,7 +139,12 @@ def check(page, root):
             assert picker.input_value() == other
             page.go_back()
             assert picker.input_value() == current
+            page.go_forward()
+            assert picker.input_value() == other
+            page.go_back()
+            assert picker.input_value() == current
         rules = page.locator('.xmu-rules > summary')
+        assert page.locator('.xmu-rules > .segment').is_hidden()
         rules.press('Enter')
         assert page.locator('.xmu-rules[open] .xmu-formulas').is_visible()
         for width in [320, 390, 420, 768, 1440]:
@@ -149,7 +154,9 @@ def check(page, root):
             assert picker.evaluate('''select => {
                 const year = select.getBoundingClientRect();
                 const rules = document.querySelector('.xmu-rules summary').getBoundingClientRect();
-                return Math.abs(year.top - rules.top) < 1 && year.right <= rules.left;
+                const tabs = document.querySelector('.xmu-rating-nav nav').getBoundingClientRect();
+                return Math.abs(tabs.top - year.top) < 1 && Math.abs(year.top - rules.top) < 1 &&
+                    tabs.right <= year.left && year.right <= rules.left;
             }'''), width
             # 单场积分榜的长赛名不能把积分列推到屏外。
             assert page.locator('.xmu-ranking caption').evaluate_all('''captions => captions.every(caption => {
