@@ -2,10 +2,9 @@
 {{ form_start(form, {attr:{class:'xjury-form'}}) }}
 {{ form_errors(form) }}
 <section>
-  <h2 class="h5">参赛信息</h2>
   <div class="row row-cols-1 row-cols-md-2">
     {{ form_row(form.name, {label:'选手姓名或队名'}) }}
-    {{ form_row(form.category, {label:'参赛类型', help:'Individual 为个人选手，Team 为参赛队伍。'}) }}
+    {{ form_row(form.category, {label:'参赛组别'}) }}
     {{ form_row(form.affiliation, {label:'学校或机构', placeholder:'未指定'}) }}
     {{ form_row(form.enabled, {label:'启用参赛者'}) }}
   </div>
@@ -19,7 +18,7 @@
   {% endif %}
 </section>
 <details class="mb-3" {{ not form.vars.valid ? 'open' }}>
-  <summary class="mb-2">更多信息 <small class="text-muted fw-normal ms-2">参赛名单、展示资料与座位</small></summary>
+  <summary class="mb-2">参赛名单、展示资料与座位</summary>
   <div class="row row-cols-1 row-cols-md-2">
     {{ form_row(form.externalid, {label:'外部 ID', help:'留空自动生成。'}) }}
     {{ form_row(form.icpcid, {label:'ICPC ID', help:''}) }}

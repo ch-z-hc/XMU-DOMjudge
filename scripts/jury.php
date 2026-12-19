@@ -395,14 +395,16 @@ TWIG,
         jury_problems: ['externalid', 'num_contests', 'outputlimit', 'type'],
         jury_teams: ['externalid', 'label', 'num_contests', 'ip_address', 'location'],
         jury_users: ['externalid', 'teamid', 'email', 'ip_address', 'last_ip_address'],
-        jury_judgehosts: ['judgehostid']
+        jury_judgehosts: ['judgehostid'],
+        jury_languages: ['langid', 'externalid', 'executable']
     }[route]|default([]) %}
     {% set wide = {
         jury_contests: ['cid', 'endtime', 'public', 'num_teams', 'num_problems'],
         jury_problems: ['timelimit', 'memlimit', 'num_testcases']|merge(fields.badges is defined ? ['probid'] : []),
         jury_teams: ['teamid', 'affiliation', 'status', 'stats'],
         jury_users: ['name', 'team', 'status'],
-        jury_judgehosts: ['load', 'last_judgingid']
+        jury_judgehosts: ['load', 'last_judgingid'],
+        jury_languages: ['entrypoint', 'timefactor', 'extensions']
     }[route]|default([]) %}
     {% set headings = {
         'CID':'编号', 'external ID':'外部 ID', 'shortname':'简称', 'name':'名称', 'scoreboard type':'赛制', 'activate':'开放',
@@ -430,11 +432,12 @@ TWIG,
         '{%- set item = attribute(row.data, key) %}' => <<<'TWIG'
 {%- set item = attribute(row.data, key) %}
                         {% if route == 'jury_teams' and key == 'category' %}
-                            {% set groupName = {'xmu-solo':'个人组', 'xmu-team':'团队组', system:'系统', 'self-registered':'自行注册'}[item.value.externalid|default('')]|default(item.value.name|default('—')) %}
+                            {% set groupName = item.value|xmu_category_label %}
                         {% endif %}
 TWIG,
         '{%- if item.filterKey is defined and item.filterValue is defined %}' => <<<'TWIG'
 {% if route == 'jury_teams' and key == 'category' %} data-search="{{ groupName }} {{ item.value }}" data-order="{{ item.value }}"{% endif %}
+                                {% if route == 'jury_languages' and key == 'allowjudge' %} data-order="{{ item.partial_arguments.value ? 1 : 0 }}"{% endif %}
                                 {%- if item.filterKey is defined and item.filterValue is defined %}
 TWIG,
         '{% elseif key == "status" %}' => <<<'TWIG'
@@ -470,6 +473,7 @@ TWIG,
 {% set actionLabel = {
     'edit this contest':'编辑比赛', 'delete this contest':'删除比赛', 'edit this team':'编辑参赛者',
     'delete this team':'删除参赛者', 'send clarification to this team':'发送消息', 'edit this user':'编辑账号',
+    'edit this language':'编辑语言', 'delete this language':'删除语言',
     'enable judgehost':'启用评测机', 'disable judgehost':'暂停评测机', 'delete this judgehost':'删除评测机',
     'change priority to low':'设为低优先级', 'change priority to default':'恢复默认优先级',
     'change priority to high':'设为高优先级', 'view judgetasks':'查看评测任务',
@@ -828,10 +832,8 @@ foreach ([
     'judgehosts_edit_multiple' => ['Edit Judgehosts', '批量编辑评测机'],
     'internal_error' => ['Internal error e{{ internalError.errorid }}', '评测错误 #{{ internalError.errorid }}'],
     'internal_error_resolve' => ['Resolving internal error...', '正在处理评测错误…'],
-    'language' => ['Language {{ language.name }}', '<small class="xjury-kind">编程语言</small> {{ language.name }}'],
     'language_add' => ['Add language', '添加编程语言'],
     'language_edit' => ['Edit language {{ language.langid }}', '编辑编程语言 {{ language.langid }}'],
-    'languages' => ['Enabled languages', '已启用的编程语言'],
     'executable' => ['Executable <code>{{ executable.execid }}</code>', '<small class="xjury-kind">评测脚本</small> <code>{{ executable.execid }}</code>'],
     'executable_add' => ['Add executable', '添加评测脚本'],
     'executables' => ['Used executables', '使用中的评测脚本'],
@@ -880,32 +882,10 @@ $pages['jury/delete_modal'] += [
 ];
 $pages['jury/refresh_cache']['{{ current_contest.name }}'] = '{{ current_contest.name|xmu_contest_label }}';
 $pages['jury/balloons']['<h1>Balloons</h1>'] = '<h1>气球发放</h1>';
-foreach ([
-    'External ID'=>'外部 ID', 'Entry point'=>'程序入口', 'Allow submit'=>'允许提交', 'Allow judge'=>'允许评测',
-    'Time factor'=>'时间倍率', 'Compile script'=>'编译脚本', 'Extensions'=>'扩展名',
-    'Filter files passed to compiler by extension list'=>'仅编译指定扩展名的文件',
-    'Compiler version'=>'编译器版本', 'Runner version'=>'运行环境版本',
-] as $from => $to) {
-    $pages['jury/language']["<th>$from</th>"] = "<th>$to</th>";
-}
-$pages['jury/language'] += [
-    '{{ language.externalid }}' => "{{ language.externalid|default('—') }}",
-    '{{ language.requireEntryPoint | printYesNo }}' => "{{ language.requireEntryPoint ? '需要' : '无需指定' }}",
-    '<span class="nodata">none specified</span>' => '未指定',
-    '<h3>Recent submissions</h3>' => '<h3>最近提交</h3>',
-    "'Edit', 'primary'" => "'编辑', 'primary'", "'Delete', 'danger'" => "'删除', 'danger'",
-    "'Judge remaining testcases'" => "'评测剩余测试点'",
-];
-foreach (['compiler', 'runner'] as $kind) {
-    $cmd = "language.{$kind}VersionCommand";
-    $version = "language.{$kind}Version";
-    $pages['jury/language'][$section('language', "{% if $cmd %}", '</td>')] = <<<TWIG
-{% if $cmd %}<pre class="output_text">$ {{ $cmd }}</pre>{% endif %}
-                            {% if $version %}<pre class="output_text">{{ $version }}</pre>{% elseif not $cmd %}—{% endif %}
-TWIG;
-}
-$pages['jury/languages']['<h1>Disabled languages</h1>'] = '<h2>已停用的编程语言</h2>';
-$pages['jury/languages']["'Add new language'"] = "'添加编程语言'";
+$pages['jury/language'][$section('language', '<h1>Language {{ language.name }}</h1>', '<div data-ajax-refresh-target>')] =
+    "{% include 'xmu/partials/jury_language_overview.html.twig' %}\n    <h3>最近提交</h3>\n    ";
+$pages['jury/languages'][$section('languages', '<h1>Enabled languages</h1>', '{% endblock %}')] =
+    $list . "\n    {% include 'xmu/partials/jury_language_list.html.twig' %}\n";
 $pages['jury/executables']['<h1>Unused executables</h1>'] = '<h2>未使用的评测脚本</h2>';
 $pages['jury/executable']['<h1>Content</h1>'] = '<h2>脚本内容</h2>';
 $pages['jury/analysis/problem']['<h1>Problem {{ problem.probid }}: '] = '<h1><small class="xjury-kind">题目统计</small> ';

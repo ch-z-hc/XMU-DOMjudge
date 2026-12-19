@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Form\Extension\XmuContestChoiceExtension;
+use App\Form\Extension\XmuParticipationExtension;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Extension\AbstractExtension;
@@ -20,6 +21,7 @@ final class XmuJuryExtension extends AbstractExtension
     {
         return [
             new TwigFilter('xmu_contest_label', XmuContestChoiceExtension::label(...)),
+            new TwigFilter('xmu_category_label', XmuParticipationExtension::categoryLabel(...)),
             new TwigFilter('xmu_jury_notice', self::notice(...)),
         ];
     }

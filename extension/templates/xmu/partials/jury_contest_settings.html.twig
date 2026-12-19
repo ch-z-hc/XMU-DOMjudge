@@ -14,7 +14,7 @@
                         所有参赛者
                     {% else %}
                         {% for category in contest.teamCategories %}
-                            <a href="{{ path('jury_team_category', {categoryId: category.categoryid}) }}">{{ {Individual:'个人组', Team:'团队组'}[category.name]|default(category.name) }}</a>
+                            <a href="{{ path('jury_team_category', {categoryId: category.categoryid}) }}">{{ category|xmu_category_label }}</a>
                         {% endfor %}
                         {% if contest.teams|length > 3 %}
                             <details><summary>指定队伍（{{ contest.teams|length }}）</summary>
@@ -86,7 +86,7 @@
                             <dt>授奖组别</dt>
                             <dd class="xjury-inline-links">
                                 {% for category in contest.medalCategories %}
-                                    <a href="{{ path('jury_team_category', {categoryId: category.categoryid}) }}">{{ category.name }}</a>
+                                    <a href="{{ path('jury_team_category', {categoryId: category.categoryid}) }}">{{ category|xmu_category_label }}</a>
                                 {% endfor %}
                             </dd>
                         </div>

@@ -189,6 +189,53 @@ def check_testcases(page):
     assert source.evaluate('e => e.form.checkValidity()')
 
 
+def check_languages(page, visit):
+    tables = page.locator('.xjury-languages [data-jury-table]')
+    if not tables.count():
+        assert page.locator('.xjury-empty').is_visible()
+        return
+    search = page.locator('#xjury-search')
+    assert search.is_visible() and not page.locator('.dt-search').count()
+    assert page.locator('.xjury-list-header a[href$="/languages/add"]').is_visible()
+    disabled = page.locator('details.xjury-languages')
+    if disabled.count():
+        was_open = disabled.evaluate('d => d.open')
+        sample = disabled.locator('tbody td.xjury-name a').first.text_content().strip()
+        search.fill(sample)
+        assert disabled.evaluate('d => d.open')
+        assert disabled.locator('tbody td.xjury-name a').first.is_visible()
+        search.fill('')
+        assert disabled.evaluate('d => d.open') == was_open
+        if not was_open:
+            disabled.locator('summary').press('Enter')
+    search.fill('no-matching-language-123456789')
+    assert page.locator('#xjury-no-languages').is_visible()
+    search.fill('')
+    assert not disabled.count() or disabled.evaluate('d => d.open')
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 730})
+        tables.locator('thead .xjury-wide-field').first.wait_for(state='detached' if width < 768 else 'attached')
+        assert tables.evaluate_all("""tables => tables.every(t =>
+            t.offsetWidth <= t.parentElement.closest('.table-wrapper').clientWidth + 1 &&
+            [...t.tBodies[0].rows].every(row =>
+                row.querySelector('form[method=post] input[role=switch][aria-label]') &&
+                row.querySelector('a[aria-label="编辑语言"]') &&
+                row.querySelector('a[aria-label="删除语言"]')))"""), width
+    page.locator('#xjury-columns').check()
+    assert tables.evaluate_all("ts => ts.every(t => t.querySelectorAll('thead th.xjury-extra').length === 3)")
+    page.locator('#xjury-columns').uncheck()
+    link = tables.locator('td.xjury-name a').first
+    path = link.get_attribute('href')
+    visit(path.removeprefix('/jury'))
+    assert page.locator('.xjury-quick-item input[role=switch][aria-label]').count() == 3
+    settings = page.locator('details.xjury-language-config')
+    assert not settings.evaluate('d => d.open')
+    settings.locator('summary').press('Enter')
+    assert settings.locator('dl').is_visible()
+    check_rejudge_dialog(page, 'language', path.split('/')[-1])
+    page.set_viewport_size({'width': 390, 'height': 844})
+
+
 def check_import_export(page):
     section = page.locator('.xjury-transfer')
     assert section.locator('> details[open]').get_attribute('id') == 'problemarchive'
@@ -499,6 +546,7 @@ def check(page, root, username, password):
 
     visit('/contests/add')
     centered(page.locator('form.xjury-form'))
+    assert page.locator('#contest_teamCategories option').all_inner_texts() == ['请选择组别', '个人组', '团队组']
     page.locator('[data-add]').click()
     row = page.locator('[data-collection-holder] tr')
     assert row.count() == 1
@@ -524,6 +572,7 @@ def check(page, root, username, password):
     assert page.locator('#contest_xmuRated').is_visible()
     visit('/teams/add')
     centered(page.locator('form.xjury-form'))
+    assert page.locator('#team_category option').all_inner_texts() == ['请选择组别', '个人组', '团队组']
     page.select_option('#team_addUserForTeam', 'dont-add-user')
     assert not page.locator('#team_newUsername').is_visible()
     page.select_option('#team_addUserForTeam', 'create-new-user')
@@ -614,6 +663,8 @@ def check(page, root, username, password):
     hosts = page.locator('[data-ajax-refresh-target] [data-jury-table]')
     if hosts.count():
         page.set_viewport_size({'width': 320, 'height': 680})
+        # matchMedia 会在视口变化后异步切换列。先等窄屏列就绪，再量表宽。
+        hosts.locator('thead .xjury-wide-field').first.wait_for(state='detached')
         assert hosts.evaluate('t => t.offsetWidth <= t.closest(".table-wrapper").clientWidth + 1')
         assert hosts.locator('thead .xjury-wide-field').count() == 0
         page.locator('#xjury-columns').check()
@@ -633,6 +684,8 @@ def check(page, root, username, password):
                 assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
                     fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
             page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/languages':
+            check_languages(page, visit)
         if path == '/versions':
             assert page.locator('.xjury-versions, .xjury-empty').count()
             assert page.locator('.xjury-versions').evaluate_all("""sections => sections.every(el =>

@@ -1,9 +1,12 @@
-{% set params = kind == 'team' ? {teamId:id} : {userId:id} %}
+{% set params = {team:{teamId:id}, user:{userId:id}, language:{langId:id}}[kind] %}
 <header class="xjury-person-header">
-  <h1><small class="xjury-kind">{{ kind == 'team' ? '参赛者' : '登录账号' }} #{{ id }}</small> {{ name }}</h1>
+  <h1>{% if kind != 'language' %}<small class="xjury-kind">{{ kind == 'team' ? '参赛者' : '登录账号' }} #{{ id }}</small> {% endif %}{{ name }}</h1>
   <div class="button-row">
     {% if is_granted('ROLE_ADMIN') %}
       {{ button(path('jury_' ~ kind ~ '_edit', params), '编辑', 'primary', 'edit') }}
+    {% endif %}
+    {% if kind == 'language' and is_granted('ROLE_ADMIN') %}
+      {{ button(path('jury_language_request_remaining', params), '评测剩余测试点', 'secondary', 'gavel') }}
     {% endif %}
     {% if kind == 'team' %}
       {{ button(path('jury_clarification_new', {teamto:id}), '发送消息', 'secondary', 'envelope') }}

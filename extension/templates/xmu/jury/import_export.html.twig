@@ -11,7 +11,6 @@
   <div class="xjury-transfer">
     <details name="transfer" id="problemarchive" {{ (not app.request.isMethod('POST') or problem_form.vars.submitted) ? 'open' }}>
       <summary>导入题包 <small>ZIP</small></summary>
-      <p class="form-text">如不关联比赛，请选择「仅导入题库」。</p>
       {% include 'xmu/partials/jury_problem_upload.html.twig' with {upload:problem_form, editing:false} only %}
     </details>
     <details name="transfer" id="contests" {{ (contest_import_form.vars.submitted or contest_export_form.vars.submitted) ? 'open' }}>

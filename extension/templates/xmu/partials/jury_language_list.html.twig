@@ -1,0 +1,48 @@
+{% import 'jury/jury_macros.twig' as macros %}
+{% if enabled_languages %}
+    <section class="xjury-languages">
+        <h2 class="h5">已开放提交 <span class="xjury-count">{{ enabled_languages|length }}</span></h2>
+        {{ macros.table(enabled_languages, table_fields) }}
+    </section>
+{% endif %}
+{% if disabled_languages %}
+    <details class="xjury-more xjury-languages" {{ not enabled_languages ? 'open' }}>
+        <summary>未开放提交 <span class="xjury-count">{{ disabled_languages|length }}</span></summary>
+        {{ macros.table(disabled_languages, table_fields) }}
+    </details>
+{% endif %}
+{% if not enabled_languages and not disabled_languages %}
+    <p class="xjury-empty">暂无编程语言</p>
+{% else %}
+    <p class="xjury-empty" id="xjury-no-languages" role="status" hidden>没有匹配的语言</p>
+    <script>
+        // 共用搜索栏先过滤两张表，清空时恢复用户原来的折叠状态。
+        document.addEventListener('xmu:jury-content', () => {
+            const search = document.getElementById('xjury-search');
+            const groups = document.querySelectorAll('.xjury-languages');
+            const disabled = document.querySelector('details.xjury-languages');
+            let wasOpen;
+            function showMatches() {
+                const filtering = !!search.value.trim();
+                let total = 0;
+                for (const group of groups) {
+                    const count = $(group).find('[data-jury-table]').DataTable().rows({search: 'applied'}).count();
+                    group.querySelector('.xjury-count').textContent = count;
+                    group.hidden = count === 0;
+                    total += count;
+                }
+                document.getElementById('xjury-no-languages').hidden = total > 0;
+                if (!disabled) return;
+                if (filtering) {
+                    wasOpen ??= disabled.open;
+                    disabled.open = !disabled.hidden;
+                } else if (wasOpen !== undefined) {
+                    disabled.open = wasOpen;
+                    wasOpen = undefined;
+                }
+            }
+            search.addEventListener('input', showMatches);
+            if (search.value) showMatches();
+        }, {once: true});
+    </script>
+{% endif %}

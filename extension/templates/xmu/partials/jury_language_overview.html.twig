@@ -1,0 +1,57 @@
+{% include 'xmu/partials/jury_person_header.html.twig' with {kind:'language', id:language.langid, name:language.name} %}
+<div class="xjury-quick-switches">
+    {% for action in [
+        {label:'允许提交', path:'jury_language_toggle_submit', value:language.allowSubmit},
+        {label:'允许评测', path:'jury_language_toggle_judge', value:language.allowJudge},
+        {label:'按扩展名过滤文件', path:'jury_language_toggle_filter_compiler_files', value:language.filterCompilerFiles}
+    ] %}
+        <div class="xjury-quick-item">
+            <span>{{ action.label }}</span>
+            {% include 'jury/partials/language_toggle.html.twig' with action %}
+        </div>
+    {% endfor %}
+</div>
+<dl class="xjury-facts xjury-person">
+    <div><dt>扩展名</dt><dd>{{ language.extensions|join(', ')|default('—') }}</dd></div>
+    <div><dt>时间倍率</dt><dd>{{ language.timeFactor }} ×</dd></div>
+    <div>
+        <dt>编译脚本</dt>
+        <dd>
+            {% if language.compileExecutable %}
+                <a href="{{ path('jury_executable', {execId:language.compileExecutable.execid}) }}">{{ language.compileExecutable.execid }}</a>
+            {% else %}
+                未指定
+            {% endif %}
+        </dd>
+    </div>
+    <div>
+        <dt>程序入口</dt>
+        <dd>{{ language.requireEntryPoint ? language.entryPointDescription|default('需要指定') : '无需指定' }}</dd>
+    </div>
+</dl>
+<details class="xjury-more xjury-language-config">
+    <summary>语言标识与版本</summary>
+    <dl class="xjury-facts">
+        {% if language.langid == language.externalid %}
+            <div><dt>ID / 外部 ID</dt><dd>{{ language.langid }}</dd></div>
+        {% else %}
+            <div><dt>ID</dt><dd>{{ language.langid }}</dd></div>
+            <div><dt>外部 ID</dt><dd>{{ language.externalid|default('—') }}</dd></div>
+        {% endif %}
+        {% for version in [
+            {label:'编译器', command:language.compilerVersionCommand, output:language.compilerVersion},
+            {label:'运行环境', command:language.runnerVersionCommand, output:language.runnerVersion}
+        ] %}
+            <div>
+                <dt>{{ version.label }}</dt>
+                <dd>
+                    {% if version.command or version.output %}
+                        <pre class="output_text" tabindex="0" aria-label="{{ version.label }}版本">{% if version.command %}$ {{ version.command }}{{ version.output ? "\n" }}{% endif %}{{ version.output }}</pre>
+                    {% else %}
+                        未配置
+                    {% endif %}
+                </dd>
+            </div>
+        {% endfor %}
+    </dl>
+</details>

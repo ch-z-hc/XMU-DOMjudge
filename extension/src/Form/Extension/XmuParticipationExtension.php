@@ -24,6 +24,17 @@ final class XmuParticipationExtension extends AbstractTypeExtension
 {
     private const CATEGORIES = ['xmu-solo', 'xmu-team'];
 
+    public static function categoryLabel(?TeamCategory $category): string
+    {
+        return match ($category?->getExternalid()) {
+            'xmu-solo' => '个人组',
+            'xmu-team' => '团队组',
+            'system' => '系统',
+            'self-registered' => '自行注册',
+            default => $category?->getName() ?? '—',
+        };
+    }
+
     public static function getExtendedTypes(): iterable
     {
         return [ContestType::class, TeamType::class, UserType::class];
@@ -40,7 +51,7 @@ final class XmuParticipationExtension extends AbstractTypeExtension
                 $team = $user->getTeam();
                 $field = $event->getForm()->get('team');
                 if (!in_array($team?->getCategory()?->getExternalid(), self::CATEGORIES, true)) {
-                    $field->addError(new FormError('请为这个账号选择一名个人选手（Individual）或一支队伍（Team）。'));
+                    $field->addError(new FormError('请为此账号选择个人选手或队伍。'));
                     return;
                 }
                 foreach ($team->getUsers() as $other) {
@@ -55,15 +66,15 @@ final class XmuParticipationExtension extends AbstractTypeExtension
 
         $category = [
             'class' => TeamCategory::class,
-            'choice_label' => 'name',
+            'choice_label' => self::categoryLabel(...),
             'query_builder' => static fn(EntityRepository $repo) => $repo->createQueryBuilder('category')
                 ->where('category.externalid IN (:types)')
                 ->setParameter('types', self::CATEGORIES)
                 ->orderBy('category.externalid'),
             'required' => true,
-            'placeholder' => '请选择 Individual 或 Team',
-            'invalid_message' => '请在 Individual 和 Team 中选择一项。',
-            'constraints' => [new NotNull(message: '请选择 Individual 或 Team。')],
+            'placeholder' => '请选择组别',
+            'invalid_message' => '请选择个人组或团队组。',
+            'constraints' => [new NotNull(message: '请选择参赛组别。')],
         ];
 
         if ($options['data_class'] === Team::class) {
@@ -76,8 +87,8 @@ final class XmuParticipationExtension extends AbstractTypeExtension
                 $locked = $team?->getTeamid() && !$team->getSubmissions()->isEmpty();
                 $event->getForm()->add('category', EntityType::class, $category + [
                     'disabled' => $locked,
-                    'label' => '参赛类型',
-                    'help' => $locked ? '已有提交记录，不能更改参赛类型。' : null,
+                    'label' => '参赛组别',
+                    'help' => $locked ? '已有提交记录，不能更改参赛组别。' : null,
                 ]);
             });
             $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event) {
@@ -88,7 +99,7 @@ final class XmuParticipationExtension extends AbstractTypeExtension
                 foreach ($team->getContests() as $contest) {
                     if ($contest->isOpenToAllTeams() || self::contestCategory($contest) !== $team->getCategory()) {
                         $event->getForm()->get('contests')->addError(new FormError(
-                            sprintf('参赛类型与「%s」不符，请在比赛列表中取消选择这场比赛。', $contest->getName())
+                            sprintf('参赛组别与「%s」不符，请在比赛列表中取消选择这场比赛。', $contest->getName())
                         ));
                     }
                 }
@@ -115,7 +126,7 @@ final class XmuParticipationExtension extends AbstractTypeExtension
             'data' => ScoreboardType::PASS_FAIL,
         ]);
         $builder->add('teamCategories', EntityType::class, $category + [
-            'label' => '比赛类型',
+            'label' => '参赛组别',
             'getter' => self::contestCategory(...),
             'setter' => static function (Contest $contest, ?TeamCategory $selected): void {
                 if (!$selected) {
@@ -139,7 +150,7 @@ final class XmuParticipationExtension extends AbstractTypeExtension
             $choice = $event->getData()['teamCategories'] ?? null;
             if ($group && $choice !== null && (string)$group->getCategoryid() !== $choice
                 && !$race->getSubmissions()->isEmpty()) {
-                $event->getForm()->addError(new FormError('比赛已有提交记录，不能更改比赛类型。'));
+                $event->getForm()->addError(new FormError('比赛已有提交记录，不能更改参赛组别。'));
             }
         });
         $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event) {
@@ -152,7 +163,7 @@ final class XmuParticipationExtension extends AbstractTypeExtension
             foreach ($contest->getTeams() as $team) {
                 if ($team->getCategory()?->getVisible() !== false && $team->getCategory() !== $selected) {
                     $form->get('teams')->addError(new FormError(
-                        sprintf('「%s」的参赛类型与本场比赛不符，请在参赛名单中取消选择。', $team->getEffectiveName())
+                        sprintf('「%s」的组别与本场比赛不符，请在参赛名单中取消选择。', $team->getEffectiveName())
                     ));
                 }
             }

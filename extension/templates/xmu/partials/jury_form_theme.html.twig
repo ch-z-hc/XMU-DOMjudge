@@ -22,9 +22,15 @@
     lazyEvalResults: {Default:'默认', Yes:'是', No:'否', 'On demand':'按需'},
     types: {'pass-fail':'通过或未通过', interactive:'交互', multipass:'多轮评测', scoring:'计分', 'submit-answer':'提交答案'}
   }[name]|default({}) %}
-  {% if labels or name == 'sortorder' %}
+  {% if labels or name in ['sortorder', 'medalCategories'] %}
     {% for choice in options %}
-      {% set caption = name == 'sortorder' ? choice.value ~ '（' ~ choice.data.categories|join('、') ~ '）' : labels[choice.label]|default(choice.label) %}
+      {% if name == 'medalCategories' %}
+        {% set caption = choice.data|xmu_category_label %}
+      {% elseif name == 'sortorder' %}
+        {% set caption = choice.value ~ '（' ~ choice.data.categories|join('、') ~ '）' %}
+      {% else %}
+        {% set caption = labels[choice.label]|default(choice.label) %}
+      {% endif %}
       <option value="{{ choice.value }}"{% with {attr:choice.attr} %}{{ block('attributes') }}{% endwith %}{{ choice is selectedchoice(value) ? ' selected' }}>{{ caption }}</option>
     {% endfor %}
   {% else %}
