@@ -1,0 +1,38 @@
+<table class="table table-hover align-middle" aria-label="个人选手">
+    <thead>
+        <tr>
+            <th scope="col">账号</th>
+            <th scope="col" class="xjury-roster-extra">昵称</th>
+            <th scope="col">姓名</th>
+            <th scope="col" class="xjury-roster-number">学号</th>
+            <th scope="col" class="xjury-roster-extra">学院</th>
+            <th scope="col" class="xjury-roster-extra xjury-roster-gender">性别</th>
+            <th scope="col">所在队伍</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for id, player in players %}
+        <tr>
+            <th scope="row">
+                {{ player.username }}
+                {% if eligible[id] is not defined %}<small>不可分配</small>{% endif %}
+            </th>
+            <td class="xjury-roster-extra" data-label="昵称">{{ player.nickname }}</td>
+            <td data-label="姓名">{{ player.full_name|default('—') }}</td>
+            <td data-label="学号">{{ player.student_number|default('—') }}</td>
+            <td class="xjury-roster-extra" data-label="学院">{{ player.college|default('—') }}</td>
+            <td class="xjury-roster-extra" data-label="性别">{{ player.gender|default('—') }}</td>
+            <td data-label="所在队伍">
+                {% for memberTeamId, role in memberships[id]|default({}) %}
+                    <div>
+                        <a href="{{ path('xmu_members', {teamId: memberTeamId}) }}">{{ teams[memberTeamId] }}</a>
+                        <small>{{ role == 1 ? '队长' : '队员' }}</small>
+                    </div>
+                {% else %}
+                    <span class="text-muted">未加入</span>
+                {% endfor %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

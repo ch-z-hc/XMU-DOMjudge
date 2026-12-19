@@ -371,10 +371,50 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 }
 
 /* 沿用 DOMjudge 控件的行为，把按钮、输入框、表头和分隔线对齐到 Semantic UI。 */
-/* 人员选择与评测页的查询控件一样保留紧凑宽度，名单使用可用的整行。 */
-.xmu-members > form[method="get"] { max-width: 32rem; }
-.xmu-members > form[method="get"] .col { min-width: 0; }
-.xmu-members > form[method="get"] .btn { min-height: 38px; }
+.xjury-roster .xjury-page-head .ui.button { margin: 0; }
+.xjury-roster-form { padding-bottom: 1.35rem; border-bottom: var(--jury-rule); margin-bottom: 1.35rem; }
+.xjury-roster-form select { text-overflow: ellipsis; }
+.xjury-roster-tools, .xjury-roster-filters {
+    display: flex;
+    align-items: center;
+    gap: .75rem 1rem;
+}
+.xjury-roster-tools { flex-wrap: wrap; justify-content: space-between; margin-bottom: 1rem; }
+.xjury-content .xjury-roster-tools h2:not(.ui) { margin: 0; }
+.xjury-roster-filters { min-width: 0; }
+.xjury-roster-filters .ui.search { min-width: 0; }
+.xjury-roster :is(h1, th, td) { overflow-wrap: anywhere; }
+.xjury-roster small { color: var(--jury-muted); font-weight: 400; font-size: .86rem; margin-left: .25rem; }
+.xjury-roster .table { table-layout: fixed; }
+.xjury-roster .table thead th { font-weight: 700; }
+.xjury-roster .table tbody th { font-weight: 500; white-space: normal; }
+.xjury-roster:has(#roster-columns:not(:checked)) .xjury-roster-extra { display: none; }
+@media (min-width: 768px) {
+    .xjury-roster:has(#roster-columns:checked) .xjury-roster-number { width: 9rem; }
+    .xjury-roster .xjury-roster-grade { width: 5rem; }
+    .xjury-roster .xjury-roster-gender { width: 4rem; }
+}
+@media (max-width: 767.98px) {
+    .xjury-roster-filters { width: 100%; gap: .75rem; }
+    .xjury-roster-filters .ui.search { flex: 1; }
+    .xjury-roster thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .xjury-roster tbody { display: block; border-top: var(--jury-rule); }
+    .xjury-roster tbody tr:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: .4rem;
+        padding-block: .85rem;
+        border-bottom: var(--jury-rule);
+    }
+    .xjury-content .xjury-roster .table tbody tr:not([hidden]) > :is(th, td) { border: 0; padding: 0; }
+    .xjury-content .xjury-roster .table tbody tr > td[data-label] { position: relative; padding-left: 5rem; }
+    .xjury-roster td[data-label]::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        color: var(--jury-muted);
+    }
+}
 
 .xjury-awards .xmu-season-summary { table-layout: fixed; }
 .xjury-awards .xmu-season-summary :is(th, td) { overflow-wrap: anywhere; }

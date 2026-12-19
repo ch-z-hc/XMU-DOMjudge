@@ -3,96 +3,128 @@
 {% block title %}绑定队员{% endblock %}
 
 {% block content %}
-<div class="xmu-members">
-    <h1>队伍成员</h1>
-    {% if teams %}
-        <form method="get" action="{{ path('xmu_members') }}" class="row g-2 align-items-end mb-3">
-            <div class="col">
-                <label for="xmu-team" class="form-label">队伍</label>
-                <select id="xmu-team" name="teamId" class="form-select" required>
-                    <option value="">请选择队伍</option>
-                    {% for id, name in teams %}
-                        <option value="{{ id }}"{% if teamId == id %} selected{% endif %}>#{{ id }} {{ name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-auto"><button class="btn btn-outline-primary" type="submit">查看成员</button></div>
-        </form>
-    {% else %}
-        <a class="btn btn-primary mb-3" href="{{ path('jury_team_add') }}">创建队伍</a>
-    {% endif %}
-
+{% set roles = {1: '队长', 2: '队员一', 3: '队员二'} %}
+{% set directory = players and (teamId or not teams or app.request.query.get('view') == 'players') %}
+<div class="xjury-roster">
     {% if teamId %}
-        <form method="post" action="{{ path('xmu_members', {teamId: teamId}) }}" class="mb-4">
-            <input type="hidden" name="_token" value="{{ csrf_token('xmu_members_' ~ teamId) }}">
-            <input type="hidden" name="revision" value="{{ revision }}">
-            <fieldset>
-                <legend class="h5">{{ teams[teamId] }}</legend>
-                <div class="row g-3 mb-3">
-                    {% for seat, label in {1: '队长', 2: '队员一', 3: '队员二'} %}
-                        {% set current = seats[seat]|default(null) %}
-                        <div class="col-md-4">
-                            <label for="seat-{{ seat }}" class="form-label">{{ label }}</label>
-                            <select class="form-select" id="seat-{{ seat }}" name="seat[{{ seat }}]"{% if seat == 1 %} required{% endif %}>
-                                <option value="">{{ seat == 1 ? '请选择队长' : '空缺' }}</option>
-                                {% if current and eligible[current] is not defined %}
-                                    <option value="{{ current }}" selected>{{ players[current].username|default('账号 #' ~ current) }}（不可用，请更换）</option>
-                                {% endif %}
-                                {% for id, player in players %}
-                                    {% if eligible[id] is defined %}
-                                        <option value="{{ id }}"{% if current == id %} selected{% endif %}>
-                                            {{ player.full_name|default(player.nickname) }}（{{ player.username }}）
-                                        </option>
-                                    {% endif %}
-                                {% endfor %}
-                            </select>
-                        </div>
-                    {% endfor %}
-                </div>
-                <button type="submit" name="action" value="save" class="btn btn-primary">保存成员</button>
-                {% if seats %}
-                    <button type="submit" name="action" value="clear" class="btn btn-outline-danger ms-2"
-                            formnovalidate onclick="return confirm('确定解除这支队伍的全部成员绑定吗？')">全部解绑</button>
-                {% endif %}
-            </fieldset>
-        </form>
+        <div class="xjury-crumb"><a href="{{ path('xmu_members') }}">← 全部队伍</a></div>
+        <header class="xjury-page-head">
+            <h1>{{ teams[teamId] }} <small>#{{ teamId }}</small></h1>
+        </header>
+        {% if eligible or seats %}
+            {% include 'xmu/partials/jury_roster_form.html.twig' %}
+        {% endif %}
+    {% else %}
+        <header class="xjury-page-head">
+            {% include 'xmu/partials/jury_section_head.html.twig' with {group: 'people'} only %}
+            {% if teams %}
+                <a class="ui mini labeled icon button" href="{{ path('jury_team_add', {division: 'xmu-team'}) }}">
+                    <i class="plus icon" aria-hidden="true"></i>创建队伍
+                </a>
+            {% endif %}
+        </header>
     {% endif %}
 
-    <h2 class="h4 mt-4">个人选手资料</h2>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle text-nowrap">
-            <thead>
-                <tr>
-                    <th scope="col">账号</th><th scope="col">昵称</th><th scope="col">姓名</th>
-                    <th scope="col">学号</th><th scope="col">学院</th><th scope="col">性别</th><th scope="col">所在队伍</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for id, player in players %}
+    {% if not teams or (teamId and not eligible) %}
+        <div class="ui placeholder segment">
+            <div class="ui icon header">
+                <i class="users icon" aria-hidden="true"></i>
+                {{ not teams ? '暂无队伍' : '暂无可分配的选手' }}
+            </div>
+            <a class="ui primary labeled icon button" href="{{ path('jury_team_add', {division: not teams ? 'xmu-team' : 'xmu-solo'}) }}">
+                <i class="plus icon" aria-hidden="true"></i>{{ not teams ? '创建队伍' : '添加选手' }}
+            </a>
+        </div>
+    {% endif %}
+
+    {% if directory or (teams and not teamId) %}
+        <div class="xjury-roster-tools">
+            {% if not teamId and teams and players %}
+                <nav class="xmu-segmented" aria-label="名单">
+                    <a href="{{ path('xmu_members') }}"{% if not directory %} aria-current="page"{% endif %}>队伍</a>
+                    <a href="{{ path('xmu_members', {view: 'players'}) }}"{% if directory %} aria-current="page"{% endif %}>个人选手</a>
+                </nav>
+            {% elseif directory %}
+                <h2>个人选手</h2>
+            {% endif %}
+            <div class="xjury-roster-filters">
+                {% set prompt = directory ? '搜索账号、姓名或学号' : '搜索队伍或成员' %}
+                {% include 'xmu/partials/list_search.html.twig' with {id: 'roster-search', label: prompt, placeholder: directory ? '账号、姓名、学号' : prompt} only %}
+                {% if directory %}
+                    <label class="form-switch xjury-columns">
+                        <input class="form-check-input" type="checkbox" role="switch" id="roster-columns" autocomplete="off">
+                        全部列
+                    </label>
+                {% endif %}
+            </div>
+        </div>
+        {% if directory %}
+            {% include 'xmu/partials/jury_roster_players.html.twig' %}
+        {% else %}
+            <table class="table table-hover align-middle" aria-label="队伍名单">
+                <thead>
                     <tr>
-                        <th scope="row" data-label="账号">
-                            {{ player.username }}
-                            {% if eligible[id] is not defined %}<span class="badge text-bg-secondary">不可分配</span>{% endif %}
-                        </th>
-                        <td data-label="昵称">{{ player.nickname }}</td>
-                        <td data-label="姓名">{{ player.full_name|default('—') }}</td>
-                        <td data-label="学号">{{ player.student_number|default('—') }}</td>
-                        <td data-label="学院">{{ player.college|default('—') }}</td>
-                        <td data-label="性别">{{ player.gender|default('—') }}</td>
-                        <td data-label="所在队伍">
-                            {% for memberTeamId, role in memberships[id]|default({}) %}
-                                <div>
-                                    <a href="{{ path('xmu_members', {teamId: memberTeamId}) }}">{{ teams[memberTeamId] }}</a>
-                                    <span class="badge {{ role == 1 ? 'text-bg-primary' : 'text-bg-secondary' }}">{{ role == 1 ? '队长' : '队员' }}</span>
-                                </div>
-                            {% else %}
-                                <span class="text-muted">未加入</span>
+                        <th scope="col">队伍</th>
+                        {% if rosters %}
+                            {% for role in roles %}
+                                <th scope="col">{{ role }}</th>
                             {% endfor %}
-                        </td>
+                        {% else %}
+                            <th scope="col">成员</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for id, name in teams %}
+                    <tr>
+                        <th scope="row">
+                            <a href="{{ path('xmu_members', {teamId: id}) }}">{{ name }}</a>
+                            <small>#{{ id }}</small>
+                        </th>
+                        {% if rosters[id] is defined %}
+                            {% for seat, role in roles %}
+                                {% set uid = rosters[id][seat] ?? null %}
+                                {% set player = players[uid] ?? null %}
+                                <td data-label="{{ role }}">
+                                    {% if player %}
+                                        {% set displayName = player.full_name|default(player.nickname) %}
+                                        {{ displayName }}
+                                        {% if displayName != player.username %}<small>{{ player.username }}</small>{% endif %}
+                                    {% elseif uid %}
+                                        账号 #{{ uid }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        {% else %}
+                            <td{% if rosters %} colspan="3"{% endif %} class="text-muted">未绑定队员</td>
+                        {% endif %}
                     </tr>
                 {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                </tbody>
+            </table>
+        {% endif %}
+        <p class="xjury-empty" role="status" hidden>{{ directory ? '未找到匹配的选手' : '未找到匹配的队伍' }}</p>
+        <script>
+            (() => {
+                const search = document.getElementById('roster-search');
+                const table = document.querySelector('.xjury-roster table');
+                const empty = document.querySelector('.xjury-roster .xjury-empty');
+                function filter() {
+                    const query = search.value.trim().toLowerCase();
+                    let found = false;
+                    for (const row of table.tBodies[0].rows) {
+                        row.hidden = !row.textContent.toLowerCase().includes(query);
+                        if (!row.hidden) found = true;
+                    }
+                    table.hidden = !found;
+                    empty.hidden = found;
+                }
+                search.addEventListener('input', filter);
+                window.addEventListener('pageshow', filter);
+            })();
+        </script>
+    {% endif %}
 </div>
 {% endblock %}

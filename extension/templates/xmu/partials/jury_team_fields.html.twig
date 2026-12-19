@@ -4,7 +4,14 @@
 <section>
   <div class="row row-cols-1 row-cols-md-2">
     {{ form_row(form.name, {label:'选手姓名或队名'}) }}
-    {{ form_row(form.category, {label:'参赛组别'}) }}
+    {% set category = form.category.vars.value %}
+    {% if app.request.attributes.get('_route') == 'jury_team_add' and not form.vars.submitted %}
+      {% set division = app.request.query.get('division') %}
+      {% for choice in form.category.vars.choices %}
+        {% if division and choice.data.externalid == division %}{% set category = choice.value %}{% endif %}
+      {% endfor %}
+    {% endif %}
+    {{ form_row(form.category, {label:'参赛组别', value:category}) }}
     {{ form_row(form.affiliation, {label:'学校或机构', placeholder:'未指定'}) }}
     {{ form_row(form.enabled, {label:'启用参赛者'}) }}
   </div>

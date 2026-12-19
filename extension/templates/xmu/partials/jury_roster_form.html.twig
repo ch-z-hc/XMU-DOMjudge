@@ -1,0 +1,32 @@
+<form method="post" action="{{ path('xmu_members', {teamId: teamId}) }}" class="xjury-roster-form">
+    <input type="hidden" name="_token" value="{{ csrf_token('xmu_members_' ~ teamId) }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <div class="row g-3 mb-3">
+        {% for seat, label in roles %}
+            {% set current = seats[seat] ?? null %}
+            <div class="col-md-4">
+                <label for="seat-{{ seat }}" class="form-label">{{ label }}</label>
+                <select class="form-select" id="seat-{{ seat }}" name="seat[{{ seat }}]"{% if seat == 1 %} required{% endif %}>
+                    <option value="">{{ seat == 1 ? '请选择队长' : '空缺' }}</option>
+                    {% if current and eligible[current] is not defined %}
+                        <option value="{{ current }}" selected>{{ players[current].username|default('账号 #' ~ current) }}（不可用，请更换）</option>
+                    {% endif %}
+                    {% for id, player in players %}
+                        {% if eligible[id] is defined %}
+                            <option value="{{ id }}"{% if current == id %} selected{% endif %}>
+                                {{ player.full_name|default(player.nickname) }}（{{ player.username }}）
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        <button type="submit" name="action" value="save" class="btn btn-primary"{% if not eligible %} disabled{% endif %}>保存成员</button>
+        {% if seats %}
+            <button type="submit" name="action" value="clear" class="btn btn-outline-danger"
+                    formnovalidate onclick="return confirm('确定解除这支队伍的全部成员绑定吗？')">全部解绑</button>
+        {% endif %}
+    </div>
+</form>

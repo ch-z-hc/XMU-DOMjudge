@@ -5,6 +5,65 @@ from getpass import getpass
 from playwright.sync_api import sync_playwright
 
 
+def check_members(page, root):
+    url = root + '/jury/xmu-members'
+    roster = page.locator('.xjury-roster')
+
+    def check_widths():
+        for width in [1280, 768, 320, 390]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert roster.locator('tbody :is(th, td):visible').evaluate_all(
+                'cells => cells.every(el => el.scrollWidth <= el.clientWidth + 1)'), width
+
+    assert roster.locator('h1').inner_text() == '绑定队员'
+    check_widths()
+    roster.get_by_role('link', name='创建队伍').press('Enter')
+    page.wait_for_url(root + '/jury/teams/add?division=xmu-team')
+    assert page.locator('#team_category option:checked').inner_text() == '团队组'
+    page.goto(url)
+
+    teams = roster.get_by_role('table', name='队伍名单')
+    if teams.count():
+        search = roster.get_by_role('searchbox')
+        search.fill('不存在的队伍名称')
+        assert teams.is_hidden() and roster.get_by_role('status').is_visible()
+        search.fill('')
+        first = teams.locator('tbody a').first
+        name = first.inner_text()
+        first.press('Enter')
+        page.wait_for_url(url + '?teamId=*')
+        assert name in roster.locator('h1').inner_text()
+        if roster.locator('form').count():
+            assert roster.locator('select').count() == 3
+            assert roster.locator('#seat-1[required]').is_visible()
+        else:
+            assert roster.get_by_role('link', name='添加选手').is_visible()
+        check_widths()
+        roster.get_by_role('link', name='全部队伍').press('Enter')
+        page.wait_for_url(url)
+    else:
+        assert roster.get_by_text('暂无队伍').is_visible()
+        assert not roster.locator('table:not(:has(tbody tr))').count()
+
+    players = roster.get_by_role('link', name='个人选手')
+    if players.count():
+        players.press('Enter')
+        page.wait_for_url(url + '?view=players')
+    if roster.get_by_role('table', name='个人选手').count():
+        extra = roster.locator('tbody [data-label="学院"]').first
+        toggle = roster.get_by_role('switch', name='全部列')
+        assert extra.is_hidden()
+        toggle.press('Space')
+        assert extra.is_visible()
+        check_widths()
+        toggle.press('Space')
+        assert extra.is_hidden()
+        page.goto(url)
+    else:
+        assert not roster.get_by_role('switch').count()
+
+
 def check_awards(page, root):
     people = page.locator('.xjury-people-menu')
     people.locator('summary').press('Enter')
@@ -842,6 +901,8 @@ def check(page, root, username, password):
                 assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
                     fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
             page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/xmu-members':
+            check_members(page, root)
         if path == '/xmu-members' and page.locator('.xjury-people-menu a[href$="/awards"]').count():
             check_awards(page, root)
         if path == '/languages':

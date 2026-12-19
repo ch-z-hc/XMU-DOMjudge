@@ -63,7 +63,7 @@ final class XmuMembersController extends AbstractController
             if ($teamId && !isset($teams[$teamId])) {
                 throw $this->createNotFoundException('找不到这支队伍。');
             }
-            $seats = $memberships = [];
+            $rosters = $memberships = [];
             foreach ($db->fetchAllAssociative('SELECT teamid, seat, userid FROM xmu_roster ORDER BY teamid, seat') as $row) {
                 $id = (int)$row['teamid'];
                 if (!isset($teams[$id])) {
@@ -72,10 +72,9 @@ final class XmuMembersController extends AbstractController
                 $seat = (int)$row['seat'];
                 $userId = (int)$row['userid'];
                 $memberships[$userId][$id] = $seat;
-                if ($id === $teamId) {
-                    $seats[$seat] = $userId;
-                }
+                $rosters[$id][$seat] = $userId;
             }
+            $seats = $rosters[$teamId] ?? [];
             $players = $db->fetchAllAssociativeIndexed(
                 'SELECT u.userid, u.username, COALESCE(t.display_name, t.name) AS nickname,
                         p.student_number, p.college, p.full_name, p.gender '
@@ -85,7 +84,8 @@ final class XmuMembersController extends AbstractController
             );
             $response = $this->render('xmu/members.html.twig', [
                 'teams' => $teams, 'teamId' => $teamId, 'players' => $players, 'eligible' => $this->eligible($db),
-                'memberships' => $memberships, 'seats' => $seats, 'revision' => $this->revision($seats),
+                'memberships' => $memberships, 'rosters' => $rosters, 'seats' => $seats,
+                'revision' => $this->revision($seats),
             ]);
         }
         $response->headers->set('Cache-Control', 'private, no-store');
