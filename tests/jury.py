@@ -351,6 +351,45 @@ def check_rejudge_dialog(page, table, identifier):
     page.set_viewport_size(original)
 
 
+def check_schedule_layout(page):
+    table = page.get_by_role('table', name='比赛列表')
+    if not table.count():
+        return
+    page.evaluate('document.fonts.ready')
+    # 只在浏览器中加长赛名。桌面时间列不应移动，手机状态应与赛名首行对齐。
+    for width in [320, 375, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 820})
+        assert table.locator('tbody tr').first.evaluate("""row => {
+            const [name, time, , state, actions] = row.cells;
+            const title = name.querySelector('a');
+            const original = title.textContent;
+            const left = time.getBoundingClientRect().left;
+            try {
+                title.textContent = '长赛名 XMU'.repeat(20);
+                const badge = state.querySelector('.xjury-pill').getBoundingClientRect();
+                const first = title.getClientRects()[0];
+                return document.documentElement.scrollWidth <= innerWidth &&
+                    actions.getBoundingClientRect().right <= innerWidth &&
+                    (innerWidth >= 768 ? Math.abs(time.getBoundingClientRect().left - left) < 1 :
+                        badge.top < first.bottom && badge.bottom > first.top);
+            } finally {
+                title.textContent = original;
+            }
+        }"""), width
+
+    page.set_viewport_size({'width': 320, 'height': 568})
+    menu = page.locator('.xjury-more-menu')
+    trigger = menu.locator('summary')
+    trigger.press('ArrowDown')
+    menu.locator('.menu a:first-child:focus').wait_for()
+    assert menu.locator('.menu').evaluate("""el => {
+        const rect = el.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+    }""")
+    page.keyboard.press('Escape')
+    assert trigger.evaluate('el => el === document.activeElement && !el.parentElement.open')
+
+
 def check(page, root, username, password):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -410,6 +449,7 @@ def check(page, root, username, password):
     assert page.locator('link[href*="/loj/semantic.min.css"]').count() == 1
     assert entry.get_attribute('aria-current') == 'page'
     assert menu.get_attribute('data-update-url').endswith('/jury/updates')
+    check_schedule_layout(page)
     assert page.get_by_role('link', name='导入题包', exact=True).get_attribute('href').endswith('#problemarchive')
     page.locator('[data-editor-theme].active').wait_for(state='attached')
     assert page.evaluate("""() => !performance.getEntriesByType('resource')
