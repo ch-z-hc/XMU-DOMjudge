@@ -9,12 +9,7 @@
 <main class="ui main container xmu-problemset-page">
   <div class="padding">
     <div class="xmu-problem-tools">
-      <div class="ui search">
-        <div class="ui fluid left icon input">
-          <input class="prompt" type="search" data-xmu-prob-search placeholder="ID / 题目名 …" aria-label="搜索题目">
-          <i class="search icon"></i>
-        </div>
-      </div>
+      {% include 'xmu/partials/list_search.html.twig' with {placeholder:'ID / 题目名 …', label:'搜索题目'} only %}
       {% if mineCount > 0 %}
         <div class="ui mini buttons" role="group" aria-label="筛选题目">
           <button type="button" class="ui active button" data-xmu-prob-filter="all" aria-pressed="true">全部 ({{ totalCount }})</button>

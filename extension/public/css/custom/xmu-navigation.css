@@ -105,6 +105,7 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-problemset-page .ui.table,
 .xmu-submission-list .ui.table,
 .xmu-testdata-page .ui.table { font-variant-numeric: tabular-nums; }
+.xjury-content :is(.table:not(.scoreboard), .xjury-clean-table) > thead > tr > th,
 .xmu-contests .ui.table thead th,
 .xmu-problemset-page .ui.table thead th,
 .xmu-submission-list .ui.table thead th,
@@ -184,9 +185,9 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-profile-table label.btn:has(input:focus-visible) { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-profile-table [role="alert"]:not(:empty) { margin-top: .35rem; }
 .xmu-problem-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
-.xmu-problem-tools .ui.search { width: 20rem; }
-.xmu-problem-tools .ui.search .prompt { transition: border-color .15s ease, box-shadow .15s ease; }
-.xmu-problem-tools .ui.search .prompt:focus {
+.ui.search.xmu-list-search { width: 20rem; }
+.ui.search.xmu-list-search .prompt { transition: border-color .15s ease, box-shadow .15s ease; }
+.ui.search.xmu-list-search .prompt:focus {
     border-color: #85b7d9;
     box-shadow: 0 0 0 2px rgba(33, 133, 208, .15);
 }
@@ -416,7 +417,7 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     #loginform .padding > .ui.grid { margin-inline: 0; }
     #loginform .ui.grid > .row > .column { padding-inline: 0; }
     body .ui.main.container .ui.form input[type=file] { min-width: 0; max-width: 100%; }
-    .xmu-problem-tools .ui.search { width: 100%; }
+    .ui.search.xmu-list-search { width: 100%; }
     .xmu-rules .katex-display { overflow: auto hidden; padding-block: .65em; margin-block: -.65em; }
     .xmu-problem-page .xmu-statement-body { overflow-wrap: anywhere; }
     .xmu-problem-tools .ui.mini.buttons .button { padding-inline: .75rem; }

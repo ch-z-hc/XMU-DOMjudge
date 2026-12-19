@@ -4,29 +4,31 @@
     jury_teams: ['选手与队伍', 'jury_team_add', '添加参赛者', 'teams', '批量导入'],
     jury_users: ['登录账号', 'jury_user_add', '新建账号'],
     jury_judgehosts: ['评测机'],
+    jury_team_categories: ['参赛分组', 'jury_team_category_add', '添加分组'],
+    jury_team_affiliations: ['学校与机构', 'jury_team_affiliation_add', '添加机构'],
     jury_languages: ['编程语言', 'jury_language_add', '添加语言']
 } %}
 {% set page = routes[app.request.attributes.get('_route')] %}
 <header class="xjury-list-header">
-  <div class="xjury-list-title">
-    <h1 class="my-0">{{ page[0] }}</h1>
-  </div>
-  <div class="xjury-list-filters">
-    <input class="form-control form-control-sm" id="xjury-search" type="search" autocomplete="off"
-           placeholder="搜索{{ page[0]|replace({'管理':''}) }}" aria-label="搜索{{ page[0]|replace({'管理':''}) }}">
-    <div class="form-check mb-0">
-      <input class="form-check-input" type="checkbox" id="xjury-columns" autocomplete="off">
-      <label class="form-check-label" for="xjury-columns">显示全部列</label>
+  <h1 class="my-0">{{ page[0] }}</h1>
+  <div class="xjury-list-top">
+    <div class="xjury-list-filters">
+      {% set searchLabel = '搜索' ~ page[0]|replace({'管理':''}) %}
+      {% include 'xmu/partials/list_search.html.twig' with {id:'xjury-search', label:searchLabel, placeholder:searchLabel ~ ' …'} only %}
+      <label class="xjury-columns">
+        <input type="checkbox" id="xjury-columns" autocomplete="off">
+        全部列
+      </label>
     </div>
+    {% if page[1] is defined and is_granted('ROLE_ADMIN') %}
+      <div class="xjury-list-actions">
+        {% if page[3] is defined %}
+          <a class="ui mini button" href="{{ path('jury_import_export', {_fragment: page[3]}) }}">{{ page[4] }}</a>
+        {% endif %}
+        <a class="ui mini labeled icon button" href="{{ path(page[1]) }}"><i class="plus icon" aria-hidden="true"></i>{{ page[2] }}</a>
+      </div>
+    {% endif %}
   </div>
-  {% if page[1] is defined and is_granted('ROLE_ADMIN') %}
-    <div class="xjury-list-actions">
-      {{ button(path(page[1]), page[2], 'primary', 'plus') }}
-      {% if page[3] is defined %}
-        {{ button(path('jury_import_export', {_fragment: page[3]}), page[4], 'secondary', 'upload') }}
-      {% endif %}
-    </div>
-  {% endif %}
 </header>
 <script>
     // 本场和其他题目共用搜索与列设置。筛选栏留在表格的横向滚动区外。

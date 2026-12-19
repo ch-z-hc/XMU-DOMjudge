@@ -1,0 +1,28 @@
+{# 保留配置键，便于对照下方的 DOMjudge 说明和部署文档。 #}
+{% set captions = {
+    verification_required:'需要评委核验', compile_penalty:'编译错误计入罚时', penalty_time:'每次错误提交的罚时',
+    results_prio:'评测结果优先级', results_remap:'评测结果映射', score_in_seconds:'按秒计分',
+    memory_limit:'内存限制', output_limit:'输出限制', process_limit:'进程数限制',
+    sourcesize_limit:'源码大小限制', sourcefiles_limit:'源文件数量限制',
+    script_timelimit:'脚本时限', script_memory_limit:'脚本内存限制', script_filesize_limit:'脚本文件大小限制',
+    timelimit_overshoot:'超时容差', output_storage_limit:'输出存储上限', lazy_eval_results:'提前停止评测的结果',
+    judgehost_warning:'评测机响应警告阈值', judgehost_critical:'评测机离线阈值', diskspace_error:'磁盘可用空间下限',
+    default_compare:'默认答案比较脚本', default_run:'默认运行脚本', default_full_debug:'默认开启完整调试',
+    enable_parallel_judging:'并行评测', judgehost_activated_by_default:'默认启用新评测机',
+    clar_categories:'答疑分类', clar_answers:'常用回复', clar_queues:'答疑队列', clar_default_problem_queue:'题目答疑的默认队列',
+    output_display_limit:'输出显示上限', show_pending:'显示待评测提交', show_flags:'显示旗帜',
+    show_affiliations:'显示学校与机构', show_affiliation_logos:'显示机构标志', show_teams_submissions:'显示队伍提交',
+    show_compile:'显示编译信息', show_sample_output:'显示样例输出', show_too_late_result:'显示逾时提交结果',
+    show_balloons_postfreeze:'封榜后显示气球', show_relative_time:'显示相对时间', time_format:'时间格式',
+    thumbnail_size:'缩略图尺寸', show_limits_on_team_page:'向队伍显示评测限制',
+    allow_team_submission_download:'允许队伍下载提交', team_column_width:'队伍列宽度', show_public_stats:'公开统计信息',
+    show_language_versions:'显示语言版本', show_teams_on_scoreboard:'在榜单显示队伍', enable_ranking:'启用排名',
+    auth_methods:'身份验证方式', ip_autologin:'通过 IP 自动登录', print_command:'打印命令',
+    event_feed_format:'事件流格式', shadow_mode:'影子评测模式',
+    external_contest_sources_allow_untrusted_certificates:'允许外部比赛源使用不受信任的证书',
+    external_judgement_types:'外部评测结果类型', external_ccs_submission_url:'外部比赛系统提交地址',
+    icat_url:'ICAT 地址', external_contest_source_critical:'外部比赛源离线阈值',
+    check_new_version:'检查新版本', adminer_enabled:'启用 Adminer'
+} %}
+{{- captions[key]|default(key) -}}
+{% if captions[key] is defined %} <small class="xjury-config-key">{{ key }}</small>{% endif %}

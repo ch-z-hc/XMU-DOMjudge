@@ -11,17 +11,7 @@
     {% endif %}
 {% endblock %}
 {% block content %}
-{% set statusMap = {
-    'correct': {cls: 'accepted', label: 'Accepted', icon: 'checkmark'},
-    'wrong-answer': {cls: 'wrong_answer', label: 'Wrong Answer', icon: 'remove'},
-    'timelimit': {cls: 'time_limit_exceeded', label: 'Time Limit Exceeded', icon: 'clock'},
-    'run-error': {cls: 'runtime_error', label: 'Runtime Error', icon: 'bomb'},
-    'compiler-error': {cls: 'compile_error', label: 'Compile Error', icon: 'code'},
-    'output-limit': {cls: 'output_limit_exceeded', label: 'Output Limit Exceeded', icon: 'print'},
-    'too-late': {cls: 'skipped', label: 'Too Late', icon: 'ban'},
-    'no-output': {cls: 'wrong_answer', label: 'No Output', icon: 'remove'}
-} %}
-{% set st = submission.result ? (statusMap[submission.result]|default({cls: 'unknown', label: submission.result, icon: 'question'})) : {cls: 'waiting', label: 'Pending', icon: 'hourglass half'} %}
+{% set st = submission.result ? (xmu_verdicts[submission.result]|default({cls: 'unknown', label: submission.result, icon: 'question'})) : {cls: 'waiting', label: 'Pending', icon: 'hourglass half'} %}
 <main class="ui main container xmu-submission-list xmu-submission-detail">
   <div class="padding">
     {% if not submission.result %}
@@ -102,7 +92,7 @@
       </div>
       {% for tc in cases %}
         {% set result = tc.runresult
-          ? statusMap[tc.runresult]|default({cls:'unknown', label:tc.runresult, icon:'question'})
+          ? xmu_verdicts[tc.runresult]|default({cls:'unknown', label:tc.runresult, icon:'question'})
           : (submission.result ? {cls:'skipped', label:'未执行', icon:'ban'} : {cls:'waiting', label:'Pending', icon:'hourglass half'}) %}
         <details class="xmu-case">
           <summary>

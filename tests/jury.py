@@ -10,6 +10,9 @@ def check_list(page, path):
     columns = page.locator('#xjury-columns')
     tables = page.locator('[data-jury-table]')
     assert search.is_visible() and not page.locator('.table-wrapper .dt-search').count(), path
+    assert page.locator('.xmu-list-search #xjury-search').count() == 1, path
+    if path == '/categories':
+        assert not tables.locator('tbody tr[style*="background-color"]').count()
     assert tables.locator('tbody input[name="ids[]"]').evaluate_all("""boxes => boxes.every(box =>
         box.labels.length && !box.closest('a'))"""), path
     assert tables.locator('tbody tr:has(.xjury-name)').evaluate_all("""rows => rows.every(row =>
@@ -108,6 +111,12 @@ def check_views(page, visit):
         assert views.locator('a').evaluate_all("""links => links.length === 4 &&
             links.every(a => a.offsetTop === links[0].offsetTop && a.getBoundingClientRect().right <= innerWidth)"""), path
         assert views.locator('[aria-current="page"]').count() == 1, path
+        assert page.locator('.xjury-attempts, .xjury-questions-list').evaluate_all('''tables =>
+            tables.every(table => Array.from(table.rows).slice(1).every(row => {
+                const key = row.cells[table.classList.contains('xjury-attempts') ? 6 : 5];
+                const rect = key.getBoundingClientRect();
+                return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth;
+            }))'''), path
         if path == '/clarifications':
             assert page.locator('.xjury-empty').count() <= 1
             assert page.locator('#newrequests, #oldrequests, #clarifications').count() == 3
@@ -498,7 +507,7 @@ def check(page, root, username, password):
     nav.get_by_role('button', name='人员管理').click()
     assert nav.get_by_role('link', name='登录账号').is_visible()
 
-    for path in ['/users', '/teams', '/problems', '/contests']:
+    for path in ['/users', '/teams', '/problems', '/contests', '/categories', '/affiliations']:
         visit(path)
         table = page.locator('.table-wrapper .data-table').first
         if not table.count():
@@ -667,6 +676,14 @@ def check(page, root, username, password):
     assert types.evaluate('el => el.validity.valid')
     page.set_viewport_size({'width': 768, 'height': 1024})
     visit('/scoreboard')
+    if page.locator('.desktop-scoreboard:visible').count():
+        visit('/analysis')
+        assert page.locator('.xjury-content .xjury-analysis #graph_languages').count() == 1
+        for width in [320, 768, 1280]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            assert page.evaluate('Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) <= innerWidth'), width
+        page.set_viewport_size({'width': 768, 'height': 1024})
+        visit('/scoreboard')
     # 模拟定时刷新替换宽榜单，不能把评委带回左上角。
     if page.locator('.desktop-scoreboard:visible').count():
         assert page.evaluate('''() => {

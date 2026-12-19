@@ -1,0 +1,7 @@
+<div class="ui search xmu-list-search">
+  <div class="ui fluid left icon input">
+    <input class="prompt" type="search" autocomplete="off" {% if id is defined %}id="{{ id }}"{% else %}data-xmu-prob-search{% endif %}
+           placeholder="{{ placeholder }}" aria-label="{{ label }}">
+    <i class="search icon" aria-hidden="true"></i>
+  </div>
+</div>
