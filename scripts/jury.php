@@ -312,7 +312,7 @@ TWIG,
         'style="width:auto"' => 'style="width:100%"',
     ],
     'jury/config_check' => [
-        '<div class="card w-40 float-end m-5">' => '<h1>检查配置</h1><div class="card float-lg-end ms-lg-4 mb-3">',
+        '<div class="card w-40 float-end m-5">' => '<h1 class="visually-hidden">检查配置</h1><div class="card float-lg-end ms-lg-4 mb-3">',
         '<h1>Configuration check</h1>' => '',
         '<div class="card m-3 bg-light">' => '<div class="card mb-4 bg-light text-break">',
         '<h3 class="mt-3 ms-3">' => '<h3 class="mt-3">',
@@ -896,9 +896,11 @@ foreach ([
 ] as $view => [$from, $to]) {
     $pages["jury/$view"]["<h1>$from</h1>"] = match ($view) {
         'judgehosts', 'team_categories', 'team_affiliations' => $list,
+        'check_judgings', 'versions', 'internal_errors', 'auditlog', 'config', 'analysis/languages',
+        'queue_tasks', 'external_contest', 'shadow_differences' => '<h1 class="visually-hidden">' . $to . '</h1>',
         'rejudgings' => <<<'TWIG'
-<header class="xjury-page-head">
-        <h1>重判记录</h1>
+<header class="xjury-page-head justify-content-end">
+        <h1 class="visually-hidden">重判记录</h1>
         <a href="{{ path('jury_rejudging_add') }}" class="ui mini labeled icon button"><i class="plus icon" aria-hidden="true"></i>发起重判</a>
     </header>
 TWIG,
@@ -940,7 +942,7 @@ $pages['jury/delete_modal'] += [
     '{% if isError %}OK{% else %}Cancel{% endif %}' => '{% if isError %}关闭{% else %}取消{% endif %}',
     '{% block buttonText %}Delete' => '{% block buttonText %}删除',
 ];
-$pages['jury/balloons']['<h1>Balloons</h1>'] = '<h1>气球发放</h1>';
+$pages['jury/balloons']['<h1>Balloons</h1>'] = '<h1 class="visually-hidden">气球发放</h1>';
 $pages['jury/language'][$section('language', '<h1>Language {{ language.name }}</h1>', '<div data-ajax-refresh-target>')] =
     "{% include 'xmu/partials/jury_language_overview.html.twig' %}\n    <h3>最近提交</h3>\n    ";
 $pages['jury/languages'][$section('languages', '<h1>Enabled languages</h1>', '{% endblock %}')] =

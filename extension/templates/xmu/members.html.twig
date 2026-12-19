@@ -15,14 +15,7 @@
             {% include 'xmu/partials/jury_roster_form.html.twig' %}
         {% endif %}
     {% else %}
-        <header class="xjury-page-head">
-            {% include 'xmu/partials/jury_section_head.html.twig' with {group: 'people'} only %}
-            {% if teams %}
-                <a class="ui mini labeled icon button" href="{{ path('jury_team_add', {division: 'xmu-team'}) }}">
-                    <i class="plus icon" aria-hidden="true"></i>创建队伍
-                </a>
-            {% endif %}
-        </header>
+        {% include 'xmu/partials/jury_section_head.html.twig' with {group: 'people'} only %}
     {% endif %}
 
     {% if not teams or (teamId and not eligible) %}
@@ -57,6 +50,13 @@
                     </label>
                 {% endif %}
             </div>
+            {% if teams and not teamId %}
+                <div class="xjury-list-actions">
+                    <a class="ui mini labeled icon button" href="{{ path('jury_team_add', {division: 'xmu-team'}) }}">
+                        <i class="plus icon" aria-hidden="true"></i>创建队伍
+                    </a>
+                </div>
+            {% endif %}
         </div>
         {% if directory %}
             {% include 'xmu/partials/jury_roster_players.html.twig' %}

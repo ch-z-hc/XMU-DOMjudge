@@ -5,15 +5,13 @@
 {% block content %}
 <div class="xmu-members xjury-awards">
     {% if member is same as('') %}
-        <header class="xjury-page-head">
-            {% include 'xmu/partials/jury_section_head.html.twig' with {group: 'people'} only %}
-            {% if recipients %}
+        {% include 'xmu/partials/jury_section_head.html.twig' with {group: 'people'} only %}
+        {% if recipients %}
+            <div class="xjury-page-head">
                 {% include 'xmu/partials/list_search.html.twig' with {
                     id: 'award-search', placeholder: '搜索姓名', label: '搜索姓名'
                 } only %}
-            {% endif %}
-        </header>
-        {% if recipients %}
+            </div>
             <table class="xmu-season-summary xjury-award-list" aria-label="获奖队员">
                 <thead>
                     <tr>

@@ -11,7 +11,7 @@
 {% set route = app.request.attributes.get('_route') %}
 {% set page = routes[route] %}
 <header class="xjury-list-header">
-  <h1 class="my-0">{{ page[0] }}</h1>
+  <h1 class="visually-hidden">{{ page[0] }}</h1>
   <div class="xjury-list-top">
     <div class="xjury-list-filters">
       {% set searchLabel = '搜索' ~ page[0]|replace({'管理':''}) %}

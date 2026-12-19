@@ -5,6 +5,13 @@ from getpass import getpass
 from playwright.sync_api import sync_playwright
 
 
+def check_overview_title(page):
+    heading = page.locator('.xjury-content').get_by_role('heading', level=1)
+    assert heading.count() == 1 and heading.text_content().strip(), page.url
+    assert heading.evaluate("""h => [h, h.parentElement].some(node =>
+        node.offsetWidth <= 1 && getComputedStyle(node).position === 'absolute')"""), page.url
+
+
 def check_members(page, root):
     url = root + '/jury/xmu-members'
     roster = page.locator('.xjury-roster')
@@ -69,7 +76,8 @@ def check_awards(page, root):
     people.locator('summary').press('Enter')
     people.get_by_role('link', name='赛季奖项').click()
     page.wait_for_url(root + '/jury/xmu-members/awards')
-    assert page.locator('.xjury-content h1').inner_text() == '赛季奖项'
+    check_overview_title(page)
+    assert page.title() == '赛季奖项'
     assert people.locator('summary').inner_text().strip() == '人员'
     assert people.locator('summary').evaluate("""el =>
         getComputedStyle(el).borderBottomColor !== 'rgba(0, 0, 0, 0)'""")
@@ -92,6 +100,7 @@ def check_awards(page, root):
     rows.first.get_by_role('link').press('Enter')
     page.wait_for_url(root + '/jury/xmu-members/awards?member=*')
     assert page.locator('.xjury-content h1').inner_text() == member
+    assert page.locator('.xjury-content h1').evaluate('el => el.offsetWidth > 1')
     rows = page.locator('.xjury-award-details tbody tr')
     assert rows.count() and rows.locator('select').count() == rows.count()
     assert rows.locator('select option[value=""]').count() == rows.count()
@@ -554,6 +563,12 @@ def check(page, root, username, password):
         assert page.evaluate('window.juryUnstyled') == [], path
         assert page.title() and not page.title().endswith((' · 评委后台', ' · XMU Judge')), path
         page.locator('nav.xjury-bar').wait_for()
+        if path in ['/teams', '/users', '/problems', '/contests', '/categories', '/affiliations', '/languages',
+                    '/xmu-members', '/tools', '/import-export', '/config', '/config/check', '/versions',
+                    '/queuetasks', '/auditlog', '/rejudgings', '/internal-errors']:
+            check_overview_title(page)
+        if path in ['/contests/add', '/teams/add', '/users/add', '/problems/add']:
+            assert page.locator('.xjury-content h1').evaluate('el => el.offsetWidth > 1'), path
         page.evaluate('document.fonts.ready')
         assert menu.count() == 1 and entry.get_attribute('aria-current') == 'page', path
         assert page.locator('link[href*="/loj/semantic.min.css"]').count() == 1, path
@@ -853,6 +868,7 @@ def check(page, root, username, password):
     more.locator('.menu').wait_for(state='hidden')
     page.locator('#menu_judgehosts').click()
     page.wait_for_url(root + '/jury/judgehosts')
+    check_overview_title(page)
     bulk = page.locator('.xjury-list-actions .xjury-host-actions')
     trigger = bulk.locator('summary')
     assert trigger.is_visible() and not bulk.evaluate('el => el.open')
@@ -893,7 +909,7 @@ def check(page, root, username, password):
     page.set_viewport_size({'width': 390, 'height': 844})
     for path in ['/contests', '/problems', '/teams', '/users', '/contests/add', '/teams/add', '/users/add', '/problems/add',
                  '/submissions', '/clarifications', '/xmu-members', '/config', '/config/check', '/affiliations/add',
-                 '/languages', '/import-export', '/versions', '/queuetasks', '/auditlog', '/rejudgings', '/scoreboard']:
+                 '/languages', '/import-export', '/versions', '/queuetasks', '/auditlog', '/rejudgings', '/internal-errors', '/scoreboard']:
         visit(path)
         if path in ['/contests/add', '/teams/add', '/users/add', '/problems/add']:
             page.locator('form.xjury-form details').evaluate_all('items => items.forEach(el => el.open = true)')

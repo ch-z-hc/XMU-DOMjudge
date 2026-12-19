@@ -7,7 +7,7 @@
   {% form_theme tsv_form 'xmu/partials/jury_form_theme.html.twig' %}
   {% form_theme json_form 'xmu/partials/jury_form_theme.html.twig' %}
   {% form_theme export_results_form 'xmu/partials/jury_form_theme.html.twig' %}
-  <h1>导入与导出</h1>
+  <h1 class="visually-hidden">导入与导出</h1>
   <div class="xjury-transfer">
     <details name="transfer" id="problemarchive" {{ (not app.request.isMethod('POST') or problem_form.vars.submitted) ? 'open' }}>
       <summary>导入题包 <small>ZIP</small></summary>
