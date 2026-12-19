@@ -8,5 +8,5 @@
     <a class="item{{ route == target ? ' active' }}" href="{{ path(target) }}"{% if route == target %} aria-current="page"{% endif %}>{{ name }}</a>
   {% endfor %}
 {% else %}
-  <h1 class="my-0">{{ pages[route] }}</h1>
+  <h1 class="{{ route == 'jury_users' ? 'visually-hidden' : 'my-0' }}">{{ pages[route] }}</h1>
 {% endif %}

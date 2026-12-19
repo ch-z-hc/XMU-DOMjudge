@@ -607,6 +607,8 @@ def check(page, root, username, password):
     page.wait_for_url(root + '/jury/users')
     assert page.title() == '登录账号'
     assert entry.get_attribute('aria-current') == 'page'
+    heading = page.get_by_role('heading', level=1, name='登录账号', exact=True)
+    assert heading.evaluate("el => el.offsetWidth <= 1 && getComputedStyle(el).position === 'absolute'")
     assert nav.locator('.is-current summary').inner_text().strip() == '人员'
     assert nav.get_by_role('link', name='比赛', exact=True).is_visible()
     assert page.locator('[id=menuDefault]').count() == 1
