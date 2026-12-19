@@ -184,6 +184,7 @@ def check(page, root):
     page.wait_for_url(root + '/seasons')
     assert page.title() == '赛季成绩'
     assert page.locator('#menuDefault a[aria-current="page"]').inner_text().strip() == '赛季成绩'
+    assert page.locator('#season-title').evaluate("h => h.offsetWidth <= 1 && getComputedStyle(h).position === 'absolute'")
     summary = page.get_by_role('table', name='赛季成绩', exact=True)
     assert summary.locator('thead th').all_inner_texts() == ['赛季', '赛站', '金牌', '银牌', '铜牌']
     assert not page.locator('main select, .season-scroll').count()

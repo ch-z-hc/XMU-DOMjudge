@@ -1,5 +1,5 @@
 .xmu-season-index > .padding { max-width: 52rem; margin-inline: auto; }
-.xmu-season-index h1.ui.header { margin: 0; font-size: 1.3rem; color: #162f4a; }
+.xmu-season-index .xmu-season-summary { margin-top: 0; }
 .xmu-season-summary {
     margin-top: 1.05rem;
     width: 100%;
