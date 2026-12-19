@@ -976,12 +976,69 @@ html:has(.xjury-home :focus-visible) { scroll-behavior: auto; }
     .xjury-list-header ~ [data-ajax-refresh-target] { --jury-cell-padding: .6rem .25rem; }
     .xjury-list-header ~ [data-ajax-refresh-target] :is(th, td):nth-last-child(-n+2) { padding-inline: .08rem; }
 }
-.xjury-content .xjury-host-actions > .button-row { margin: .8rem 0 0; }
-.xjury-content .xjury-host-actions .button-row .button-row { margin: 0; }
-.xjury-content .xjury-host-actions form { margin: 0; }
-@media (max-width: 575.98px) {
-    .xjury-content .xjury-host-actions .btn { padding-inline: .55rem; }
-    .xjury-content .xjury-host-actions .button-row .button-row { width: 100%; }
+.xjury-host-actions.ui.dropdown > summary.ui.button {
+    display: inline-flex;
+    gap: .6em;
+    align-items: center;
+    min-height: 36px;
+    font-size: .9rem;
+}
+.xjury-host-actions.ui.dropdown > summary.ui.button > .dropdown.icon { margin: 0; }
+.xjury-host-actions.ui.dropdown > .menu {
+    left: auto;
+    right: 0;
+    min-width: max-content;
+}
+.xjury-host-actions .menu button.item { border: 0; font-family: inherit; }
+.xjury-host-table table.dataTable .dt-type-numeric { text-align: left; }
+.xjury-host-table table.dataTable th.dt-type-numeric .dt-column-header { flex-direction: row; }
+.xjury-host-table table.dataTable td.xjury-name { max-width: min(22vw, 18rem); }
+.xjury-host-table table.dataTable th { white-space: nowrap; }
+.xjury-host-table table.dataTable tr.disabled td > a:not(.disabled) { color: var(--jury-text); }
+.xjury-host-table .xjury-status,
+.xjury-host-mode { white-space: nowrap; }
+.xjury-host-table .xjury-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .42em;
+}
+.xjury-host-table .xjury-status::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+.xjury-host-load {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.xjury-host-load progress {
+    width: clamp(4rem, 8vw, 8rem);
+    height: .42rem;
+    appearance: none;
+    border: 0;
+    border-radius: .3rem;
+    overflow: hidden;
+    background: var(--jury-line, #e4ebf2);
+}
+.xjury-host-load progress::-webkit-progress-bar { background: var(--jury-line, #e4ebf2); }
+.xjury-host-load progress::-webkit-progress-value { background: var(--jury-blue); }
+.xjury-host-load progress::-moz-progress-bar { background: var(--jury-blue); }
+@media (max-width: 767.98px) {
+    .xjury-list-header:has(.xjury-host-actions) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: .85rem;
+    }
+    .xjury-list-header:has(.xjury-host-actions) .xjury-list-top { display: contents; }
+    .xjury-list-header:has(.xjury-host-actions) .xjury-list-filters { grid-area: 2 / 1 / 3 / -1; }
+    .xjury-host-table .xjury-status::before { display: none; }
+    .xjury-host-load progress { display: none; }
 }
 /* 工具目录与列表同宽。小屏保留两列可点按的入口。 */
 .xjury-medium .xjury-content:has(.xjury-tools-grid) { max-width: none; }

@@ -1,0 +1,13 @@
+<details class="ui dropdown xmu-action-menu xjury-inline-menu xjury-host-actions">
+  <summary class="ui mini button">批量操作<i class="dropdown icon" aria-hidden="true"></i></summary>
+  <form class="menu" method="post">
+    <a class="item" href="{{ path('jury_judgehost_edit', {include_hidden: false}) }}">编辑可见评测机</a>
+    <a class="item" href="{{ path('jury_judgehost_edit') }}">编辑全部评测机</a>
+    <div class="divider"></div>
+    <button class="item" type="submit" name="cmd-enable" formaction="{{ path('jury_judgehost_enable_all') }}">全部启用</button>
+    <button class="item" type="submit" name="cmd-disable" formaction="{{ path('jury_judgehost_disable_all') }}">全部暂停</button>
+    {% if not all_checked_in_recently %}
+      <button class="item" type="submit" name="cmd-autohide" formaction="{{ path('jury_judgehost_autohide') }}">停用并隐藏离线评测机</button>
+    {% endif %}
+  </form>
+</details>

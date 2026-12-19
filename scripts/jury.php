@@ -400,7 +400,7 @@ TWIG,
         '{% macro table(data, fields, options) %}' => <<<'TWIG'
 {% macro table(data, fields, options) %}
     {% set route = app.request.attributes.get('_route') %}
-    {% set primary = {jury_users: 'username', jury_teams: 'effective_name'}[route]|default('name') %}
+    {% set primary = {jury_users: 'username', jury_teams: 'effective_name', jury_judgehosts: 'hostname'}[route]|default('name') %}
     {% set extra = {
         jury_contests: ['externalid', 'shortname', 'scoreboard_type', 'activatetime', 'process_balloons', 'medals_enabled'],
         jury_problems: ['externalid', 'num_contests', 'outputlimit', 'type'],
@@ -408,7 +408,7 @@ TWIG,
         jury_users: ['externalid', 'teamid', 'email', 'ip_address', 'last_ip_address'],
         jury_team_categories: ['categoryid', 'externalid', 'icpcid', 'sortorder'],
         jury_team_affiliations: ['affilid', 'externalid', 'icpcid'],
-        jury_judgehosts: ['judgehostid'],
+        jury_judgehosts: ['judgehostid', 'load15m', 'load1h', 'load5h'],
         jury_languages: ['langid', 'externalid', 'executable']
     }[route]|default([]) %}
     {% set wide = {
@@ -429,7 +429,6 @@ TWIG,
         'email':'邮箱', 'roles':'角色', 'team':'选手或队伍', 'time limit':'时限', 'memory limit':'内存限制',
         'output limit':'输出限制', '# test cases':'测试点', 'type':'类型', 'enabled':'启用', 'status':'状态',
         'hostname':'主机名', 'last judging':'最近评测', 'language':'语言', 'time':'时间', 'problem':'题目',
-        'load (5m/15m/1h/5h)':'负载（5 分 / 15 分 / 1 小时 / 5 小时）',
         'judgingid':'评测编号', 'priority':'优先级', 'team priority':'队伍优先级', 'start time':'开始时间',
         'result':'结果', 'contest':'比赛', 'judgehost':'评测机', 'description':'说明',
         'sort':'排序', 'visible':'可见', 'self-registration':'自行注册', 'country':'国家或地区', 'logo':'标志',
@@ -441,13 +440,18 @@ TWIG,
             "{% if key in extra %}xjury-extra {% elseif key in wide %}xjury-wide-field {% endif %}{% if key == 'timelimit' %}text-end {% endif %}{% if column.sort is defined and column.sort %}sortable{% endif %}",
         '{{- column.title|nl2br -}}' => <<<'TWIG'
 {% if key == 'badges' %}题号
-                        {%- elseif extra and key == 'status' %}状态
+                        {%- elseif extra and key == 'status' and route != 'jury_judgehosts' %}状态
                         {%- elseif route == 'jury_users' and key == 'teamid' %}队伍 ID
                         {%- else %}{{- headings[column.title]|default(column.title)|nl2br -}}{% endif %}
 TWIG,
         // 保留原组名用于搜索和导入核对，自定义组别直接显示原名。
         '{%- set item = attribute(row.data, key) %}' => <<<'TWIG'
-{%- set item = attribute(row.data, key) %}
+{%- if route == 'jury_judgehosts' and column.loadIndex is defined %}
+                            {% set sample = row.data.load.value|split(' / ')[column.loadIndex] %}
+                            {% set item = {value: (sample * 100)|round} %}
+                        {% else %}
+                            {% set item = attribute(row.data, key) %}
+                        {% endif %}
                         {% if route == 'jury_teams' and key == 'category' %}
                             {% set groupName = item.value|xmu_category_label %}
                         {% elseif route == 'jury_users' and key == 'user_roles' %}
@@ -484,7 +488,14 @@ TWIG,
                             {% elseif route == 'jury_contests' and key == 'name' %}
                                 {{- item.value|xmu_contest_label -}}
                             {% elseif route == 'jury_judgehosts' and key == 'enabled' %}
-                                {{- item.value == 'yes' ? '是' : '否' -}}
+                                <span class="xjury-host-mode">{{ item.value == 'yes' ? '已启用' : '已暂停' }}</span>
+                            {% elseif route == 'jury_judgehosts' and column.loadIndex is defined %}
+                                <span class="xjury-host-load">
+                                    {% if key == 'load' %}<progress value="{{ item.value }}" max="100" aria-hidden="true"></progress>{% endif %}
+                                    {{- item.value }}%
+                                </span>
+                            {% elseif route == 'jury_judgehosts' and key == 'last_judgingid' %}
+                                {{- item.value|default('—') -}}
                             {% elseif route == 'jury_queue_tasks' and key == 'priority' %}
                                 {{- {low:'低', default:'默认', high:'高'}[item.value]|default(item.value) -}}
                             {% elseif route == 'jury_queue_tasks' and key == 'starttime' and item.value == 'not started yet' %}
@@ -551,23 +562,22 @@ TWIG,
     'jury/partials/judgehost_list' => [
         "{{ macros.table(judgehosts, table_fields, {ordering: 'false'}) }}" => <<<'TWIG'
 {% if judgehosts %}
-    {{ macros.table(judgehosts, table_fields, {ordering: 'false'}) }}
+    {% set fields = {
+        judgehostid: table_fields.judgehostid, hostname: table_fields.hostname,
+        status: {title: '连接'}, enabled: {title: '调度'},
+        load: {title: '5 分钟负载', loadIndex: 0}, load15m: {title: '15 分钟负载', loadIndex: 1},
+        load1h: {title: '1 小时负载', loadIndex: 2}, load5h: {title: '5 小时负载', loadIndex: 3},
+        last_judgingid: table_fields.last_judgingid
+    } %}
+    {{ macros.table(judgehosts, fields, {ordering: 'false'}) }}
 {% else %}
     {% include 'xmu/partials/jury_empty.html.twig' with {message:'暂无评测机', icon:'server'} only %}
 {% endif %}
 TWIG,
     ],
     'jury/judgehosts' => [
-        '<div class="mb-4">' =>
-            '<details class="xjury-more xjury-host-actions mb-4"><summary>批量操作</summary><div class="button-row">',
-        '<div class="d-inline">' => '<div class="button-row">',
-        "</div>\n        </div>\n\n    {%- endif %}" => "</div>\n        </div></details>\n\n    {%- endif %}",
-        '<i class="fas fa-trash"></i>' => '<i class="fas fa-eye-slash" aria-hidden="true"></i>',
-        'Start all judgehosts' => '启用全部评测机',
-        'Pause all judgehosts' => '暂停全部评测机',
-        'Auto-hide judgehosts' => '停用并隐藏离线评测机',
-        'Edit visible judgehosts' => '编辑可见评测机',
-        'Edit all judgehosts' => '编辑全部评测机',
+        '<div data-ajax-refresh-target>' => '<div class="xjury-host-table" data-ajax-refresh-target>',
+        $section('judgehosts', "    {%- if is_granted('ROLE_ADMIN') %}", '{% endblock %}') => '',
     ],
     'jury/submissions' => [
         '<h1>Submissions</h1>' => '<h1 class="visually-hidden">{{ block(\'title\') }}</h1>',

@@ -792,14 +792,27 @@ def check(page, root, username, password):
     more.locator('.menu').wait_for(state='hidden')
     page.locator('#menu_judgehosts').click()
     page.wait_for_url(root + '/jury/judgehosts')
-    bulk = page.locator('.xjury-host-actions')
-    assert bulk.locator('summary').is_visible() and not bulk.evaluate('el => el.open')
-    bulk.locator('summary').press('Space')
-    assert bulk.locator('form').evaluate_all("""forms => forms.length >= 2 &&
-        forms.every(form => form.method === 'post' && form.querySelector('button[type=submit]').offsetWidth)""")
-    for width in [320, 390, 768]:
+    bulk = page.locator('.xjury-list-actions .xjury-host-actions')
+    trigger = bulk.locator('summary')
+    assert trigger.is_visible() and not bulk.evaluate('el => el.open')
+    trigger.press('ArrowDown')
+    assert bulk.get_by_role('link').first.evaluate('a => document.activeElement === a')
+    assert bulk.locator('a.item').evaluate_all("""links => links.length === 2 &&
+        new URL(links[0].href).searchParams.get('include_hidden') === '0' &&
+        !new URL(links[1].href).searchParams.has('include_hidden')""")
+    commands = bulk.locator('button[type=submit]')
+    assert commands.evaluate_all("""buttons => buttons.length >= 2 &&
+        buttons.every(b => b.form.method === 'post' && b.offsetWidth) &&
+        buttons[0].formAction.endsWith('/judgehosts/enable-all') &&
+        buttons[1].formAction.endsWith('/judgehosts/disable-all')""")
+    for width in [320, 390, 768, 1440]:
         page.set_viewport_size({'width': width, 'height': 680})
-        assert bulk.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width
+        assert bulk.locator('.menu').evaluate("""panel => {
+            const rect = panel.getBoundingClientRect();
+            return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+        }"""), width
+    page.keyboard.press('Escape')
+    assert trigger.evaluate('el => !el.parentElement.open && document.activeElement === el')
     hosts = page.locator('[data-ajax-refresh-target] [data-jury-table]')
     if hosts.count():
         page.set_viewport_size({'width': 320, 'height': 680})
@@ -809,8 +822,13 @@ def check(page, root, username, password):
         assert hosts.locator('thead .xjury-wide-field').count() == 0
         page.locator('#xjury-columns').check()
         assert hosts.locator('thead .xjury-wide-field').count() == 2
+        assert hosts.locator('thead .xjury-extra').count() == 4
+        assert hosts.locator('tbody tr').evaluate_all(r"""rows => rows.every(row => {
+            const loads = row.querySelectorAll('.xjury-host-load');
+            return loads.length === 4 && [...loads].every(el => /^\d+%$/.test(el.innerText.trim())) &&
+                loads[0].querySelector('progress').value === parseInt(loads[0].innerText);
+        })""")
         page.locator('#xjury-columns').uncheck()
-    bulk.locator('summary').press('Space')
     page.set_viewport_size({'width': 390, 'height': 844})
     for path in ['/contests', '/problems', '/teams', '/users', '/contests/add', '/teams/add', '/users/add', '/problems/add',
                  '/submissions', '/clarifications', '/xmu-members', '/config', '/config/check', '/affiliations/add',

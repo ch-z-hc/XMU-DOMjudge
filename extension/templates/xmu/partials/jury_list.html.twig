@@ -8,7 +8,8 @@
     jury_team_affiliations: ['学校与机构', 'jury_team_affiliation_add', '添加机构'],
     jury_languages: ['编程语言', 'jury_language_add', '添加语言']
 } %}
-{% set page = routes[app.request.attributes.get('_route')] %}
+{% set route = app.request.attributes.get('_route') %}
+{% set page = routes[route] %}
 <header class="xjury-list-header">
   <h1 class="my-0">{{ page[0] }}</h1>
   <div class="xjury-list-top">
@@ -20,7 +21,11 @@
         全部列
       </label>
     </div>
-    {% if page[1] is defined and is_granted('ROLE_ADMIN') %}
+    {% if route == 'jury_judgehosts' and is_granted('ROLE_ADMIN') %}
+      <div class="xjury-list-actions">
+        {% include 'xmu/partials/jury_host_actions.html.twig' with {all_checked_in_recently: all_checked_in_recently} only %}
+      </div>
+    {% elseif page[1] is defined and is_granted('ROLE_ADMIN') %}
       <div class="xjury-list-actions">
         {% if page[3] is defined %}
           <a class="ui mini button" href="{{ path('jury_import_export', {_fragment: page[3]}) }}">{{ page[4] }}</a>
