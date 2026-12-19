@@ -76,6 +76,17 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 
 默认赛长 5 小时，最后 1 小时封榜，比赛结束时解冻。只有最终通过的题目才计罚时。首次通过前，每次计罚的错误提交增加 20 分钟，编译错误不计罚时。
 
+## 通过 Tailscale 访问校内站点
+
+连入同一 Tailscale 网络后，仍用 [xmuxcpc.cn](https://xmuxcpc.cn/) 访问。Nginx 按域名选择证书，直接用 IP 访问 HTTPS 会握手失败。评委后台仍走 SSH 隧道。
+
+在服务器上用 `dig +short xmuxcpc.cn A`、`dig +short xmuxcpc.cn AAAA` 与 `ip -brief address` 核对地址。只发布已绑定在本机的两个校园网地址，IPv4 用 `/32`，IPv6 用 `/128`。流量在本机交付，保持 IP 转发关闭，不发布校园网网段。
+
+1. 用 `sudo tailscale get advertise-routes` 记下原值。原值为空时，执行 `sudo tailscale set --advertise-routes='<本机 IPv4>/32,<本机 IPv6>/128'`，先替换两个占位符。原值非空时须合并已有路由。
+2. 在 [Tailscale 管理台](https://login.tailscale.com/admin/machines) 选择 `xmuoj`，在 Subnets → Review 中批准这两条路由并保存。Linux 客户端默认不接收子网路由，如需接收，在客户端执行 `sudo tailscale set --accept-routes`。
+3. 从校外客户端分别运行 `curl -4fsSI https://xmuxcpc.cn/` 和 `curl -6fsSI https://xmuxcpc.cn/`，检查证书及响应。若失败，在服务器上运行 `tailscale ip -4`，将结果代入客户端的 `curl --resolve 'xmuxcpc.cn:443:<Tailscale IPv4>' -fsSI https://xmuxcpc.cn/`，直接检查站点。
+4. 校园网地址变更时同步更新域名解析和主机路由，重新审批。回退时将 `--advertise-routes` 恢复为原值，原值为空时执行 `sudo tailscale set --advertise-routes=''`。
+
 ## 创建账号与开赛
 
 1. 在 **人员 → 选手与队伍** 中为每名选手创建 Individual，为每支队伍创建 Team。分别选择 「创建新账号」，保存后在 **人员 → 登录账号** 中设置独立的用户名和密码。每名选手或每支队伍只允许一个启用的参赛账号。
