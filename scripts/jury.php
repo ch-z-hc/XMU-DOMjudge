@@ -394,13 +394,15 @@ TWIG,
         jury_contests: ['externalid', 'shortname', 'scoreboard_type', 'activatetime', 'process_balloons', 'medals_enabled'],
         jury_problems: ['externalid', 'num_contests', 'outputlimit', 'type'],
         jury_teams: ['externalid', 'label', 'num_contests', 'ip_address', 'location'],
-        jury_users: ['externalid', 'teamid', 'email', 'ip_address', 'last_ip_address']
+        jury_users: ['externalid', 'teamid', 'email', 'ip_address', 'last_ip_address'],
+        jury_judgehosts: ['judgehostid']
     }[route]|default([]) %}
     {% set wide = {
         jury_contests: ['cid', 'endtime', 'public', 'num_teams', 'num_problems'],
         jury_problems: ['timelimit', 'memlimit', 'num_testcases']|merge(fields.badges is defined ? ['probid'] : []),
         jury_teams: ['teamid', 'affiliation', 'status', 'stats'],
-        jury_users: ['name', 'team', 'status']
+        jury_users: ['name', 'team', 'status'],
+        jury_judgehosts: ['load', 'last_judgingid']
     }[route]|default([]) %}
     {% set headings = {
         'CID':'编号', 'external ID':'外部 ID', 'shortname':'简称', 'name':'名称', 'scoreboard type':'赛制', 'activate':'开放',
@@ -410,6 +412,8 @@ TWIG,
         'email':'邮箱', 'roles':'角色', 'team':'选手或队伍', 'time limit':'时限', 'memory limit':'内存限制',
         'output limit':'输出限制', '# test cases':'测试点', 'type':'类型', 'enabled':'启用', 'status':'状态',
         'hostname':'主机名', 'last judging':'最近评测', 'language':'语言', 'time':'时间', 'problem':'题目',
+        'load (5m/15m/1h/5h)':'负载（5 分 / 15 分 / 1 小时 / 5 小时）',
+        'judgingid':'评测编号', 'priority':'优先级', 'team priority':'队伍优先级', 'start time':'开始时间',
         'result':'结果', 'contest':'比赛', 'judgehost':'评测机', 'description':'说明',
         'entry point':'程序入口', 'allow judge':'允许评测', 'timefactor':'时间倍率', 'extensions':'扩展名', 'executable':'编译脚本'
     } %}
@@ -422,9 +426,38 @@ TWIG,
                         {%- elseif route == 'jury_users' and key == 'teamid' %}队伍 ID
                         {%- else %}{{- headings[column.title]|default(column.title)|nl2br -}}{% endif %}
 TWIG,
+        // 保留原组名用于搜索和导入核对，自定义组别直接显示原名。
+        '{%- set item = attribute(row.data, key) %}' => <<<'TWIG'
+{%- set item = attribute(row.data, key) %}
+                        {% if route == 'jury_teams' and key == 'category' %}
+                            {% set groupName = {'xmu-solo':'个人组', 'xmu-team':'团队组', system:'系统', 'self-registered':'自行注册'}[item.value.externalid|default('')]|default(item.value.name|default('—')) %}
+                        {% endif %}
+TWIG,
+        '{%- if item.filterKey is defined and item.filterValue is defined %}' => <<<'TWIG'
+{% if route == 'jury_teams' and key == 'category' %} data-search="{{ groupName }} {{ item.value }}" data-order="{{ item.value }}"{% endif %}
+                                {%- if item.filterKey is defined and item.filterValue is defined %}
+TWIG,
+        '{% elseif key == "status" %}' => <<<'TWIG'
+{% elseif route == 'jury_teams' and key == 'category' %}
+                                <span class="xjury-group" title="{{ item.value }}">{{ groupName }}</span>
+                            {% elseif key == 'status' and route in ['jury_teams', 'jury_users', 'jury_judgehosts'] %}
+                                {% set states = {
+                                    jury_teams: {noconn:'未访问', crit:'未提交', warn:'尚未过题', ok:'已过题'},
+                                    jury_users: {noconn:'从未登录', ok:'有登录记录'},
+                                    jury_judgehosts: {noconn:'未连接', crit:'离线', warn:'响应延迟', ok:'在线'}
+                                } %}
+                                <span class="xjury-status is-{{ item.value }}">{{ states[route][item.value]|default(item.value) }}</span>
+                            {% elseif key == "status" %}
+TWIG,
         '{% elseif key == "country" %}' => <<<'TWIG'
 {% elseif route == 'jury_contests' and key == 'name' %}
                                 {{- item.value|xmu_contest_label -}}
+                            {% elseif route == 'jury_judgehosts' and key == 'enabled' %}
+                                {{- item.value == 'yes' ? '是' : '否' -}}
+                            {% elseif route == 'jury_queue_tasks' and key == 'priority' %}
+                                {{- {low:'低', default:'默认', high:'高'}[item.value]|default(item.value) -}}
+                            {% elseif route == 'jury_queue_tasks' and key == 'starttime' and item.value == 'not started yet' %}
+                                尚未开始
                             {% elseif key == 'num_teams' and item.value == 'all' %}
                                 全部
                             {% elseif route == 'jury_languages' and key == 'entrypoint' %}
@@ -437,6 +470,9 @@ TWIG,
 {% set actionLabel = {
     'edit this contest':'编辑比赛', 'delete this contest':'删除比赛', 'edit this team':'编辑参赛者',
     'delete this team':'删除参赛者', 'send clarification to this team':'发送消息', 'edit this user':'编辑账号',
+    'enable judgehost':'启用评测机', 'disable judgehost':'暂停评测机', 'delete this judgehost':'删除评测机',
+    'change priority to low':'设为低优先级', 'change priority to default':'恢复默认优先级',
+    'change priority to high':'设为高优先级', 'view judgetasks':'查看评测任务',
     'delete this user':'删除账号', 'view problem statement':'查看题面', 'export problem as zip-file':'导出题包',
     'edit this problem':'编辑题目', 'delete this problem':'删除题目',
     'delete this problem - problem belongs to a locked contest':'题目属于已锁定的比赛，无法删除',
@@ -446,6 +482,7 @@ TWIG,
         'fa-{{ action.icon }}' => "fa-{{ action.icon == 'file-html' ? 'file-alt' : action.icon }}",
         '"paging": false,' => <<<'TWIG'
 "paging": false,
+                {% if route == 'jury_judgehosts' %}"search": {"search": document.getElementById('xjury-search')?.value || ''},{% endif %}
                 {% if extra %}"layout": {"topStart": null, "topEnd": null, "bottomStart": null, "bottomEnd": null},{% endif %}
 TWIG,
         '"searchPlaceholder": "filter table",' => <<<'TWIG'
@@ -466,10 +503,37 @@ TWIG,
         "{aTargets: ['sortable'], bSortable: true}," => "{aTargets: ['xjury-extra'], bVisible: false},\n                    {% if wide %}{aTargets: ['xjury-wide-field'], bVisible: !matchMedia('(max-width: 767.98px)').matches || $('#xjury-columns').is(':checked')},{% endif %}
                     {aTargets: ['sortable'], bSortable: true},",
     ],
+    'jury/versions' => [
+        $section('versions', '{% for lang in data %}', '{% endblock %}') =>
+            "{% include 'xmu/partials/jury_versions.html.twig' with {data:data} only %}\n",
+    ],
+    'jury/queue_tasks' => [
+        "{{ macros.table(queueTasksTable, tableFields, numActions, {'ordering': 'false'}) }}" => <<<'TWIG'
+{% if queueTasksTable %}
+        {{ macros.table(queueTasksTable, tableFields, {ordering:'false'}) }}
+    {% else %}
+        <p class="xjury-empty">暂无排队任务</p>
+    {% endif %}
+TWIG,
+    ],
+    'jury/partials/judgehost_list' => [
+        "{{ macros.table(judgehosts, table_fields, {ordering: 'false'}) }}" => <<<'TWIG'
+{% if judgehosts %}
+    {{ macros.table(judgehosts, table_fields, {ordering: 'false'}) }}
+{% else %}
+    <p class="xjury-empty">暂无评测机</p>
+{% endif %}
+TWIG,
+    ],
     'jury/judgehosts' => [
+        '<div class="mb-4">' =>
+            '<details class="xjury-more xjury-host-actions mb-4"><summary>批量操作</summary><div class="button-row">',
+        '<div class="d-inline">' => '<div class="button-row">',
+        "</div>\n        </div>\n\n    {%- endif %}" => "</div>\n        </div></details>\n\n    {%- endif %}",
+        '<i class="fas fa-trash"></i>' => '<i class="fas fa-eye-slash" aria-hidden="true"></i>',
         'Start all judgehosts' => '启用全部评测机',
         'Pause all judgehosts' => '暂停全部评测机',
-        'Auto-hide judgehosts' => '自动隐藏评测机',
+        'Auto-hide judgehosts' => '停用并隐藏离线评测机',
         'Edit visible judgehosts' => '编辑可见评测机',
         'Edit all judgehosts' => '编辑全部评测机',
     ],
@@ -781,7 +845,7 @@ foreach ([
     'tail_log' => ['Last 200 lines of <kbd>{{ logFile }}</kbd>', '日志 <kbd>{{ logFile }}</kbd> 的最近 200 行'],
     'balloons' => ['Balloons - {{ current_contest.name }}', '<small class="xjury-kind">气球发放</small> {{ current_contest.name|xmu_contest_label }}'],
 ] as $view => [$from, $to]) {
-    $pages["jury/$view"]["<h1>$from</h1>"] = "<h1>$to</h1>";
+    $pages["jury/$view"]["<h1>$from</h1>"] = $view === 'judgehosts' ? $list : "<h1>$to</h1>";
     $tabTitles[$view] ??= $to;
 }
 // 保留原始的级联影响清单、错误信息和提交地址。

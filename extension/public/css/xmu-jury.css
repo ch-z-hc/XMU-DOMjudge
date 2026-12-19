@@ -83,6 +83,23 @@
     border-bottom: var(--jury-rule);
 }
 .xjury-times h3 small { font-size: .88rem; font-weight: 400; color: var(--jury-muted); }
+/* 赛程按时间从上到下排列，宽屏分两列，操作紧邻对应时间。 */
+@media (min-width: 992px) {
+    .xjury-contest-overview .xjury-times .xjury-facts:has(> :nth-child(5)) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, auto);
+        grid-auto-flow: column;
+        column-gap: 3rem;
+    }
+    .xjury-contest-overview .xjury-times .xjury-facts:has(> :nth-child(7)) {
+        grid-template-rows: repeat(4, auto);
+    }
+    .xjury-contest-overview .xjury-times .xjury-facts > div {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        border-bottom: 1px solid #eef2f6;
+    }
+}
 .xjury-facts { margin: 0; }
 .xjury-facts > div {
     box-sizing: border-box;
@@ -112,6 +129,22 @@
     margin-bottom: 1rem;
 }
 .xjury-content .xjury-person-header h1:not(.ui) { margin: 0 auto 0 0; min-width: 0; }
+/* 窄屏换行后仍将详情操作和菜单靠右放置。 */
+.xjury-content .xjury-person-header .button-row, .xjury-list-top .xjury-list-actions { margin-inline-start: auto; }
+@media (max-width: 575.98px) {
+    .xjury-content .xjury-person-header .button-row .btn { padding-inline: .55rem; }
+    .xjury-content .xjury-person-header .button-row { gap: .4rem; }
+    .xjury-title-tabs:has(> :nth-child(4)) {
+        width: 100%;
+        justify-content: space-between;
+        column-gap: .35rem;
+    }
+    .xjury-title-tabs:has(> :nth-child(4)) > a { padding-inline: .12rem; min-height: 38px; }
+    .xjury-title-tabs:has(> :nth-child(4)) > h1 { margin: 0 !important; font-size: 1.1rem !important; }
+}
+@media (max-width: 359.98px) {
+    .xjury-bar .xjury-more-menu > .menu { left: auto; right: 0; }
+}
 .xjury-person-header .button-row { margin: 0; }
 .xjury-person-header .button-row > .btn { white-space: nowrap; }
 .xjury-content .xjury-person {
@@ -426,6 +459,13 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xjury-loading :is(select[multiple], input[data-toggle="toggle"]) { visibility: hidden; }
 .xjury-content:is(.xjury-loading, .xjury-editor-loading) .editor { visibility: hidden; }
 /* 标题只包含页面入口和创建操作。搜索和列选择不随宽表横向滚动。 */
+.xjury-chip-toggle > input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--jury-blue);
+    cursor: pointer;
+}
 .xjury-list-header, .xjury-list-title, .xjury-list-actions, .xjury-list-filters {
     display: flex;
     align-items: center;
@@ -460,6 +500,16 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 }
 .xjury-list-header ~ .table-wrapper td.xjury-name { min-width: 10rem; }
 .xjury-list-header ~ .table-wrapper td.xjury-info { min-width: 5rem; }
+.xjury-list-header ~ .table-wrapper td.xjury-info:has(.xjury-group) { width: 24%; min-width: 4rem; }
+.xjury-content .xjury-status { color: #53687d; font-size: .88rem; }
+.xjury-content .xjury-status.is-ok { color: #167449; }
+.xjury-content .xjury-status.is-warn { color: #96520d; }
+.xjury-content .xjury-status.is-crit { color: #b42732; }
+.xjury-content .xjury-status.is-noconn { color: #637489; }
+.xjury-list-filters .xjury-search-input::placeholder { color: #637489; }
+.xjury-list-header ~ :is(.table-wrapper, [data-ajax-refresh-target]) .data-table td > a > .fas:only-child { color: #61758a; }
+.xjury-list-header ~ :is(.table-wrapper, [data-ajax-refresh-target]) .data-table td > a:is(:hover, :focus-visible) > .fas:only-child { color: var(--jury-blue); }
+.xjury-list-header ~ :is(.table-wrapper, [data-ajax-refresh-target]) .data-table td > a:is(:hover, :focus-visible) > .fa-trash-alt:only-child { color: #c92a2a; }
 .xjury-list-header ~ .table-wrapper .dt-column-order { opacity: .75; }
 .xjury-list-header ~ .table-wrapper :is([aria-sort], th:hover, th:focus-within) .dt-column-order { opacity: 1; }
 .xjury-list-header ~ .table-wrapper :is(th:has(.dt-column-order:focus-visible), td.xjury-name a:focus-visible) {
@@ -487,6 +537,9 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
     .xjury-list-actions { gap: .35rem; }
     .xjury-list-header ~ .table-wrapper { --jury-cell-padding: .55rem .2rem; }
     .xjury-content:has(#xjury-columns:not(:checked)) [data-jury-table] td.xjury-name { min-width: 5rem; }
+    .xjury-list-header ~ .table-wrapper .data-table tr > :is(td, th):has(> a > .fas:only-child),
+    .xjury-list-header ~ .table-wrapper .data-table tr > th:has(.dt-column-title:empty) { padding-inline: .08rem; }
+    .xjury-list-header ~ .table-wrapper td.xjury-info:has(.xjury-group) { width: 18%; min-width: 3.45rem; }
 }
 @media (max-width: 359.98px) {
     .xjury-list-header ~ .table-wrapper { --jury-cell-padding: .55rem .1rem; }
@@ -519,6 +572,20 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
     --bs-pagination-color: #4183c4;
     --bs-pagination-active-bg: #2185d0;
     --bs-pagination-active-border-color: #2185d0;
+}
+/* 读屏用的绝对定位表头必须随表格滚动，不能撑宽整个视口。 */
+.xjury-page .table-responsive { position: relative; }
+.xjury-clean-table .xjury-cell-title { overflow-wrap: anywhere; }
+.xjury-contest-problems :is(th, td).xjury-col-switch { text-align: center; }
+.xjury-contest-problems .xjury-cell-ops { width: 1%; }
+.xjury-contest-problems .xjury-cell-title { min-width: 4.5rem; }
+.xjury-contest-problems a:focus-visible { outline: 2px solid var(--jury-blue); outline-offset: 1px; }
+@media (max-width: 575.98px) {
+    .xjury-contest-problems :is(thead th, tbody td) { padding: .6rem .2rem; }
+    .xjury-contest-problems .xjury-col-code { width: 2.5rem; }
+    .xjury-contest-problems .xjury-col-switch { width: 3.85rem; }
+    .xjury-contest-problems .xjury-cell-ops a { min-height: 36px; padding-inline: .24rem; }
+    .xjury-contest-problems .xjury-cell-ops a + a { margin-left: 0; }
 }
 .xjury-page .table-wrapper { overflow-x: auto; }
 .xjury-page .table-wrapper .data-table:not(.table-full-clickable-cell) > :is(thead, tbody) > tr > :is(td, th) {
@@ -557,6 +624,51 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
     gap: .6rem;
 }
 .xjury-page .btn-group { flex-wrap: wrap; }
+
+/* 评测机列表的定时刷新只替换表格，工具栏保持不动。 */
+.xjury-list-header ~ [data-ajax-refresh-target] .dt-layout-table { margin-block: 0 !important; }
+.xjury-list-header ~ [data-ajax-refresh-target] td.xjury-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 5rem;
+}
+@media (max-width: 767.98px) {
+    .xjury-list-header ~ [data-ajax-refresh-target] { --jury-cell-padding: .6rem .25rem; }
+    .xjury-list-header ~ [data-ajax-refresh-target] :is(th, td):nth-last-child(-n+2) { padding-inline: .08rem; }
+}
+.xjury-content .xjury-host-actions > .button-row { margin: .8rem 0 0; }
+.xjury-content .xjury-host-actions .button-row .button-row { margin: 0; }
+.xjury-content .xjury-host-actions form { margin: 0; }
+@media (max-width: 575.98px) {
+    .xjury-content .xjury-host-actions .btn { padding-inline: .55rem; }
+    .xjury-content .xjury-host-actions .button-row .button-row { width: 100%; }
+}
+.xjury-versions { border-top: 1px solid #e4ebf2; padding-block: .8rem; overflow-wrap: anywhere; }
+.xjury-versions header, .xjury-version > div, .xjury-versions ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    font-size: .92rem;
+}
+.xjury-content .xjury-versions header h2 { font-size: 1.05rem; margin: 0; }
+.xjury-versions header a { margin-left: auto; padding-block: .45rem; }
+.xjury-content .xjury-versions h3 { margin: .5rem 0; }
+.xjury-versions h3 span { margin-left: .75rem; }
+.xjury-versions .xjury-version { padding-block: .4rem .75rem; }
+.xjury-versions .output_text {
+    border: 0;
+    font: inherit;
+    font-size: .9rem;
+    padding: .7rem .85rem;
+    margin: .55rem 0;
+    border-radius: 6px;
+    background: #f4f7fa;
+    white-space: pre;
+    overflow: auto;
+    max-height: 18rem;
+}
+.xjury-versions ul { padding: 0; margin: 0; list-style: none; }
 .xjury-statusbar { justify-content: space-between; margin-bottom: 1rem; }
 .xjury-statusbar .xjury-views a { flex: auto; text-decoration: none; }
 .xjury-statusbar .d-flex a.btn {

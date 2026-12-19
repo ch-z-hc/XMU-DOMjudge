@@ -2,7 +2,8 @@
     jury_contests: ['比赛管理', 'jury_contest_add', '新建比赛', 'contests', '导入比赛'],
     jury_problems: ['题目管理', 'jury_problem_add', '新建题目', 'problemarchive', '导入题包'],
     jury_teams: ['选手与队伍', 'jury_team_add', '添加参赛者', 'teams', '批量导入'],
-    jury_users: ['登录账号', 'jury_user_add', '新建账号']
+    jury_users: ['登录账号', 'jury_user_add', '新建账号'],
+    jury_judgehosts: ['评测机']
 } %}
 {% set page = routes[app.request.attributes.get('_route')] %}
 <header class="xjury-list-header">
@@ -17,7 +18,7 @@
       <label class="form-check-label" for="xjury-columns">显示全部列</label>
     </div>
   </div>
-  {% if is_granted('ROLE_ADMIN') %}
+  {% if page[1] is defined and is_granted('ROLE_ADMIN') %}
     <div class="xjury-list-actions">
       {{ button(path(page[1]), page[2], 'primary', 'plus') }}
       {% if page[3] is defined %}
@@ -30,22 +31,25 @@
     // 本场和其他题目共用搜索与列设置。筛选栏留在表格的横向滚动区外。
     if (window.jQuery?.fn.DataTable) {
         document.addEventListener('xmu:jury-content', () => {
-            const tables = $('[data-jury-table].dataTable').DataTable();
+            // 评测机定时更新后，原来的 DataTable 已经离开页面。
+            const currentTables = () => $('[data-jury-table].dataTable').DataTable();
             const search = document.getElementById('xjury-search');
-            search.addEventListener('input', () => tables.search(search.value).draw());
+            search.addEventListener('input', () => currentTables().search(search.value).draw());
             const columns = document.getElementById('xjury-columns');
             const compact = matchMedia('(max-width: 767.98px)');
             function updateColumns() {
+                const tables = currentTables();
                 tables.columns('.xjury-extra').visible(columns.checked, false);
                 tables.columns('.xjury-wide-field').visible(columns.checked || !compact.matches, false);
                 tables.columns.adjust();
             }
             columns.addEventListener('change', updateColumns);
             compact.addEventListener('change', updateColumns);
-            if (search.value) tables.search(search.value).draw();
+            if (search.value) currentTables().search(search.value).draw();
 
             const remove = document.getElementById('delete-selected-button');
             if (!remove) return;
+            const tables = currentTables();
             // DOMjudge 只对当前在表中的记录执行批量操作。筛选后同步全选框和删除按钮。
             function updateSelection() {
                 let count = 0;

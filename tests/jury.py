@@ -19,6 +19,20 @@ def check_list(page, path):
 
     # 窄屏只收起次要列。即使横向滚动完整的表格，搜索框仍留在原处。
     page.set_viewport_size({'width': 320, 'height': 820})
+    tabs = page.locator('.xjury-title-tabs')
+    if tabs.count():
+        assert tabs.evaluate("""nav => {
+            const boxes = [...nav.children].map(el => el.getBoundingClientRect());
+            return boxes.every(box => box.top < boxes[0].bottom && box.right <= innerWidth);
+        }"""), path
+    if path == '/teams':
+        for group, original in [('个人组', 'Individual'), ('团队组', 'Team')]:
+            match = tables.locator(f'.xjury-group[title="{original}"]').first
+            if match.count() and match.inner_text() == group:
+                for term in [original, group]:
+                    search.fill(term)
+                    assert match.is_visible(), term
+                search.fill('')
     wide = tables.locator('thead .xjury-wide-field').first
     wide.wait_for(state='detached')
     columns.press('Space')
@@ -273,7 +287,8 @@ def check_rejudge_dialog(page, table, identifier):
             row.scrollWidth <= row.clientWidth + 1""")
         trigger.press('Enter')
         page.locator('#rejudge-modal.show').wait_for()
-        dialog.evaluate("el => Promise.all(el.getAnimations({subtree: true}).map(a => a.finished))")
+        # Bootstrap 入场后才聚焦弹窗。输入框的悬停过渡可能因弹窗移动而取消。
+        page.locator('#rejudge-modal:focus-within').wait_for()
         assert dialog.locator('form').get_attribute('method') == 'post'
         assert dialog.locator('input[name=table]').input_value() == table
         assert dialog.locator('input[name=id]').input_value() == identifier
@@ -403,6 +418,17 @@ def check(page, root, username, password):
     if contest:
         visit(contest.removeprefix('/jury'))
         check_rejudge_dialog(page, 'contest', contest.split('/')[-1])
+        problems = page.locator('.xjury-contest-problems')
+        if problems.count():
+            for width in [320, 390, 768, 1024]:
+                page.set_viewport_size({'width': width, 'height': 730})
+                assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), width
+                assert problems.locator('tbody tr').evaluate_all("""rows => rows.every(row =>
+                    row.querySelectorAll('input[role=switch][aria-label]').length === 2 &&
+                    [...row.querySelectorAll('a, input[role=switch]')].every(el =>
+                        el.getBoundingClientRect().width && el.getBoundingClientRect().right <= row.getBoundingClientRect().right + 1)
+                )"""), width
+            page.set_viewport_size({'width': 1440, 'height': 900})
         check_related_rows(page, 1)
         settings = page.locator('details.xjury-contest')
         settings.locator(':scope > summary').press('Enter')
@@ -563,6 +589,11 @@ def check(page, root, username, password):
     page.wait_for_url(root + '/jury/judgehosts')
     nav.get_by_role('link', name='工作台').click()
     page.wait_for_url(root + '/jury')
+    # 等首页首轮告警更新完成，再操作评测机入口。
+    page.evaluate("""() => new Promise(resolve => $(() => {
+        if ($.active) $(document).one('ajaxStop', () => resolve());
+        else resolve();
+    }))""")
     more = nav.locator('[aria-label="更多系统操作"]')
     more.click()
     more.locator('.menu.visible:not(.animating)').wait_for()
@@ -572,6 +603,24 @@ def check(page, root, username, password):
     more.locator('.menu').wait_for(state='hidden')
     page.locator('#menu_judgehosts').click()
     page.wait_for_url(root + '/jury/judgehosts')
+    bulk = page.locator('.xjury-host-actions')
+    assert bulk.locator('summary').is_visible() and not bulk.evaluate('el => el.open')
+    bulk.locator('summary').press('Space')
+    assert bulk.locator('form').evaluate_all("""forms => forms.length >= 2 &&
+        forms.every(form => form.method === 'post' && form.querySelector('button[type=submit]').offsetWidth)""")
+    for width in [320, 390, 768]:
+        page.set_viewport_size({'width': width, 'height': 680})
+        assert bulk.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width
+    hosts = page.locator('[data-ajax-refresh-target] [data-jury-table]')
+    if hosts.count():
+        page.set_viewport_size({'width': 320, 'height': 680})
+        assert hosts.evaluate('t => t.offsetWidth <= t.closest(".table-wrapper").clientWidth + 1')
+        assert hosts.locator('thead .xjury-wide-field').count() == 0
+        page.locator('#xjury-columns').check()
+        assert hosts.locator('thead .xjury-wide-field').count() == 2
+        page.locator('#xjury-columns').uncheck()
+    bulk.locator('summary').press('Space')
+    page.set_viewport_size({'width': 390, 'height': 844})
     for path in ['/contests', '/problems', '/teams', '/users', '/contests/add', '/teams/add', '/users/add', '/problems/add',
                  '/submissions', '/clarifications', '/xmu-members', '/config', '/config/check', '/affiliations/add',
                  '/languages', '/import-export', '/versions', '/queuetasks', '/auditlog', '/rejudgings', '/scoreboard']:
@@ -584,6 +633,21 @@ def check(page, root, username, password):
                 assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
                     fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
             page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/versions':
+            assert page.locator('.xjury-versions, .xjury-empty').count()
+            assert page.locator('.xjury-versions').evaluate_all("""sections => sections.every(el =>
+                el.querySelector('header h2') && el.querySelector('header a[href]') &&
+                el.querySelectorAll('pre').length === el.querySelectorAll('.xjury-version').length)""")
+            output = page.locator('.xjury-versions pre').first
+            if output.count():
+                assert output.evaluate("""el => {
+                    const content = el.textContent;
+                    el.textContent = 'version-'.repeat(100);
+                    el.scrollLeft = 60;
+                    const fits = el.scrollLeft > 0 && document.documentElement.scrollWidth <= innerWidth;
+                    el.textContent = content;
+                    return fits;
+                }""")
         if path == '/import-export':
             check_import_export(page)
         if path == '/contests/add':

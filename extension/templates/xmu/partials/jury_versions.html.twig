@@ -1,0 +1,49 @@
+{% for lang in data %}
+    <section class="xjury-versions">
+        <header>
+            <h2>{{ lang.language.name }}</h2>
+            {% if not lang.compiler_outputs and not lang.runner_outputs %}
+                <span class="text-muted">暂无上报</span>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('jury_language_edit', {langId:lang.language.langid}) }}"
+                   aria-label="编辑 {{ lang.language.name }} 的版本命令">编辑版本命令</a>
+            {% endif %}
+        </header>
+        {% for group in [
+            {name:'编译器', outputs:lang.compiler_outputs, canonical:lang.canonical_compiler_key, route:'jury_compiler_promote'},
+            {name:'运行环境', outputs:lang.runner_outputs, canonical:lang.canonical_runner_key, route:'jury_runner_promote'}
+        ]|filter(group => group.outputs is not empty) %}
+            <h3>{{ group.name }}{% if group.outputs|length > 1 %}<span class="text-danger" role="alert">版本不一致</span>{% endif %}</h3>
+            {% for key, output in group.outputs %}
+                <div class="xjury-version">
+                    <div>
+                        {% if key == group.canonical %}
+                            <span class="text-success">基准版本</span>
+                        {% else %}
+                            <span class="text-danger">非基准版本</span>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path(group.route, {versionId:output.versionid}) }}">设为基准</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <pre class="output_text" tabindex="0" aria-label="{{ lang.language.name }} {{ group.name }}版本">$ {{ output.command }}
+{{ output.version }}</pre>
+                    <ul aria-label="上报评测机">
+                        {% for host in output.hostdata %}
+                            <li>
+                                {{ host.hostname|printHost }}
+                                {% if host.last_changed is not null %}
+                                    {% set changed = host.last_changed|round(0, 'floor') %}
+                                    <time class="text-muted" datetime="{{ changed|date('c', 'Asia/Shanghai') }}">{{ changed|date('Y-m-d H:i:s', 'Asia/Shanghai') }}</time>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </section>
+{% else %}
+    <p class="xjury-empty">暂无允许提交的语言</p>
+{% endfor %}

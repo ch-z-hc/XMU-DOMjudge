@@ -363,7 +363,7 @@
             event.preventDefault();
             if (!root.open) {
                 root.open = true;
-                position();
+                align();
             }
             const items = [...panel.querySelectorAll('a[href], button:enabled')].filter(el => el.offsetHeight);
             const index = items.indexOf(document.activeElement);
@@ -372,9 +372,10 @@
         });
     }
 
-    // 「修改资料」通过 AJAX 打开，关闭后把焦点交回账号菜单。
+    // Bootstrap 弹窗在菜单收起前触发，异步弹窗在收起后触发。关闭后统一回到可见的菜单按钮。
     document.addEventListener('show.bs.modal', event => {
-        const trigger = document.activeElement?.closest('.xmu-action-menu > summary');
+        const menu = event.relatedTarget?.closest('.xmu-action-menu') || document.activeElement?.closest('.xmu-action-menu');
+        const trigger = menu?.querySelector(':scope > summary');
         if (trigger) event.target.addEventListener('hidden.bs.modal', () => trigger.focus(), {once: true});
     });
 
