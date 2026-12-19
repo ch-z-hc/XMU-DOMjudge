@@ -1031,7 +1031,7 @@ $pages['jury/analysis/problem'] += [
 $pages['jury/analysis/team'] = [
     '<h1>Team {{ team.teamid }}: ' => '<h1><small class="xjury-kind">队伍统计</small> ',
     'class="col-3 mt-3"' => 'class="col-12 col-sm-6 col-lg-4 mt-3"',
-    'Max Runtimes for problem {{ problem.name }}' => '{{ problem.name }} · 最长运行时间',
+    'Max Runtimes for problem {{ problem.name }}' => '{{ problem.name }} 的最长运行时间',
     'Submissions over Time' => '提交趋势',
 ];
 foreach (['team', 'problem'] as $view) {

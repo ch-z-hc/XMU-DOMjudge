@@ -184,18 +184,35 @@ def check(page, root):
     page.wait_for_url(root + '/seasons')
     assert page.title() == '赛季成绩'
     assert page.locator('#menuDefault a[aria-current="page"]').inner_text().strip() == '赛季成绩'
-    selector = page.get_by_role('combobox', name='选择赛季')
-    years = selector.locator('option').evaluate_all('opts => opts.map(o => Number(o.value))')
+    summary = page.get_by_role('table', name='赛季成绩', exact=True)
+    assert summary.locator('thead th').all_inner_texts() == ['赛季', '赛站', '金牌', '银牌', '铜牌']
+    assert not page.locator('main select, .season-scroll').count()
+    links = summary.get_by_role('link')
+    years = links.evaluate_all("items => items.map(a => Number(new URL(a.href).searchParams.get('year')))")
     assert years == sorted(set(years), reverse=True) and years[-1] == 2019
-    for year in [years[0], 2020, 2019]:
-        if year != years[0]:
-            selector.select_option(str(year))
-            page.wait_for_url(root + '/seasons?year=' + str(year))
-            if year == 2020:
-                page.go_back()
-                assert selector.input_value() == str(years[0])
-                page.go_forward()
-        assert selector.input_value() == str(year)
+    assert links.all_inner_texts() == [f'{y}–{str(y + 1)[-2:]}' for y in years]
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for index, year in enumerate(years):
+        if index:
+            page.locator('.season-back').press('Enter')
+            page.wait_for_url(root + '/seasons')
+        row = summary.locator('tbody tr').nth(index)
+        counts = row.locator('td').all_inner_texts()
+        row.get_by_role('link').press('Enter')
+        page.wait_for_url(root + '/seasons?year=' + str(year))
+        if index == 0:
+            page.go_back()
+            assert summary.is_visible()
+            page.go_forward()
+        assert not page.locator('main select').count()
+        assert page.title() == page.locator('#season-title').inner_text() == f'{year}–{str(year + 1)[-2:]} 赛季成绩'
+        assert counts[0] == str(page.locator('.season-scroll tbody').count())
+        assert counts[1:] == [str(page.locator(f'td[data-award="{medal}"]').count())
+                              for medal in ['金牌', '银牌', '铜牌']]
+        if year not in [years[0], 2020, 2019]:
+            continue
         totals = page.locator('.season-totals')
         assert totals.locator(':scope > span b').all_inner_texts() == [
             str(page.locator('.season-scroll tbody').count()), str(page.locator('.season-scroll tbody tr').count())]
@@ -342,6 +359,10 @@ def check(page, root):
         assert files.testzip() is None
         links = page.locator('a[download][href*="/download/"][aria-label]')
         assert len(files.namelist()) == links.count() > 0
+        rows = page.get_by_role('table', name='测试数据').locator('tbody tr')
+        assert rows.count() * 2 == links.count()
+        assert rows.evaluate_all("""rows => rows.every(row => row.querySelectorAll('a[download]').length === 2)""")
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         for link in (links.first, links.last):
             resp = page.request.get(root + link.get_attribute('href'))
             name = link.get_attribute('aria-label').removeprefix('下载 ')

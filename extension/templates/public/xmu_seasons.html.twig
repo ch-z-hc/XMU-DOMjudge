@@ -1,5 +1,5 @@
 {% extends is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
-{% block title %}赛季成绩{% endblock %}
+{% block title %}{{ year }}–{{ (year + 1)|slice(-2) }} 赛季成绩{% endblock %}
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -44,15 +44,8 @@
       </symbol>
     </svg>
     <div class="season-header">
-      <h1 id="season-title"><span class="season-school">厦门大学</span> ICPC / CCPC 赛季成绩</h1>
-      <form method="get" action="{{ path('xmu_seasons') }}">
-        <select class="season-picker xmu-picker" name="year" autocomplete="off" aria-label="选择赛季" onchange="this.form.submit()">
-          {% for y in years %}
-            <option value="{{ y }}"{{ y == year ? ' selected' }}>{{ y }}–{{ (y + 1)|slice(-2) }}</option>
-          {% endfor %}
-        </select>
-        <noscript><button type="submit" class="ui mini button">查看</button></noscript>
-      </form>
+      <h1 id="season-title">{{ block('title') }}</h1>
+      <a class="season-back" href="{{ path('xmu_seasons') }}"><i class="angle left icon" aria-hidden="true"></i>全部赛季</a>
       <div class="season-totals">
         <span><b>{{ events|length }}</b> 站</span>
         <span><b>{{ teamCount }}</b> 队次</span>

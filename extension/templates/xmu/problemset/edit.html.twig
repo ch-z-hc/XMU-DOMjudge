@@ -29,9 +29,14 @@
         <input type="hidden" name="create_mode" value="online">
       {% endif %}
 
-      <div class="ui top attached tabular menu xmu-author-tabs" role="tablist" aria-label="题面">
-        <button type="button" class="item active" role="tab" id="edit_tab" aria-selected="true" aria-controls="problem-editor" data-xmu-panel-tab="edit">编辑</button>
-        <button type="button" class="item" role="tab" id="preview_tab" aria-selected="false" aria-controls="preview" tabindex="-1" data-xmu-panel-tab="preview">预览</button>
+      <div class="ui top attached tabular menu xmu-author-tabs">
+        <div role="tablist" aria-label="题面">
+          <button type="button" class="item active" role="tab" id="edit_tab" aria-selected="true" aria-controls="problem-editor" data-xmu-panel-tab="edit">编辑</button>
+          <button type="button" class="item" role="tab" id="preview_tab" aria-selected="false" aria-controls="preview" tabindex="-1" data-xmu-panel-tab="preview">预览</button>
+        </div>
+        <div class="right menu">
+          <a class="item" href="{{ isNew ? path('xmu_problemset') : path('xmu_problemset_show', {pid:problem.probid}) }}"><i class="angle left icon" aria-hidden="true"></i>返回{{ isNew ? '题库' : '题目' }}</a>
+        </div>
       </div>
 
       <div class="ui bottom attached tab segment active" role="tabpanel" id="problem-editor" aria-labelledby="edit_tab" data-xmu-panel="edit">
@@ -51,8 +56,10 @@
       </div>
 
       <div class="ui bottom attached tab segment" role="tabpanel" id="preview" aria-labelledby="preview_tab" data-xmu-panel="preview" hidden>
-        <h1 class="ui center aligned header" id="pv-title" hidden></h1>
-        <p class="xmu-author-hint" id="pv-empty" hidden>还没有可预览的题面内容。</p>
+        <h1 class="ui medium center aligned header" id="pv-title" hidden></h1>
+        <div class="ui placeholder segment" id="pv-empty" hidden>
+          <div class="ui icon header"><i class="file outline icon" aria-hidden="true"></i>暂无题面内容</div>
+        </div>
         {% for key, caption in parts %}
           <section hidden>
             <h2 class="ui small header">{{ caption }}</h2>

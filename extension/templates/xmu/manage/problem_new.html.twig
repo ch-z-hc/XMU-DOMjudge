@@ -1,7 +1,7 @@
 {% extends 'xmu/manage/base.html.twig' %}
 {% block title %}添加题目{% endblock %}
 {% block content %}
-<main class="ui main container" style="margin-top: 15px;" data-xmu-tabs-root>
+<main class="ui main container" data-xmu-tabs-root>
   <div class="padding">
     <div class="ui top attached tabular menu xmu-author-tabs">
       <div role="tablist" aria-label="添加题目方式">
@@ -12,7 +12,7 @@
         {% endfor %}
       </div>
       <div class="right menu">
-        <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon" aria-hidden="true"></i>返回<span>题目列表</span></a>
+        <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon" aria-hidden="true"></i>返回<span>比赛设置</span></a>
       </div>
     </div>
 
@@ -64,7 +64,6 @@
 
         <div class="xmu-author-actions">
           <button type="submit" class="ui labeled submit icon blue button"><i class="icon edit"></i> 添加题目</button>
-          <a href="{{ path('xmu_manage_show', {id:contest.cid}) }}" class="ui labeled icon button"><i class="angle left icon"></i> 返回</a>
         </div>
       </form>
     </div>

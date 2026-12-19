@@ -1,18 +1,29 @@
-{% if tcRows|length > 0 %}
-  <p>评测方式：{{ problem.isInteractiveProblem() ? '交互' : '文本比较' }}</p>
-  <table class="ui celled unstackable table">
-    <tbody>
+<div class="xmu-data-info">
+  <h2 class="ui small header">测试数据{% if tcRows %}（{{ tcRows|length }}）{% endif %}</h2>
+  <span>{{ problem.isInteractiveProblem ? '交互' : (problem.compareExecutable ? '自定义评测' : '文本比较') }}</span>
+</div>
+{% if tcRows %}
+  <table class="ui very basic unstackable table xmu-testcases" aria-label="测试数据">
+    <thead>
       <tr>
-        <td style="background-color: #F9FAFB;" colspan="2">
-          <h4 style="margin-bottom: 3px;">单个子任务</h4>
-          <span style="font-weight: normal;">共 {{ tcRows|length }} 个测试点</span>
-        </td>
+        <th scope="col">测试点</th>
+        <th scope="col">输入文件</th>
+        <th scope="col">答案文件</th>
       </tr>
+    </thead>
+    <tbody>
       {% for tc in tcRows %}
-        <tr class="center aligned">
-          {% for part in ['in','out'] %}
-            <td style="width: 50%;">
-              <a download href="{{ path('xmu_problemset_testdata_download_file', {pid:problem.probid, rank:tc.ranknumber, part:part}) }}">{{ tc[part ~ '_name'] }}</a>
+        <tr>
+          <td>#{{ tc.ranknumber }}{% if tc.sample %} <span class="ui mini basic blue label">样例</span>{% endif %}</td>
+          {% for part in ['in', 'out'] %}
+            {% set filename = tc[part ~ '_name'] %}
+            <td>
+              <a download aria-label="下载 {{ filename }}" title="下载 {{ filename }}"
+                 href="{{ path('xmu_problemset_testdata_download_file', {pid:problem.probid, rank:tc.ranknumber, part:part}) }}">
+                <span>{{ filename }}</span>
+                <small>{{ tc[part ~ '_size']|printSize }}</small>
+                <i class="download icon" aria-hidden="true"></i>
+              </a>
             </td>
           {% endfor %}
         </tr>
@@ -20,5 +31,7 @@
     </tbody>
   </table>
 {% else %}
-  <h4 style="text-align: center;">无测试数据</h4>
+  <div class="ui placeholder segment">
+    <div class="ui icon header"><i class="database icon" aria-hidden="true"></i>暂无测试数据</div>
+  </div>
 {% endif %}

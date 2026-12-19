@@ -11,11 +11,12 @@
 - 个人注册先验证邮箱，再填写资料。登录、注册和找回密码共用 `xmu-auth.js` 和 `xmu-auth.css`。每个密码框可分别显示或隐藏，提交或离开页面时重新隐藏。邮箱验证码可直接粘贴，重发按钮显示剩余秒数。
 - 赛外列表的空状态沿用比赛和题库的 `ui placeholder segment`，图标、状态和主操作居中排列。检查新页面时，用相同窗口宽度对照已有页面的空状态和有数据时的布局。
 - 「我的队伍」有队伍时使用站内简洁表格，窄屏按队伍分组显示。个人注册和队伍注册都在用户名输入框下方提示重名，改名立即清除旧提示，提交时仍由服务端判重。
+- 题库管理和办赛表单共用小标题与操作栏。每组操作只保留一个主按钮，返回和查看记录用普通按钮，删除用红色描边按钮。测试数据按测试点列出输入和答案，窄屏上先显示题目设置。
 - `extension/public/css/loj/` 存放 Semantic UI、代码高亮样式和配套字体。
 - `extension/public/js/loj/` 存放 Monaco Editor、语法分析器、KaTeX 和页面组件。
 - `extension/public/css/custom/` 和 `extension/public/js/custom/` 存放 XMU Judge 的适配。使用 `.xmu-loj-header` 限定赛外样式，避免影响比赛和 Jury。
 - 赛季积分榜使用 `templates/public/xmu_rating.html.twig`。只有一个赛季时也保留选择框。切换赛季再用浏览器后退、前进，确认所选年份与榜单一致。手机和桌面共用一份分场成绩，手机只在展开时显示各场明细。
-- [赛季成绩](http://xmuxcpc.cn/seasons)使用 `templates/public/xmu_seasons.html.twig`。每个赛季一张表，同站队伍共用赛站和奖牌线，相邻的正式队共用校排。窄屏固定首列，只有表格横向滚动。浅黄和浅蓝分别用于 ICPC 和 CCPC。
+- [赛季成绩](http://xmuxcpc.cn/seasons)按年份倒序展示赛站数和金银铜牌数。首页共用这张表，展示最近 3 个赛季。「查看全部」打开汇总，点击年份进入 `/seasons?year=年份`，通过「全部赛季」返回。详情页使用 `templates/public/xmu_seasons.html.twig`，同站队伍共用赛站和奖牌线，相邻的正式队共用校排。窄屏固定首列，只有表格横向滚动。浅黄和浅蓝分别用于 ICPC 和 CCPC。
 
 ## 选择与提交
 

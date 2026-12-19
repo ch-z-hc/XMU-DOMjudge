@@ -5,7 +5,7 @@
     {% include 'xmu/partials/loj_head.html.twig' %}
 {% endblock %}
 {% block content %}
-<main class="ui main container">
+<main class="ui main container xmu-problem-import">
   <div class="padding">
     {% for label, messages in app.flashes %}
       {% for msg in messages %}
@@ -15,22 +15,24 @@
       {% endfor %}
     {% endfor %}
 
-    <div style="margin-bottom: 1.25rem;">
-      <h1 style="margin-bottom: 10px;">导入题目</h1>
-      支持通过制的 DOMjudge 题包，导入后保存在题库中。
-      <a href="{{ path('xmu_manage_example') }}">下载示例题包</a>
-    </div>
-
-    {{ form_start(importForm, {action: path('xmu_problemset_new', {mode: 'zip'}), attr: {class: 'ui form xmu-problem-import'}}) }}
+    <header class="xmu-page-heading">
+      <h1 class="ui small header">导入题目</h1>
+      <a href="{{ path('xmu_manage_example') }}" download><i class="download icon" aria-hidden="true"></i>下载示例题包</a>
+    </header>
+    {{ form_start(importForm, {action: path('xmu_problemset_new', {mode: 'zip'}), attr: {class: 'ui form'}}) }}
+      {{ form_errors(importForm) }}
       <input type="hidden" name="create_mode" value="zip">
       <div class="field">
         <label for="{{ importForm.archive.vars.id }}">题包（ZIP，最大 8 MB）</label>
         {{ form_widget(importForm.archive, {attr:{accept:'.zip,application/zip'}}) }}
+        {{ form_errors(importForm.archive) }}
+        <p class="xmu-author-hint">仅支持 DOMjudge 通过制题包。</p>
       </div>
-      <div style="text-align: center; margin-top: 15px;">
-        <button type="submit" name="{{ importForm.upload.vars.full_name }}" id="{{ importForm.upload.vars.id }}" class="ui primary button">
-          导入题包
+      <div class="xmu-page-actions">
+        <button type="submit" name="{{ importForm.upload.vars.full_name }}" id="{{ importForm.upload.vars.id }}" class="ui small primary labeled icon button">
+          <i class="upload icon" aria-hidden="true"></i>导入题包
         </button>
+        <a href="{{ path('xmu_problemset') }}" class="ui small button">返回题库</a>
       </div>
       {% do importForm.upload.setRendered() %}
     {{ form_end(importForm) }}

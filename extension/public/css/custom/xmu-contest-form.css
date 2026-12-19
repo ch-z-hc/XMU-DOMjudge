@@ -1,4 +1,20 @@
-/* Minimal functional layout for inline contest calendar widget */
+.xmu-problem-import > .padding { max-width: 44rem; margin-inline: auto; }
+.xmu-problem-import .xmu-page-heading > a { font-size: .95rem; }
+.xmu-contest-settings .ui.form .xmu-schedule-fields {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr);
+}
+.xmu-contest-settings .ui.form .xmu-schedule-fields .field { margin: 0; min-width: 0; }
+.xmu-contest-settings .xmu-page-actions { margin-top: 1.4rem; }
+.xmu-contest-settings .xmu-page-heading .xmu-page-actions { margin: 0; }
+.xmu-contest-settings .xmu-page-actions [form=remove-draft] { margin-left: auto; }
+.xmu-contest-settings .ui.form .dropdown .label { white-space: normal; overflow-wrap: anywhere; }
+.xmu-contest-settings .ui.form .dropdown .menu .item { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) {
+    .xmu-contest-settings .ui.form .xmu-schedule-fields { grid-template-columns: minmax(0, 1fr); }
+    .xmu-contest-settings .xmu-page-actions .ui.button:not(.labeled) { padding-inline: .85rem; }
+}
 .ui.form details > summary {
     cursor: pointer;
     font-weight: 600;
@@ -122,6 +138,17 @@
 .ui.form .xmu-import-id { max-width: 12rem; }
 .ui.form .xmu-author-hint { font-size: .94rem; line-height: 1.6; color: #536578; margin-top: .55rem; }
 .xmu-author-hint a { white-space: nowrap; }
+.xmu-author-data { margin-top: 1.5rem; }
+.xmu-author-data .ui.table { table-layout: fixed; }
+.xmu-author-data .ui.table th:nth-child(2),
+.xmu-author-data .ui.table th:nth-child(3) { width: 8rem; }
+@media (max-width: 575.98px) {
+    .xmu-author-data .ui.table.xmu-testcases :is(th, td) {
+        width: 25%;
+        padding-inline: .15rem;
+        font-size: .9rem;
+    }
+}
 .xmu-author-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.4rem; }
 .xmu-author-actions .ui.button, .xmu-author-cases .ui.button { margin: 0; }
 .xmu-author-cases { margin-top: 1.4rem; }

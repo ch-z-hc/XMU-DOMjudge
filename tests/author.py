@@ -94,6 +94,11 @@ def check(page, root, username, password, draft):
     page.click('button#login')
     contest = f'{root}/team/manage/contests/{draft}'
     page.goto(contest + '/edit')
+    remove = page.get_by_role('button', name='删除草稿')
+    assert remove.evaluate('el => el.form.action') == contest + '/delete'
+    assert page.locator('#submit_button').evaluate('el => el.form.action') == contest + '/edit'
+    assert page.locator('button[name=is_public]').evaluate('el => el.form.action') == contest + '/edit'
+    assert remove.evaluate("el => el.form.querySelector('input[name=_token]').value.length > 0")
     calendar = page.locator('button[aria-controls="contest-calendar"]')
     calendar.click()
     start = page.locator('#contest-date')

@@ -1,7 +1,7 @@
 {% extends 'xmu/manage/base.html.twig' %}
 {% block title %}编辑题目 {{ entry.shortname }}{% endblock %}
 {% block content %}
-<main class="ui main container" style="margin-top: 15px;">
+<main class="ui main container">
   <div class="padding">
     <form class="ui form" method="post" action="{{ path('xmu_manage_problem_edit', {id:contest.cid, pid:problem.probid}) }}" enctype="multipart/form-data">
       <input type="hidden" name="_token" value="{{ csrf_token('contest-edit-' ~ contest.cid ~ '-' ~ problem.probid) }}">
@@ -10,7 +10,7 @@
         <span class="item active" aria-current="page">编辑</span>
         <a class="item" href="{{ path('xmu_manage_preview', {id:contest.cid, pid:problem.probid}) }}">预览</a>
         <div class="right menu">
-          <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon" aria-hidden="true"></i>返回<span>题目列表</span></a>
+          <a class="item" href="{{ path('xmu_manage_show', {id:contest.cid}) }}"><i class="angle left icon" aria-hidden="true"></i>返回<span>比赛设置</span></a>
         </div>
       </div>
 
@@ -21,7 +21,7 @@
         } only %}
 
         <div class="field" style="margin-top: 15px;">
-          <label for="ep-file">替换题面文件（当前：{{ rawType ? rawType|upper : '无' }}，支持 .pdf / .html / .txt）</label>
+          <label for="ep-file">替换题面（PDF、HTML 或 TXT）{% if rawType %} <span class="xmu-current-format">当前为 {{ rawType|upper }}</span>{% endif %}</label>
           <input id="ep-file" name="statement_file" type="file" accept=".pdf,.html,.txt">
         </div>
 
@@ -39,32 +39,29 @@
           </div>
         </details>
 
-        <div style="text-align: center; margin-top: 20px;">
-          <button type="submit" class="ui labeled submit icon blue button"><i class="icon edit"></i> 提交</button>
-          <a href="{{ path('xmu_manage_show', {id:contest.cid}) }}" class="ui labeled icon button"><i class="angle left icon"></i> 返回</a>
+        <div class="xmu-author-actions">
+          <button type="submit" class="ui labeled submit icon blue button"><i class="icon edit"></i> 保存修改</button>
         </div>
       </div>
     </form>
 
-    <div style="margin-top: 25px;">
-      <h4 class="ui top attached block header">测试点信息（{{ tcRows|length }}）</h4>
+    <section class="xmu-author-data">
+      <h2 class="ui small top attached block header">测试数据（{{ tcRows|length }}）</h2>
       <div class="ui bottom attached segment">
         {% if tcRows|length > 0 %}
-          <table class="ui very basic center aligned table">
+          <table class="ui very basic unstackable table xmu-testcases" aria-label="测试数据">
             <thead>
               <tr>
-                <th class="one wide">#</th>
-                <th class="two wide">类型</th>
-                <th>输入大小</th>
-                <th>输出大小</th>
-                <th>说明</th>
+                <th scope="col">测试点</th>
+                <th scope="col">输入大小</th>
+                <th scope="col">答案大小</th>
+                <th scope="col">说明</th>
               </tr>
             </thead>
             <tbody>
             {% for tc in tcRows %}
               <tr>
-                <td><b>{{ tc.ranknumber }}</b></td>
-                <td><span class="ui tiny {{ tc.sample ? 'blue' : '' }} label">{{ tc.sample ? '样例' : '测试点' }}</span></td>
+                <td>#{{ tc.ranknumber }}{% if tc.sample %} <span class="ui mini basic blue label">样例</span>{% endif %}</td>
                 <td>{{ tc.in_size|default(0)|printSize }}</td>
                 <td>{{ tc.out_size|default(0)|printSize }}</td>
                 <td>{{ tc.description|default('—') }}</td>
@@ -73,10 +70,12 @@
             </tbody>
           </table>
         {% else %}
-          <p style="text-align: center; color: #606a72; margin: 1rem 0;">暂无测试点。</p>
+          <div class="ui placeholder segment">
+            <div class="ui icon header"><i class="database icon" aria-hidden="true"></i>暂无测试数据</div>
+          </div>
         {% endif %}
       </div>
-    </div>
+    </section>
   </div>
 </main>
 {% include 'xmu/partials/loj_footer.html.twig' %}

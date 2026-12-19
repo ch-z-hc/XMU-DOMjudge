@@ -1,0 +1,23 @@
+{% set medals = ['金牌', '银牌', '铜牌'] %}
+<table class="xmu-season-summary" aria-labelledby="{{ heading }}">
+  <thead>
+    <tr>
+      <th scope="col">赛季</th>
+      <th scope="col">赛站</th>
+      {% for medal in medals %}
+        <th scope="col"><span data-medal="{{ medal }}" aria-hidden="true"></span>{{ medal }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for year, season in seasons %}
+      <tr>
+        <th scope="row"><a href="{{ path('xmu_seasons', {year:year}) }}">{{ year }}–{{ (year + 1)|slice(-2) }}</a></th>
+        <td>{{ season.sites }}</td>
+        {% for medal in medals %}
+          <td>{{ season.awards[medal]|default(0) }}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

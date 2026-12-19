@@ -23,7 +23,8 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 #menuDefault.xmu-loj-menu a.item:not(.header) {
     transition: color .15s ease, background-color .15s ease;
 }
-#menuDefault.xmu-loj-menu a.item.active:not(.header) {
+#menuDefault.xmu-loj-menu > .ui.container > a.item.active:not(.header),
+#menuDefault.xmu-loj-menu .xmu-account > .item.active {
     color: #1678c2;
     box-shadow: inset 0 -2px 0 #2185d0;
 }
@@ -37,6 +38,7 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 /* 操作菜单沿用站点的菜单样式，用原生展开控件保留链接和按钮的键盘行为。 */
 .ui.dropdown.xmu-action-menu > summary {
     display: flex;
+    box-sizing: border-box;
     align-items: center;
     min-width: 0;
     margin: 0;
@@ -60,11 +62,11 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     scrollbar-width: thin;
     scrollbar-color: #b7c7d6 transparent;
     border: 1px solid #d8e1ea;
-    border-radius: .58rem;
-    box-shadow: 0 4px 18px #20354d24, 0 1px 3px #20354d0d;
+    border-radius: .28571429rem;
+    box-shadow: 0 2px 6px #22384e1f;
 }
 .xmu-new-problem .ui.dropdown.xmu-action-menu > .menu { left: auto; right: 0; }
-.ui.dropdown.xmu-action-menu > .menu > .item { box-sizing: border-box; border-radius: .34rem; }
+.ui.dropdown.xmu-action-menu > .menu > .item { box-sizing: border-box; border-radius: .2rem; }
 .ui.dropdown.xmu-action-menu > .menu > button.item { width: 100%; background: transparent; }
 .ui.dropdown.xmu-action-menu > .menu > .item:hover { background: #f1f5f9; }
 .ui.dropdown.xmu-action-menu > .menu > .active.item { color: #1465a3; background: #e6f3ff; }
@@ -130,8 +132,7 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     color: #7997b0;
 }
 .xmu-contests #select_category:focus-visible,
-.xmu-problem-tools .ui.dropdown:focus-visible,
-.xmu-problem-tools .ui.buttons .button:focus-visible {
+.xmu-problem-tools summary:focus-visible {
     outline: 2px solid #2185d0;
     outline-offset: 2px;
 }
@@ -141,8 +142,7 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 .xmu-testdata-page .ui.very.basic.table tbody tr:hover { background: #f7f9fb; }
 .xmu-contests .ui.table tbody a:hover,
 .xmu-problemset-page .ui.table tbody a:hover,
-.xmu-submission-list .ui.table tbody a:hover,
-.xmu-testdata-page h2 a:hover { text-decoration: underline; }
+.xmu-submission-list .ui.table tbody a:hover { text-decoration: underline; }
 .xmu-contests .ui.table a:focus-visible,
 .xmu-problemset-page .ui.table a:focus-visible,
 .xmu-submission-list .ui.table a:focus-visible,
@@ -157,27 +157,6 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
     vertical-align: 1px;
     text-decoration: none;
 }
-.xmu-testdata-page .ui.celled.table td a {
-    display: block;
-    padding: .15rem 0;
-}
-.xmu-testdata-page .ui.celled.table td:hover { background: #f7f9fb; }
-.xmu-testdata-page a[download]:has(> .download.icon) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: .25rem;
-    transition: background-color .15s ease, color .15s ease;
-}
-.xmu-testdata-page a[download]:has(> .download.icon):hover {
-    background: #eaf3fa;
-    color: #1678c2;
-    text-decoration: none;
-}
-.xmu-testdata-page a[download]:has(> .download.icon) > .download.icon { margin: 0; }
-.xmu-testdata-page a[download]:focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-profile > .padding { max-width: 46rem; margin-inline: auto; }
 .xmu-profile .table th { width: 8rem; }
 .xmu-profile .table :is(th, td) { padding-block: .65rem; overflow-wrap: anywhere; }
@@ -309,26 +288,12 @@ body:has(> .xmu-loj-header) #xmu-profile-dialog .btn-secondary:hover { backgroun
 .xmu-submission-detail .hl-code .hl-entity.hl-name.hl-type.hl-class,
 .xmu-submission-detail .hl-code .hl-support.hl-type,
 .xmu-submission-detail .hl-code .hl-support.hl-class { color: #9e7b00; }
-.xmu-error-page > .padding { max-width: 36rem; margin: 2.5rem auto 1rem; }
-.xmu-error-card {
-    padding: 2.25rem 2rem !important;
-    text-align: center;
-    border-color: rgba(34, 36, 38, .12) !important;
-    box-shadow: none !important;
-}
-.xmu-error-code {
-    font-size: 3rem;
-    font-weight: 700;
-    line-height: 1.1;
-    color: #2185d0;
-    font-variant-numeric: tabular-nums;
-    margin-bottom: .5rem;
-}
-.xmu-error-card > h1.ui.header { margin: 0 0 .65rem; font-size: 1.45rem; }
-.xmu-error-desc { margin: 0 0 1.4rem; color: #56616b; line-height: 1.65; }
-.xmu-error-detail { text-align: left; margin-bottom: 1.4rem !important; overflow-wrap: anywhere; }
+.xmu-error-page .ui.placeholder.segment { align-items: center; }
+.xmu-error-page .xmu-error-detail { max-width: 48rem; margin-block: 0 1rem; text-align: center; overflow-wrap: anywhere; }
 .xmu-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
-.xmu-error-actions .ui.button { margin: 0; }
+.xmu-error-page .xmu-error-actions .ui.button { margin: 0; }
+.xmu-server-clock { color: #606a72; }
+.xmu-server-clock #server-time { margin-left: .45rem; }
 .xmu-submission-detail .xmu-source .ui.button {
     position: absolute;
     top: 0;
@@ -442,7 +407,7 @@ body:has(> .xmu-loj-header) #xmu-profile-dialog .btn-secondary:hover { backgroun
     .ui.search.xmu-list-search { width: 100%; }
     .xmu-rules .katex-display { overflow: auto hidden; padding-block: .65em; margin-block: -.65em; }
     .xmu-problem-page .xmu-statement-body { overflow-wrap: anywhere; }
-    .xmu-problem-tools .ui.mini.buttons .button { padding-inline: .75rem; }
+    .xmu-problem-tools .xmu-segmented button { padding-inline: .6rem; }
     .xmu-problemset-page .ui.table.unstackable { font-size: 13px; table-layout: auto; margin-top: 5px; }
     .xmu-problemset-page .ui.table.unstackable :is(td, th) {
         padding: 8px 4px !important;

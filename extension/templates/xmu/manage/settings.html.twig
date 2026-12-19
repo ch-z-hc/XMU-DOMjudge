@@ -2,7 +2,7 @@
 {% block title %}{{ id ? '编辑比赛' : '新建比赛' }}{% endblock %}
 {% block content %}
 {% set action = id ? path('xmu_manage_edit', {id:id}) : path('xmu_manage_add') %}
-<main class="ui main container">
+<main class="ui main container xmu-contest-settings">
   <div class="padding">
     {% for label, messages in app.flashes %}
       {% for msg in messages %}
@@ -12,6 +12,12 @@
       {% endfor %}
     {% endfor %}
 
+    <header class="xmu-page-heading">
+      <h1 class="ui small header">{{ block('title') }}</h1>
+      <div class="xmu-page-actions">
+        <a class="ui mini labeled icon button" href="{{ path('xmu_contests') }}"><i class="angle left icon" aria-hidden="true"></i>返回比赛列表</a>
+      </div>
+    </header>
     <div class="xmu-contest-form xmu-contest-form-inline">
       {{ form_start(form, {action: action, attr: {class: 'ui form'}}) }}
       {{ form_errors(form) }}
@@ -47,21 +53,27 @@
         {% do form.teamCategories.setRendered() %}
       </div>
 
-      <div class="field">
-        <label for="{{ form.starttimeString.vars.id }}">开始时间</label>
-        <div class="contest-start">
-          {{ form_widget(form.starttimeString, {type: 'datetime-local', value: start}) }}
-          <div class="contest-date" hidden>
-            <input id="contest-date" type="text" placeholder="YYYY-MM-DD" inputmode="numeric" autocomplete="off" aria-label="开始日期" maxlength="10">
-            <button type="button" class="ui icon button" aria-label="选择日期" aria-expanded="false" aria-controls="contest-calendar">
-              <i class="calendar alternate outline icon"></i>
-            </button>
+      <div class="xmu-schedule-fields">
+        <div class="field">
+          <label for="{{ form.starttimeString.vars.id }}">开始时间（北京时间）</label>
+          <div class="contest-start">
+            {{ form_widget(form.starttimeString, {type: 'datetime-local', value: start}) }}
+            <div class="contest-date" hidden>
+              <input id="contest-date" type="text" placeholder="YYYY-MM-DD" inputmode="numeric" autocomplete="off" aria-label="开始日期" maxlength="10">
+              <button type="button" class="ui icon button" aria-label="选择日期" aria-expanded="false" aria-controls="contest-calendar">
+                <i class="calendar alternate outline icon"></i>
+              </button>
+            </div>
+            <input id="contest-time" type="text" placeholder="HH:mm" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="开始时间 (UTC+8)" hidden>
           </div>
-          <input id="contest-time" type="text" placeholder="HH:mm" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="开始时间 (UTC+8)" hidden>
+          {{ form_errors(form.starttimeString) }}
         </div>
-        {{ form_errors(form.starttimeString) }}
+        <div class="field">
+          <label for="{{ form.duration.vars.id }}">持续时间（小时）</label>
+          {{ form_widget(form.duration, {attr: {inputmode: 'decimal'}}) }}
+          {{ form_errors(form.duration) }}
+        </div>
       </div>
-
       <div id="contest-calendar" role="group" aria-label="选择日期" hidden>
         <div class="calendar-nav">
           <button type="button" aria-label="上个月">&lt;</button>
@@ -72,12 +84,6 @@
           {% for day in ['一','二','三','四','五','六','日'] %}<span>{{ day }}</span>{% endfor %}
         </div>
         <div class="calendar-days" id="contest-days"></div>
-      </div>
-
-      <div class="field">
-        <label for="{{ form.duration.vars.id }}">持续时间（小时）</label>
-        {{ form_widget(form.duration, {attr: {inputmode: 'decimal'}}) }}
-        {{ form_errors(form.duration) }}
       </div>
 
       {% if id %}
@@ -92,19 +98,20 @@
           {% endif %}
         </section>
       {% endif %}
-      <div class="center aligned ui basic segment">
-        <button id="submit_button" type="submit" name="{{ form.save.vars.full_name }}" class="ui button">保存草稿</button>
-        <button type="submit" name="is_public" value="1" class="ui blue button"
+      <div class="xmu-page-actions">
+        <button id="submit_button" type="submit" name="{{ form.save.vars.full_name }}" class="ui small button">保存草稿</button>
+        <button type="submit" name="is_public" value="1" class="ui small primary button"
                 onclick="return confirm('发布后将公开比赛，作者不能再修改题单和时间。确认发布？')">发布比赛</button>
         {% do form.save.setRendered() %}
+        {% if id and editable %}
+          <button form="remove-draft" type="submit" class="ui small basic red button">删除草稿</button>
+        {% endif %}
       </div>
       {{ form_end(form) }}
 
       {% if id and editable %}
-        <div class="ui divider" style="margin-top: 2rem;"></div>
-        <form method="post" action="{{ path('xmu_manage_delete', {id: id}) }}" onsubmit="return confirm('确认删除草稿比赛「{{ contest.name }}」？')">
+        <form id="remove-draft" method="post" action="{{ path('xmu_manage_delete', {id: id}) }}" onsubmit="return confirm('确认删除草稿比赛「{{ contest.name|e('js') }}」？')">
           <input type="hidden" name="_token" value="{{ csrf_token('contest-delete-' ~ id) }}">
-          <button type="submit" class="ui mini red labeled icon button"><i class="trash icon"></i> 删除比赛</button>
         </form>
       {% endif %}
     </div>

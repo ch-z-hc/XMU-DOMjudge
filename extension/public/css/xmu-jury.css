@@ -254,7 +254,7 @@
 }
 
 /* 子页用前台的正文宽度。较长的表单收窄，榜单、代码与统计可以加宽。 */
-.xjury-shell {
+:is(.xjury-shell, body:has(.xjury-shell)) {
     --jury-blue: #2185d0;
     --jury-ink: #0f253c;
     --jury-text: #3e5164;
@@ -432,7 +432,8 @@ body:has(.xjury-shell) .modal .btn {
     & .btn-success { --bs-btn-bg: #21ba45; --bs-btn-border-color: #21ba45; }
     & .btn-danger { --bs-btn-bg: #db2828; --bs-btn-border-color: #db2828; }
 }
-.xjury-content .alert { padding: .85rem 1rem; border-radius: .285714rem; }
+.xjury-content .alert { padding: .85rem 1rem; border-radius: var(--jury-radius); }
+.xjury-content .alert-dismissible { padding-right: 3rem; }
 .xjury-content .alert-warning { color: #764500; background-color: #fff7e4; border-color: #f3dda8; }
 .xjury-content .table:not(.scoreboard, .xmu-contest-table) {
     font-variant-numeric: tabular-nums;
@@ -678,7 +679,7 @@ body:has(.xjury-shell) .modal .btn {
     min-width: 34px;
     height: 34px;
     padding: 0 .55rem;
-    border-radius: 8px;
+    border-radius: var(--jury-radius);
     font-size: .9rem;
     font-weight: 500;
     color: var(--jury-text);
@@ -919,7 +920,7 @@ html:has(.xjury-home :focus-visible) { scroll-behavior: auto; }
     font-size: .9rem;
     padding: .7rem .85rem;
     margin: .55rem 0;
-    border-radius: 6px;
+    border-radius: var(--jury-radius);
     background: #f4f7fa;
     white-space: pre;
     overflow: auto;
@@ -940,7 +941,12 @@ html:has(.xjury-home :focus-visible) { scroll-behavior: auto; }
     border-color: #b4d4ed;
     background: var(--jury-blue-soft);
 }
-.xjury-content p.xjury-empty { color: var(--jury-muted); margin: 1.25rem 0; }
+.xjury-content p.xjury-empty {
+    color: var(--jury-muted);
+    margin: 0;
+    padding: 1.25rem .75rem;
+    text-align: center;
+}
 .xjury-page #filter-card .card {
     background: #f8fafb;
     border: var(--jury-rule);
@@ -951,7 +957,7 @@ html:has(.xjury-home :focus-visible) { scroll-behavior: auto; }
 .xjury-page #filter-card .select2-container { width: 100% !important; }
 .xjury-page #filter-card .select2-selection--multiple {
     position: relative;
-    border-radius: .45rem;
+    border-radius: var(--jury-radius);
     border-color: #cfd9e2;
     padding-inline-start: .55rem;
 }
@@ -1238,7 +1244,7 @@ body:has(.xjury-shell) .select2-dropdown .select2-results__option { overflow-wra
     .xjury-page :is(.xjury-content,[data-configuration-info]) > .row > div > .table:not(.data-table) { table-layout: fixed; }
     .xjury-page .xjury-content .output_text { max-width: 100%; }
 }
-body:has(.xjury-shell) .modal-content { border-radius: .285714rem; border: 0; overflow-wrap: anywhere; }
+body:has(.xjury-shell) .modal-content { border-radius: var(--jury-radius); border: 0; overflow-wrap: anywhere; }
 body:has(.xjury-shell) .modal-title { font-weight: 700; }
 body:has(.xjury-shell) .modal-footer { background: #f9fafb; border-top: 1px solid rgba(34,36,38,.12); }
 body:has(.xjury-shell) .modal-body { line-height: 1.6; }

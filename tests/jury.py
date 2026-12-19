@@ -293,6 +293,8 @@ def check_person(page, visit, kind):
     visit(href.removeprefix('/jury'))
     header = page.locator('.xjury-person-header')
     assert header.locator('a[href$="/edit"]').is_visible()
+    heights = header.locator('.button-row .btn:visible').evaluate_all('items => items.map(el => el.offsetHeight)')
+    assert len(set(heights)) == 1, heights
     delete = header.locator('a[data-ajax-modal]')
     assert delete.count() == 1
     # 只查看确认弹窗，按 Escape 取消，不向删除地址提交表单。

@@ -1,5 +1,8 @@
 {% extends 'base.html.twig' %}
 
+{% set titles = {400:'请求有误', 401:'请先登录', 403:'无权访问', 404:'页面不存在', 405:'请求方式不支持', 409:'操作冲突', 429:'请求过于频繁', 500:'服务器错误', 503:'服务暂不可用'} %}
+{% block title %}{{ titles[status_code]|default('访问出错') }}{% endblock %}
+
 {% block extrahead %}
     {{ parent() }}
     {% include 'xmu/partials/loj_head.html.twig' %}
@@ -10,27 +13,25 @@
 {% endblock %}
 
 {% block body %}
-{% set messages = {
-    400: '请求参数有误，请检查后重试。',
-    401: '请先登录后再访问此页面。',
-    403: '当前账号无权访问此页面。',
-    404: '你访问的页面不存在，或链接已失效。',
-    405: '当前请求方式不被支持。',
-    500: '服务器处理请求时出现异常，请稍后重试。',
-    503: '服务暂时不可用，请稍后重试。'
-} %}
 <main class="ui main container xmu-error-page" lang="zh-CN">
   <div class="padding">
-    <div class="ui segment xmu-error-card">
-      <div class="xmu-error-code">{{ status_code }}</div>
-      <h1 class="ui header">{{ status_code == 404 ? '页面不存在' : (status_code == 403 ? '无权访问' : status_text) }}</h1>
-      <p class="xmu-error-desc">{{ messages[status_code]|default('访问出错（' ~ status_text ~ '），请联系管理员协助处理。') }}</p>
+    <div class="ui placeholder segment">
+      <h1 class="ui icon header">
+        <i class="{{ status_code == 404 ? 'search' : 'warning sign' }} icon" aria-hidden="true"></i>
+        {{ status_code }} {{ block('title') }}
+      </h1>
       {% if is_granted('ROLE_JURY') and exception.message is defined and exception.message %}
-        <div class="ui message xmu-error-detail"><code>{{ exception.message }}</code></div>
+        <p class="xmu-error-detail">{{ exception.message }}</p>
+      {% elseif status_code == 400 %}
+        <p class="xmu-error-detail">请检查请求参数后重试。</p>
+      {% elseif status_code == 409 %}
+        <p class="xmu-error-detail">请刷新页面，核对当前状态后再试。</p>
+      {% elseif status_code >= 500 or status_code == 429 %}
+        <p class="xmu-error-detail">请稍后重试。</p>
       {% endif %}
       <div class="xmu-error-actions">
-        <a class="ui primary button" href="{{ path('xmu_contests') }}">返回比赛列表</a>
-        <a class="ui button" href="{{ path('xmu_problemset') }}">浏览题库</a>
+        <a class="ui small primary button" href="{{ path('xmu_contests') }}">返回比赛列表</a>
+        <a class="ui small button" href="{{ path('xmu_problemset') }}">浏览题库</a>
       </div>
     </div>
   </div>

@@ -1,0 +1,21 @@
+{% extends is_granted('ROLE_TEAM') and app.user.team ? 'team/base.html.twig' : 'public/base.html.twig' %}
+{% block title %}赛季成绩{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+{% endblock %}
+{% block content %}
+<main class="ui main container xmu-season-index">
+  <div class="padding">
+    <h1 id="season-title" class="ui header">赛季成绩</h1>
+    {% if seasons %}
+      {% include 'xmu/partials/season_summary.html.twig' with {seasons:seasons, heading:'season-title'} only %}
+    {% else %}
+      <div class="ui placeholder segment">
+        <div class="ui icon header"><i class="trophy icon" aria-hidden="true"></i>暂无赛季成绩</div>
+      </div>
+    {% endif %}
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}
