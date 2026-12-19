@@ -9,6 +9,8 @@
 比赛列表、题库、评测、积分榜、赛季成绩和个人资料共用中文导航。入口模板为 `extension/templates/xmu/navigation.html.twig`，页面通过 `xmu/partials/loj_head.html.twig` 加载本地资源。赛外布局沿用 YbtOJ / SYZOJ 的菜单、表格和表单样式。
 
 - 个人注册先验证邮箱，再填写资料。登录、注册和找回密码共用 `xmu-auth.js` 和 `xmu-auth.css`。每个密码框可分别显示或隐藏，提交或离开页面时重新隐藏。邮箱验证码可直接粘贴，重发按钮显示剩余秒数。
+- 赛外列表的空状态沿用比赛和题库的 `ui placeholder segment`，图标、状态和主操作居中排列。检查新页面时，用相同窗口宽度对照已有页面的空状态和有数据时的布局。
+- 「我的队伍」有队伍时使用站内简洁表格，窄屏按队伍分组显示。个人注册和队伍注册都在用户名输入框下方提示重名，改名立即清除旧提示，提交时仍由服务端判重。
 - `extension/public/css/loj/` 存放 Semantic UI、代码高亮样式和配套字体。
 - `extension/public/js/loj/` 存放 Monaco Editor、语法分析器、KaTeX 和页面组件。
 - `extension/public/css/custom/` 和 `extension/public/js/custom/` 存放 XMU Judge 的适配。使用 `.xmu-loj-header` 限定赛外样式，避免影响比赛和 Jury。

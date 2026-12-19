@@ -1,0 +1,133 @@
+{% extends "base.html.twig" %}
+{% block title %}{{ team ? '队伍注册' : '个人注册' }}{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+    <link rel="stylesheet" href="{{ asset('css/xmu-registration.css') }}">
+{% endblock %}
+{% block menu %}
+    {% include 'xmu/navigation.html.twig' with {activeContest: null, teamView: false} %}
+{% endblock %}
+{% block body %}
+<main class="ui main container xmu-registration{{ team and not captain ? ' xmu-compact' }}">
+  <div class="padding">
+    <div class="ui segment">
+      {% if not app.user and xmu_registration_open('xmu-solo') and xmu_registration_open('xmu-team') %}
+        <nav class="ui two item secondary pointing menu" aria-label="注册类型">
+          <a class="item{{ not team ? ' active' }}" href="{{ path('register') }}"{% if not team %} aria-current="page"{% endif %}>个人注册</a>
+          <a class="item{{ team ? ' active' }}" href="{{ path('xmu_register_team') }}"{% if team %} aria-current="page"{% endif %}>队伍注册</a>
+        </nav>
+      {% else %}
+        <h1 class="ui small dividing header">{{ block('title') }}</h1>
+      {% endif %}
+      {% if team and not captain %}
+        {% if app.user %}
+          <p>请切换到个人账号创建队伍。</p>
+        {% else %}
+          <form class="ui form" action="{{ path('login') }}" method="post">
+            {% include 'xmu/security/credentials.html.twig' with {forTeam: true, target: path('xmu_register_team')} %}
+          </form>
+        {% endif %}
+      {% else %}
+        {% include 'partials/messages.html.twig' %}
+        {% set takenMessage = '用户名已使用，请换一个。' %}
+        {% set taken = error == takenMessage %}
+        {% if error and not taken %}<div class="ui negative message" role="alert">{{ error }}</div>{% endif %}
+        <form class="ui form" method="post" action="{{ path(team ? 'xmu_register_team' : 'register') }}">
+          <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+          <div class="registration-row">
+            {% if team %}
+              <div class="field">
+                <label for="team_name">队名</label>
+                <input id="team_name" name="team_name" value="{{ values.team_name|default('') }}" required maxlength="64">
+              </div>
+            {% endif %}
+            <div class="field{{ taken ? ' error' }}">
+              <label for="reg-username">{{ team ? '队伍用户名' : '用户名' }}</label>
+              <input id="reg-username" name="username" value="{{ values.username|default('') }}" required minlength="3" maxlength="32"
+                     autocomplete="username" spellcheck="false" autocapitalize="none" aria-describedby="username-error"
+                     data-check="{{ path('xmu_username_check') }}" data-taken="{{ takenMessage }}"{% if taken %} aria-invalid="true"{% endif %}>
+              <div id="username-error" class="username-error" aria-live="polite">{{ taken ? takenMessage }}</div>
+            </div>
+            {% if not team %}
+              {% set verified = app.request.attributes.get('xmu_verified_email') %}
+              <div class="field">
+                {% if verified %}<a class="xmu-change-email" href="{{ path('register', {change: 1}) }}">更换邮箱</a>{% endif %}
+                <label for="reg-email">{{ verified ? '已验证邮箱' : '邮箱' }}</label>
+                <input type="email" id="reg-email" name="email" value="{{ verified ?: values.email|default('') }}" required
+                       maxlength="254" autocomplete="email"{% if verified %} readonly title="{{ verified }}"{% endif %}>
+              </div>
+            {% endif %}
+          </div>
+          <div class="registration-row">
+            <div class="field">
+              <label for="reg-password">{{ team ? '队伍密码' : '密码' }}</label>
+              <input type="password" id="reg-password" name="password" required minlength="{{ minimum }}" maxlength="72"
+                     autocomplete="new-password" placeholder="至少 {{ minimum }} 个字符">
+            </div>
+            <div class="field">
+              <label for="confirm-password">确认密码</label>
+              <input type="password" id="confirm-password" name="confirm_password" required minlength="{{ minimum }}" maxlength="72" autocomplete="new-password">
+            </div>
+          </div>
+          {% if team %}
+            <div class="ui divider"></div>
+            <p class="team-captain"><span class="ui small label">队长</span>{{ app.user.username }}</p>
+            <div class="registration-row">
+              {% for key, label in {'member1': '队员一', 'member2': '队员二'} %}
+                <div class="field">
+                  <label for="{{ key }}">{{ label }}（选填）</label>
+                  <input id="{{ key }}" name="{{ key }}" maxlength="255" autocomplete="off" autocapitalize="none" spellcheck="false"
+                         value="{{ values[key]|default('') }}" placeholder="个人用户名">
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="ui divider"></div>
+            <div class="registration-row registration-pair">
+              <div class="field">
+                <label for="full-name">姓名</label>
+                <input id="full-name" name="full_name" required maxlength="64" value="{{ values.full_name|default('') }}" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="gender">性别</label>
+                <select id="gender" name="gender" required>
+                  <option value="">请选择</option>
+                  {% for gender in genders %}
+                    <option{% if values.gender|default('') == gender %} selected{% endif %}>{{ gender }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="registration-row registration-pair">
+              <div class="field">
+                <label for="student-number">学号</label>
+                <input id="student-number" name="student_number" required maxlength="32" value="{{ values.student_number|default('') }}" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="grade">入学年份</label>
+                <input id="grade" name="grade" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}"
+                       value="{{ values.grade|default('') }}" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="college">学院</label>
+              <input id="college" name="college" required maxlength="100" value="{{ values.college|default('') }}" autocomplete="organization">
+            </div>
+          {% endif %}
+          <button class="ui fluid primary button" type="submit">{{ team ? '创建队伍' : '注册' }}</button>
+        </form>
+      {% endif %}
+    </div>
+    {% if captain %}
+      <p class="registration-return"><a href="{{ path('xmu_teams') }}">返回我的队伍</a></p>
+    {% elseif team and not app.user %}
+      <p class="registration-return">
+        <a href="{{ path('login') }}">返回登录</a>
+        <a class="xmu-forgot" href="{{ path('xmu_password_reset') }}">忘记密码</a>
+      </p>
+    {% endif %}
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

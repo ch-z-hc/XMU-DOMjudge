@@ -3,8 +3,7 @@
 <link rel="stylesheet" href="{{ asset('css/loj/style.css') }}">
 {% if app.request.attributes.get('_route') in ['login', 'register', 'xmu_register', 'xmu_register_team', 'xmu_password_reset'] %}
 <link rel="stylesheet" href="{{ asset('css/xmu-auth.css') }}">
-<script defer src="{{ asset('js/xmu-auth.js') }}" data-verified="{{ app.request.attributes.get('xmu_verified_email') }}"
-        data-change="{{ path('register', {change: 1}) }}" data-reset="{{ path('xmu_password_reset') }}"></script>
+<script defer src="{{ asset('js/xmu-auth.js') }}"></script>
 {% endif %}
 <link rel="stylesheet" href="{{ asset('css/loj/google-fonts/fira-mono.css') }}">
 <link rel="stylesheet" href="{{ asset('css/loj/google-fonts/lato.css') }}">

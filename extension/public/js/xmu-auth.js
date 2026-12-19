@@ -1,33 +1,54 @@
 (() => {
     'use strict';
-    const options = document.currentScript.dataset;
-    const username = document.querySelector('main #username');
-    if (username) {
-        const team = username.form.querySelector('input[name="_failure_path"]');
-        const label = team ? '个人用户名或邮箱' : '用户名或邮箱';
-        username.placeholder = label;
-        username.setAttribute('aria-label', label);
-        username.autocapitalize = 'none';
-        username.spellcheck = false;
-        if (team && !document.querySelector('main .xmu-forgot')) {
-            const link = document.createElement('a');
-            link.href = options.reset;
-            link.className = 'xmu-forgot';
-            link.textContent = '忘记密码？';
-            username.form.after(link);
-        }
-    }
-
-    const email = document.getElementById('reg-email');
-    if (email && options.verified) {
-        email.value = options.verified;
-        email.readOnly = true;
-        const link = document.createElement('a');
-        link.href = options.change;
-        link.className = 'xmu-change-email';
-        link.textContent = '更换邮箱';
-        email.labels[0].before(link);
-        email.labels[0].textContent = '已验证邮箱';
+    const registration = document.querySelector('#reg-username[data-check]');
+    if (registration) {
+        const field = registration.closest('.field');
+        const error = document.getElementById('username-error');
+        let timer, request;
+        const showTaken = taken => {
+            field.classList.toggle('error', taken);
+            if (taken) registration.setAttribute('aria-invalid', 'true');
+            else registration.removeAttribute('aria-invalid');
+            error.textContent = taken ? registration.dataset.taken : '';
+        };
+        const check = async () => {
+            clearTimeout(timer);
+            timer = null;
+            const username = registration.value.trim();
+            if (!/^[a-zA-Z0-9_][a-zA-Z0-9_.-]{2,31}$/.test(username)) return;
+            const controller = new AbortController();
+            request = controller;
+            try {
+                const response = await fetch(registration.dataset.check, {
+                    method: 'POST', signal: controller.signal,
+                    body: new URLSearchParams({username, _token: registration.form.elements._token.value})
+                });
+                if (!response.ok) return;
+                const {taken} = await response.json();
+                if (!controller.signal.aborted && username === registration.value.trim()) {
+                    showTaken(taken === true);
+                }
+            } catch {
+                // 网络异常时仍可提交，注册事务会再次校验。
+            }
+        };
+        const schedule = event => {
+            clearTimeout(timer);
+            request?.abort();
+            showTaken(false);
+            timer = event.isComposing ? null : setTimeout(check, 300);
+        };
+        registration.addEventListener('input', schedule);
+        registration.addEventListener('compositionend', schedule);
+        registration.addEventListener('blur', () => {
+            if (timer) check();
+        });
+        registration.form.addEventListener('submit', event => {
+            if (registration.getAttribute('aria-invalid') === 'true') {
+                event.preventDefault();
+                registration.focus();
+            }
+        });
     }
 
     for (const field of document.querySelectorAll('main input[type="password"]')) {

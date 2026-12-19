@@ -9,7 +9,7 @@
   {% include 'xmu/navigation.html.twig' with {activeContest: null, teamView: false} %}
 {% endblock %}
 {% block body %}
-<main class="ui main container xmu-registration xmu-email">
+<main class="ui main container xmu-registration xmu-compact xmu-email">
   <div class="padding">
     <div class="ui segment">
       {% if showTeam %}
@@ -17,14 +17,14 @@
           <a class="item active" aria-current="page" href="{{ path('register') }}">个人注册</a>
           <a class="item" href="{{ path('xmu_register_team') }}">队伍注册</a>
         </nav>
+      {% else %}
+        <h1 class="ui small dividing header">{{ reset ? '找回密码' : '验证邮箱' }}</h1>
       {% endif %}
-      <h1 class="ui small header">{{ reset ? '找回密码' : '验证邮箱' }}</h1>
-      {% if reset %}<p>请填写账号原来绑定的邮箱。</p>{% endif %}
       {% if error %}<div class="ui negative message" role="alert">{{ error }}</div>{% endif %}
       <form class="ui form" method="post" action="{{ path(reset ? 'xmu_password_reset' : 'register') }}">
         <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
         <div class="field">
-          <label for="mail-address">邮箱</label>
+          <label for="mail-address">{{ reset ? '原绑定邮箱' : '邮箱' }}</label>
           <input id="mail-address" type="email" name="email" value="{{ email }}" required maxlength="254"
                  autocomplete="{{ reset ? 'username' : 'email' }}" autocapitalize="none" spellcheck="false">
         </div>
@@ -59,7 +59,7 @@
     </div>
     <p class="registration-return">
       <a href="{{ path('login') }}">返回登录</a>
-      {% if not reset %}<a href="{{ path('xmu_password_reset') }}">忘记密码？</a>{% endif %}
+      {% if not reset %}<a href="{{ path('xmu_password_reset') }}">忘记密码</a>{% endif %}
     </p>
   </div>
 </main>

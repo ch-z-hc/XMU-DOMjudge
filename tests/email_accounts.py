@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import secrets
 import time
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -69,6 +69,48 @@ def verify_registration(page, folder, address):
     assert page.locator('#reg-email').get_attribute('readonly') is not None
 
 
+def username_check(page, taken, available):
+    field = page.locator('#reg-username')
+    message = page.locator('#username-error')
+    endpoint = field.get_attribute('data-check')
+    assert page.request.post(urljoin(page.url, endpoint), form={'username': taken}).status == 403
+    with page.expect_response('**' + endpoint) as pending:
+        field.fill(taken.upper())
+    response = pending.value
+    assert response.ok and response.json() == {'taken': True}
+    assert set(parse_qs(response.request.post_data)) == {'username', '_token'}
+    message.wait_for()
+    assert field.evaluate('el => el === document.activeElement')
+    assert field.get_attribute('aria-invalid') == 'true'
+    assert message.inner_text() == '用户名已使用，请换一个。'
+    layout(page)
+    field.fill('ab')
+    assert not message.is_visible() and not field.get_attribute('aria-invalid')
+    with page.expect_response('**' + endpoint) as pending:
+        field.fill(available)
+        field.press('Tab')
+    assert pending.value.json() == {'taken': False} and not message.is_visible()
+
+
+def empty_teams(page, root):
+    page.locator('.xmu-account summary').click()
+    page.locator('#menuDefault a[href="/team/teams"]').click()
+    page.wait_for_url(root + '/team/teams')
+    panel = page.locator('main .ui.placeholder.segment')
+    action = panel.get_by_role('link', name='创建队伍')
+    action.wait_for()
+    assert page.locator('main a[href="/register/team"]').count() == 1
+    for width in (320, 768, 1440):
+        page.set_viewport_size({'width': width, 'height': 860})
+        assert panel.get_by_role('heading', name='暂未加入队伍').is_visible()
+        box, button = panel.bounding_box(), action.bounding_box()
+        assert abs(button['x'] + button['width'] / 2 - box['x'] - box['width'] / 2) < 2
+    action.focus()
+    page.keyboard.press('Enter')
+    page.wait_for_url(root + '/register/team')
+    assert page.locator('#team_name').is_visible()
+
+
 def login(page, root, account, password, expected=200):
     page.goto(root + '/login?contests=1')
     page.fill('#username', account)
@@ -104,7 +146,9 @@ def check(browser, root, folder, legacy):
     p.locator('#menuDefault a[href="/register"]').click()
     layout(p)
     blocked(p, {'email': address, 'username': name})
+    assert p.request.post(root + '/register/username', form={'username': name}).status == 403
     verify_registration(p, folder, address)
+    username_check(p, 'xmu-solo', name)
     layout(p)
     reveal(p)
     values = dict(username=name, email=address, password=password, confirm_password=password, full_name='模拟选手',
@@ -124,6 +168,7 @@ def check(browser, root, folder, legacy):
     before = p
     owner = tab()
     login(owner, root, name, password)
+    empty_teams(owner, root)
     team = tab()
     team.goto(root + '/register/team')
     reveal(team)
@@ -131,6 +176,7 @@ def check(browser, root, folder, legacy):
     team.fill('#inputPassword', password)
     visit_form(team, '#login')
     assert team.locator('#team_name').is_visible()
+    username_check(team, name, 'team' + suffix)
     reveal(team)
     layout(team)
 

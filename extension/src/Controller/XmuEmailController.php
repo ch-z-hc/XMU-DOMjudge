@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Service\{XmuEmailAccounts, XmuEmailCodes, XmuMail};
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\RetryableException;
@@ -9,7 +10,7 @@ use DomainException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\{RedirectResponse, Request, Response};
+use Symfony\Component\HttpFoundation\{JsonResponse, RedirectResponse, Request, Response};
 use Symfony\Component\HttpKernel\Event\{ControllerEvent, ResponseEvent};
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -28,6 +29,47 @@ final class XmuEmailController extends AbstractController
     {
         return (bool)$this->db->fetchOne('SELECT 1 FROM team_category
             WHERE externalid = ? AND allow_self_registration = 1 AND visible = 1', [$group]);
+    }
+
+    #[Route('/register/username', name: 'xmu_username_check', methods: ['POST'])]
+    public function username(Request $request): JsonResponse
+    {
+        $session = $request->getSession();
+        $user = $this->getUser();
+        $state = $request->attributes->get('xmu');
+        $now = time();
+        if ($user === null && ($session->get(self::VERIFIED)['until'] ?? 0) > $now) {
+            $token = 'register_solo';
+            $group = 'xmu-solo';
+        } elseif ($user instanceof User && $user->getRoleList() === ['team'] && ($state['category'] ?? null) === 'xmu-solo') {
+            $token = 'register_team_' . $state['userId'];
+            $group = 'xmu-team';
+        } else {
+            return new JsonResponse([], Response::HTTP_FORBIDDEN);
+        }
+        if (!$this->isCsrfTokenValid($token, $request->request->getString('_token')) || !$this->open($group)) {
+            return new JsonResponse([], Response::HTTP_FORBIDDEN);
+        }
+        $username = trim($request->request->getString('username'));
+        if (!preg_match('/^[a-zA-Z0-9_][a-zA-Z0-9_.-]{2,31}$/D', $username)) {
+            return new JsonResponse([], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $checks = $session->get('xmu_username_checks');
+        if (!$checks || $checks['until'] <= $now) {
+            $checks = ['until' => $now + 60, 'count' => 0];
+        }
+        if (++$checks['count'] > 60) {
+            return new JsonResponse([], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+        $session->set('xmu_username_checks', $checks);
+
+        // 个人用户名也用作参赛名，队伍的参赛名由队长另填。
+        $taken = $this->db->fetchOne('SELECT 1 FROM `user` WHERE username = ?', [$username])
+            || ($group === 'xmu-solo' && $this->db->fetchOne(
+                'SELECT 1 FROM team t JOIN team_category c USING (categoryid)
+                 WHERE c.externalid = ? AND COALESCE(t.display_name, t.name) = ? LIMIT 1', [$group, $username]
+            ));
+        return new JsonResponse(['taken' => $taken], headers: ['Cache-Control' => 'private, no-store']);
     }
 
     // 在同一个注册入口先确认邮箱，再交回原表单处理个人资料、学号和参赛身份。

@@ -1,0 +1,75 @@
+.xmu-registration .ui.pointing.menu { margin: 0 0 1.4rem; }
+.xmu-registration .ui.secondary.pointing.menu a.active.item { color: #1678c2; border-color: #2185d0; }
+.xmu-registration .ui.form .field { min-width: 0; }
+.xmu-registration .registration-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.xmu-registration .ui.form .registration-row .field { margin: 0; }
+.xmu-registration .ui.form select { height: auto; min-height: 2.75rem; }
+.xmu-registration .username-error:not(:empty) { margin-top: .4rem; font-size: .93rem; color: #9f3a38; }
+.xmu-registration .ui.form .field.error input:focus { border-color: #c75450; }
+.xmu-registration .team-captain { display: flex; gap: .7rem; align-items: center; }
+.xmu-registration .ui.menu a:focus-visible,
+.xmu-teams :is(a, button):focus-visible { outline: 2px solid #2185d0; outline-offset: 2px; }
+
+.xmu-teams > .padding { overflow-wrap: anywhere; }
+.xmu-teams .team-toolbar,
+.xmu-teams .team-inbox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.xmu-teams .team-toolbar .ui.header,
+.xmu-teams :is(.team-toolbar, .team-member, .team-inbox) .ui.button:last-child { margin: 0; }
+.xmu-teams .team-toolbar .ui.header i.icon,
+.xmu-teams .team-inbox i.icon { color: #526477; }
+.xmu-teams .team-toolbar .ui.header i.icon { font-size: 1.2em; }
+.xmu-teams .team-inbox > div { margin-left: auto; }
+.xmu-teams .team-inbox + .team-inbox { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid #e1e6eb; }
+.xmu-teams .ui.table { table-layout: fixed; }
+.xmu-teams .ui.table thead th { color: #495461; font-weight: 600; }
+.xmu-teams .ui.table th:nth-child(3) { width: 6rem; }
+.xmu-teams .ui.table th:last-child { width: 39%; }
+.xmu-teams .ui.table td { padding-block: 1rem; vertical-align: top; line-height: 1.8; }
+.xmu-teams .ui.table h2 { line-height: 1.6; }
+.xmu-teams .ui.table a:hover { text-decoration: underline; }
+.xmu-teams .team-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xmu-teams .team-member {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .6rem;
+}
+.xmu-teams .team-member + .team-member { margin-top: .5rem; }
+.xmu-teams .team-member .ui.label { margin: 0; text-align: center; }
+.xmu-teams .ui.team-invite { display: flex; margin-top: .8rem; }
+.xmu-teams .team-invite input { width: 0; min-width: 0; }
+.xmu-teams .team-invite .button { white-space: nowrap; }
+
+@media (max-width: 767.98px) {
+    .xmu-teams .ui.table thead { display: none; }
+    .xmu-teams .ui.table tbody { display: block; }
+    .xmu-teams .ui.table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: .35rem .8rem;
+        border-top: 1px solid #e1e6eb;
+        padding-block: 1rem;
+    }
+    .xmu-teams .ui.table tr td { padding: 0; border: 0; }
+    .xmu-teams .team-login, .xmu-teams .team-count { font-size: .93rem; color: #526477; }
+    .xmu-teams .team-count { grid-area: 1 / 2; }
+    .xmu-teams .team-login, .xmu-teams .team-members { grid-column: 1 / -1; }
+    .xmu-teams .team-login::before { content: "队伍用户名"; margin-right: .6rem; }
+    .xmu-teams .ui.table tr .team-members { padding-top: .4rem; }
+}
+@media (max-width: 575.98px) {
+    .xmu-registration .registration-row:not(.registration-pair) { grid-template-columns: minmax(0, 1fr); }
+    .xmu-registration .registration-pair { grid-template-columns: minmax(0, 3fr) minmax(7.5rem, 2fr); }
+}

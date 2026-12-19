@@ -1,5 +1,5 @@
 {% if state.category == 'xmu-solo' %}
-    <form id="xmu-person-form" method="post" action="{{ path('xmu_personal') }}" data-xmu-person>
+    <form id="xmu-person-form" class="ui form" method="post" action="{{ path('xmu_personal') }}" data-xmu-person>
         <div class="row g-2">
             <div class="col-sm-6">
                 <label class="form-label" for="xmu-student">学号</label>
@@ -30,7 +30,7 @@
         <div role="alert" class="text-danger small mt-1"></div>
         {% if not inModal|default(false) %}
             <div class="mt-3 text-end">
-                <button class="btn btn-sm btn-primary text-nowrap" type="submit">保存资料</button>
+                <button class="btn btn-sm btn-primary text-nowrap ui small primary button" type="submit">保存资料</button>
             </div>
         {% endif %}
     </form>

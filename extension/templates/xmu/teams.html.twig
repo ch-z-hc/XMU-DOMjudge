@@ -1,0 +1,107 @@
+{% extends 'team/base.html.twig' %}
+{% block title %}我的队伍{% endblock %}
+{% block extrahead %}
+    {{ parent() }}
+    {% include 'xmu/partials/loj_head.html.twig' %}
+    <link rel="stylesheet" href="{{ asset('css/xmu-registration.css') }}">
+{% endblock %}
+{% macro fields(uid, teamId) %}
+    <input type="hidden" name="_token" value="{{ csrf_token('xmu_teams_' ~ uid) }}">
+    <input type="hidden" name="teamid" value="{{ teamId }}">
+{% endmacro %}
+{% macro createButton(size) %}
+    {% if xmu_registration_open('xmu-team') %}
+      <a class="ui {{ size }} primary labeled icon button" href="{{ path('xmu_register_team') }}">
+        <i class="plus icon" aria-hidden="true"></i>创建队伍
+      </a>
+    {% endif %}
+{% endmacro %}
+{% block messages %}{% endblock %}
+{% block content %}
+<main class="ui main container xmu-teams" aria-label="我的队伍">
+  <div class="padding">
+    {% include 'partials/messages.html.twig' %}
+    {% if not teams and not inbox %}
+      <div class="ui placeholder segment">
+        <h1 class="ui icon header"><i class="users icon" aria-hidden="true"></i>暂未加入队伍</h1>
+        {{ _self.createButton('') }}
+      </div>
+    {% else %}
+      <div class="team-toolbar">
+        <h1 class="ui small header"><i class="users icon" aria-hidden="true"></i>我的队伍</h1>
+        {{ _self.createButton('mini') }}
+      </div>
+    {% endif %}
+    {% if inbox %}
+      <section class="ui segment" aria-label="组队邀请">
+        {% for invitation in inbox %}
+          <form class="team-inbox" method="post">
+            {{ _self.fields(uid, invitation.teamid) }}
+            <input type="hidden" name="inviteid" value="{{ invitation.inviteid }}">
+            <span><i class="mail outline icon" aria-hidden="true"></i>{{ invitation.username }} 邀请你加入 <strong>{{ invitation.name }}</strong></span>
+            <div>
+              <button class="ui mini primary button" name="action" value="accept">接受</button>
+              <button class="ui mini button" name="action" value="decline">拒绝</button>
+            </div>
+          </form>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% if teams %}
+      <table class="ui very basic unstackable table" aria-label="已加入的队伍">
+        <thead>
+          <tr>
+            <th scope="col">队名</th>
+            <th scope="col">队伍用户名</th>
+            <th scope="col">人数</th>
+            <th scope="col">成员</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for id, team in teams %}
+            <tr>
+              <td><h2 class="ui small header"><a href="{{ path('public_team', {teamId: id}) }}">{{ team.name }}</a></h2></td>
+              <td class="team-login"><span>{{ team.login|default('—') }}</span></td>
+              <td class="team-count">{{ team.members|length }} / 3 人</td>
+              <td class="team-members">
+                {% for member in team.members %}
+                  <div class="team-member">
+                    <span class="ui tiny {{ member.seat == 1 ? 'blue' : 'basic' }} label">{{ member.seat == 1 ? '队长' : '队员' }}</span>
+                    <span>{{ member.username }}{% if member.userid == uid %}（我）{% endif %}</span>
+                    {% if member.seat != 1 and (team.seat == 1 or member.userid == uid) %}
+                      <form method="post" onsubmit="return confirm('{{ team.seat == 1 ? '移除后队伍密码不会更改。确定移除该队员吗？' : '确定退出该队伍吗？' }}')">
+                        {{ _self.fields(uid, id) }}
+                        <input type="hidden" name="userid" value="{{ member.userid }}">
+                        <button class="ui mini basic button" name="action" value="{{ team.seat == 1 ? 'remove' : 'leave' }}">{{ team.seat == 1 ? '移除' : '退出队伍' }}</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+                {% if team.seat == 1 %}
+                  {% for invite in team.pending|default([]) %}
+                    <form class="team-member" method="post">
+                      {{ _self.fields(uid, id) }}
+                      <input type="hidden" name="inviteid" value="{{ invite.inviteid }}">
+                      <span class="ui tiny basic orange label">待确认</span>
+                      <span>{{ invite.username }}</span>
+                      <button class="ui mini basic button" name="action" value="cancel">撤回邀请</button>
+                    </form>
+                  {% endfor %}
+                  {% if team.members|length + team.pending|default([])|length < 3 %}
+                    <form class="ui small action input team-invite" method="post">
+                      {{ _self.fields(uid, id) }}
+                      <input name="username" required maxlength="255" placeholder="个人用户名" aria-label="邀请队员加入 {{ team.name }}" autocomplete="off" autocapitalize="none" spellcheck="false">
+                      <button class="ui button" name="action" value="invite">邀请队员</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

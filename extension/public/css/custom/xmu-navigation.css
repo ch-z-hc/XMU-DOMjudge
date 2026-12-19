@@ -184,6 +184,28 @@ body .ui.main [data-xmu-prob-empty][hidden] { display: none !important; }
 #xmu-person-form + .xmu-profile-table { margin-top: 1rem; }
 .xmu-profile-table label.btn:has(input:focus-visible) { outline: 2px solid #2185d0; outline-offset: 2px; }
 .xmu-profile-table [role="alert"]:not(:empty) { margin-top: .35rem; }
+body:has(> .xmu-loj-header) :is(.xmu-profile .ui.header, #xmu-profile-dialog .modal-title) {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+body:has(> .xmu-loj-header) #xmu-person-form .form-label {
+    font-size: .93rem;
+    font-weight: 700;
+    margin-bottom: .3rem;
+}
+body:has(> .xmu-loj-header) #xmu-person-form .row { --bs-gutter-y: 1rem; --bs-gutter-x: 1rem; }
+body:has(> .xmu-loj-header) #xmu-person-form select { min-height: 2.75rem; }
+body:has(> .xmu-loj-header) #xmu-profile-dialog .modal-footer { gap: .5rem; }
+body:has(> .xmu-loj-header) #xmu-profile-dialog .modal-footer button { margin: 0; }
+body:has(> .xmu-loj-header) #xmu-profile-dialog .btn-secondary {
+    background: #e0e1e2;
+    border-color: transparent;
+    color: #32383e;
+    font-size: .93rem;
+    font-weight: 700;
+    padding: .5rem 1.4rem;
+}
+body:has(> .xmu-loj-header) #xmu-profile-dialog .btn-secondary:hover { background: #cacbcd; }
 .xmu-problem-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
 .ui.search.xmu-list-search { width: 20rem; }
 .ui.search.xmu-list-search .prompt { transition: border-color .15s ease, box-shadow .15s ease; }
