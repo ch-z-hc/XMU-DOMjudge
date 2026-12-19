@@ -5,6 +5,52 @@ from getpass import getpass
 from playwright.sync_api import sync_playwright
 
 
+def check_awards(page, root):
+    people = page.locator('.xjury-people-menu')
+    people.locator('summary').press('Enter')
+    people.get_by_role('link', name='赛季奖项').click()
+    page.wait_for_url(root + '/jury/xmu-members/awards')
+    assert page.locator('.xjury-content h1').inner_text() == '赛季奖项'
+    assert people.locator('summary').inner_text().strip() == '人员'
+    assert people.locator('summary').evaluate("""el =>
+        getComputedStyle(el).borderBottomColor !== 'rgba(0, 0, 0, 0)'""")
+    table = page.get_by_role('table', name='获奖队员')
+    search = page.get_by_role('searchbox', name='搜索姓名')
+    rows = table.locator('tbody tr:visible')
+    total = rows.count()
+    assert total
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+    member = rows.first.get_by_role('link').inner_text()
+    counts = rows.first.locator('td').all_inner_texts()[:3]
+    search.fill('不存在的参赛姓名')
+    assert not rows.count() and page.get_by_text('未找到匹配的队员').is_visible()
+    search.fill('')
+    assert rows.count() == total
+    search.fill(member)
+    assert rows.count() and all(member in name for name in rows.locator('th').all_inner_texts())
+    rows.first.get_by_role('link').press('Enter')
+    page.wait_for_url(root + '/jury/xmu-members/awards?member=*')
+    assert page.locator('.xjury-content h1').inner_text() == member
+    rows = page.locator('.xjury-award-details tbody tr')
+    assert rows.count() and rows.locator('select').count() == rows.count()
+    assert rows.locator('select option[value=""]').count() == rows.count()
+    assert rows.locator('select option[value="0"]').count() == rows.count()
+    assert all(member in team for team in rows.locator('td[data-label="队伍"]').all_inner_texts())
+    awards = rows.locator('td[data-label="奖牌"]').all_inner_texts()
+    assert counts == [str(awards.count(medal)) for medal in ['金牌', '银牌', '铜牌']]
+    for width in [1440, 768, 390, 320]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        assert rows.locator('select').evaluate_all("""items =>
+            items.every(item => item.getBoundingClientRect().right <= innerWidth)"""), width
+    page.locator('.xjury-crumb a').press('Enter')
+    page.wait_for_url(root + '/jury/xmu-members/awards')
+    assert table.is_visible()
+    page.set_viewport_size({'width': 390, 'height': 844})
+
+
 def check_list(page, path):
     search = page.locator('#xjury-search')
     columns = page.locator('#xjury-columns')
@@ -499,15 +545,17 @@ def check(page, root, username, password):
     page.wait_for_url(root + '/jury/users')
     assert page.title() == '登录账号'
     assert entry.get_attribute('aria-current') == 'page'
-    assert nav.locator('.is-current summary').get_attribute('aria-label') == '人员管理'
-    assert nav.get_by_role('link', name='比赛管理').is_visible()
+    assert nav.locator('.is-current summary').inner_text().strip() == '人员'
+    assert nav.get_by_role('link', name='比赛', exact=True).is_visible()
     assert page.locator('[id=menuDefault]').count() == 1
     for width in [1440, 1200, 1024, 992, 768, 390, 320]:
         page.set_viewport_size({'width': width, 'height': 820})
         assert nav.evaluate('el => el.scrollWidth <= el.clientWidth'), width
+        assert nav.locator('.xjury-bar-links > a, .xjury-bar-links > details > summary').evaluate_all(
+            'items => items.map(item => item.innerText.trim())') == ['比赛', '提交', '答疑', '榜单', '人员', '更多'], width
         assert nav.locator('.xjury-bar-links > *').evaluate_all('items => new Set(items.map(el => el.getBoundingClientRect().top)).size === 1'), width
     page.set_viewport_size({'width': 1920, 'height': 1080})
-    for label in ['提交记录', '比赛答疑', '比赛榜单']:
+    for label in ['提交', '答疑', '榜单']:
         link = nav.get_by_role('link', name=label, exact=True)
         target = link.get_attribute('href')
         link.press('Enter')
@@ -516,6 +564,7 @@ def check(page, root, username, password):
         assert link.get_attribute('aria-current') == 'page'
         assert not page.locator('.xjury-title-tabs').count()
         assert page.locator('.xjury-content h1').first.inner_text() == label
+        assert page.title() == label
     nav.locator('.xjury-people-menu summary').click()
     assert nav.get_by_role('link', name='登录账号').is_visible()
 
@@ -723,7 +772,7 @@ def check(page, root, username, password):
     nav.locator('.xjury-more-menu summary').click()
     nav.get_by_role('link', name='评测机').click()
     page.wait_for_url(root + '/jury/judgehosts')
-    nav.get_by_role('link', name='比赛管理', exact=True).click()
+    nav.get_by_role('link', name='比赛', exact=True).click()
     page.wait_for_url(root + '/jury')
     # 等首页首轮告警更新完成，再操作评测机入口。
     page.evaluate("""() => new Promise(resolve => $(() => {
@@ -771,6 +820,8 @@ def check(page, root, username, password):
                 assert page.locator('.xjury-form details :is(input, select, textarea):visible').evaluate_all('''fields =>
                     fields.every(field => field.getBoundingClientRect().right <= innerWidth)'''), (path, width)
             page.set_viewport_size({'width': 390, 'height': 844})
+        if path == '/xmu-members' and page.locator('.xjury-people-menu a[href$="/awards"]').count():
+            check_awards(page, root)
         if path == '/languages':
             check_languages(page, visit)
         if path == '/versions':

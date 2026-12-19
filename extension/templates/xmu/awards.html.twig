@@ -1,0 +1,117 @@
+{% extends 'jury/base.html.twig' %}
+
+{% block title %}赛季奖项{% endblock %}
+
+{% block content %}
+<div class="xmu-members xjury-awards">
+    {% if member is same as('') %}
+        <header class="xjury-page-head">
+            {% include 'xmu/partials/jury_section_head.html.twig' with {group: 'people'} only %}
+            {% if recipients %}
+                {% include 'xmu/partials/list_search.html.twig' with {
+                    id: 'award-search', placeholder: '搜索姓名', label: '搜索姓名'
+                } only %}
+            {% endif %}
+        </header>
+        {% if recipients %}
+            <table class="xmu-season-summary xjury-award-list" aria-label="获奖队员">
+                <thead>
+                    <tr>
+                        <th scope="col">姓名</th>
+                        {% for medal in ['金牌', '银牌', '铜牌'] %}
+                            <th scope="col"><span data-medal="{{ medal }}" aria-hidden="true"></span>{{ medal }}</th>
+                        {% endfor %}
+                        <th scope="col">账号关联</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for name, row in recipients %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('jury_xmu_awards', {member: name}) }}">{{ name }}</a></th>
+                        {% for count in row.awards %}
+                            <td>{{ count }}</td>
+                        {% endfor %}
+                        <td>
+                            {% if row.pending %}
+                                <span class="xjury-status is-warn">{{ row.pending }} 项待确认</span>
+                            {% elseif not row.linked %}
+                                <span class="xjury-status">未关联</span>
+                            {% elseif row.linked == row.total %}
+                                <span class="xjury-status is-ok">已关联</span>
+                            {% else %}
+                                <span class="xjury-status">已关联 {{ row.linked }} 项</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p class="xjury-empty" role="status" hidden>未找到匹配的队员</p>
+            <script>
+                (() => {
+                    const search = document.getElementById('award-search');
+                    const list = document.querySelector('.xjury-award-list');
+                    const empty = document.querySelector('.xjury-awards .xjury-empty');
+                    function filter() {
+                        const query = search.value.trim().toLowerCase();
+                        let visible = 0;
+                        for (const row of list.tBodies[0].rows) {
+                            row.hidden = !row.cells[0].textContent.toLowerCase().includes(query);
+                            if (!row.hidden) visible++;
+                        }
+                        empty.hidden = visible > 0;
+                    }
+                    search.addEventListener('input', filter);
+                    window.addEventListener('pageshow', filter);
+                })();
+            </script>
+        {% else %}
+            <p class="xjury-empty">暂无获奖记录</p>
+        {% endif %}
+    {% else %}
+        <div class="xjury-crumb"><a href="{{ path('jury_xmu_awards') }}">← 赛季奖项</a></div>
+        <header class="xjury-page-head">
+            <h1>{{ member }}</h1>
+        </header>
+        <form method="post" action="{{ path('jury_xmu_awards', {member: member}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('xmu_awards_' ~ member) }}">
+            <input type="hidden" name="revision" value="{{ revision }}">
+            <table class="xmu-season-summary xjury-award-details">
+                <thead>
+                    <tr><th scope="col">赛站</th><th scope="col">队伍</th><th scope="col">奖牌</th><th scope="col">个人账号</th></tr>
+                </thead>
+                <tbody>
+                {% for anchor, award in awards %}
+                    {% set owner = owners[anchor] ?? null %}
+                    {% set matched = assigned[anchor][member] ?? null %}
+                    <tr>
+                        <th scope="row" data-label="赛站">{{ award.site }} <time class="d-block text-muted" datetime="{{ award.date }}">{{ award.date }}</time></th>
+                        <td data-label="队伍" class="text-break">{{ award.team }} <small class="d-block text-muted">{{ award.members|join('、') }}</small></td>
+                        <td data-label="奖牌"><span data-medal="{{ award.award }}" aria-hidden="true"></span>{{ award.award }}</td>
+                        <td data-label="个人账号">
+                            <select class="form-select{{ pending[member][anchor] is defined ? ' is-pending' }}"
+                                    name="player[{{ anchor }}]" aria-label="{{ award.date }} {{ award.site }} {{ award.team }} 的个人账号">
+                                <option value=""{% if owner is null %} selected{% endif %}>自动匹配
+                                    {%- if pending[member][anchor] is defined %}（待确认）
+                                    {%- elseif owner is null and matched %}（{{ players[matched].username }}）
+                                    {%- elseif owner is null %}（暂无同名账号）
+                                    {%- endif -%}
+                                </option>
+                                <option value="0"{% if owner is same as(0) %} selected{% endif %}>不关联</option>
+                                {% if owner and players[owner] is not defined %}
+                                    <option value="{{ owner }}" selected>账号 #{{ owner }}（不可用）</option>
+                                {% endif %}
+                                {% for id, player in players %}
+                                    <option value="{{ id }}"{% if owner == id %} selected{% endif %}>{{ player.full_name }}（{{ player.username }}）</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary">保存关联</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

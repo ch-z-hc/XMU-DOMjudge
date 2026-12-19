@@ -376,6 +376,43 @@ body:has(> .xmu-loj-header) .ui.main.container.xjury-page { margin-top: 12px; }
 .xmu-members > form[method="get"] .col { min-width: 0; }
 .xmu-members > form[method="get"] .btn { min-height: 38px; }
 
+.xjury-awards .xmu-season-summary { table-layout: fixed; }
+.xjury-awards .xmu-season-summary :is(th, td) { overflow-wrap: anywhere; }
+.xjury-awards .xmu-season-summary a { white-space: normal; }
+.xjury-award-list th:is(:first-child, :last-child) { width: 26%; }
+.xjury-award-list td:last-child { white-space: nowrap; }
+.xjury-award-details { margin-bottom: 1rem; }
+.xjury-award-details :is(th, td):nth-child(2) { text-align: left; }
+.xjury-award-details thead th:nth-child(3) { width: 12%; }
+.xjury-award-details thead th:last-child { width: 33%; }
+.xjury-award-details :is(th, td):last-child { padding-inline: .7rem; text-align: left; }
+.xjury-award-details time { font-size: .875em; font-weight: 400; }
+.xjury-award-details select { text-overflow: ellipsis; scroll-margin-top: 7rem; }
+.xjury-award-details select.is-pending:has(option[value=""]:checked) { color: #96520d; }
+@media (min-width: 1200px) {
+    .xjury-awards thead th { position: sticky; top: 49px; z-index: 2; }
+}
+@media (max-width: 767.98px) {
+    .xjury-award-details thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .xjury-award-details tbody { display: block; border-top: var(--jury-rule); }
+    .xjury-award-details tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .45rem .8rem;
+        padding-block: .95rem;
+    }
+    .xjury-awards .xjury-award-details tbody tr > :is(th, td) { padding: 0; }
+    .xjury-award-details td:nth-child(3) { grid-area: 1 / 2; }
+    .xjury-award-details td:not(:nth-child(3)) { grid-column: 1 / -1; }
+    .xjury-awards .btn { width: 100%; }
+}
+@media (max-width: 479.98px) {
+    .xjury-award-list th:last-child { width: 6.15rem; }
+    .xjury-awards .xmu-season-summary thead [data-medal] { display: none; }
+    .xjury-awards .xmu-season-summary :is(th, td) { padding-inline: .08rem; }
+    .xjury-awards .xmu-season-summary th:first-child { padding-left: .3rem; }
+}
+
 .xjury-content h1:not(.ui) { font-size: 1.28rem; margin: 0 0 1.2rem; }
 .xjury-content .xjury-kind { font-size: .74em; font-weight: 500; color: var(--jury-muted); margin-right: .25rem; }
 .xjury-content h2:not(.ui) { font-size: 1.25rem; }
@@ -642,12 +679,12 @@ body:has(.xjury-shell) .modal .btn {
     cursor: pointer;
 }
 .xjury-bar-links > a:hover,
-.xjury-bar-links > details:is([open], :hover) > summary {
+.xjury-bar-links > .ui.dropdown.xmu-action-menu:is([open], :hover) > summary {
     color: var(--jury-blue-ink);
     border-bottom-color: #9cc8ec;
 }
 .xjury-bar-links > a[aria-current],
-.xjury-bar-links > details.is-current > summary {
+.xjury-bar-links > .ui.dropdown.xmu-action-menu.is-current > summary {
     color: #1678c2;
     font-weight: 700;
     border-bottom-color: var(--jury-blue);
@@ -779,8 +816,6 @@ body:has(.xjury-shell) .modal .btn {
     }
     .xjury-bar-links > a,
     .xjury-bar-links > .ui.dropdown.xmu-action-menu > summary { padding: 0; width: 100%; }
-    .xjury-bar-links:has(.xjury-more-menu) > a > span,
-    .xjury-bar-links > .xjury-people-menu > summary > span { display: none; }
     .xjury-bar-links > details > summary > .dropdown.icon { margin-left: .17rem; }
     .xjury-bar-links > details.ui.dropdown > .menu { left: auto; right: 0; }
 }

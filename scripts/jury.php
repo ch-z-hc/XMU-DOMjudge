@@ -817,14 +817,14 @@ foreach ([
 
 // 标签页沿用页面标题。详情页用编号区分，避免把姓名、账号或题目内容带入浏览历史。
 $tabTitles = [
-    'contests' => '比赛管理', 'contest' => '比赛 #{{ contest.cid }}',
+    'contests' => '比赛', 'contest' => '比赛 #{{ contest.cid }}',
     'problems' => '题目管理', 'problem' => '题目 #{{ problem.probid }}',
     'problemset' => '预览题面',
     'teams' => '选手与队伍',
     'users' => '登录账号',
     'team_category' => '参赛分组 #{{ teamCategory.categoryid }}',
     'team_affiliation' => '学校与机构 #{{ teamAffiliation.affilid }}',
-    'scoreboard' => '比赛榜单', 'balloons' => '气球发放',
+    'scoreboard' => '榜单', 'balloons' => '气球发放',
     'clarification' => '答疑 #{{ origclar.clarid }}', 'clarification_new' => '发送消息',
     'submission' => '提交 #{{ submission.submitid }}',
     'submission_source' => '源码 #{{ submission.submitid }}',
@@ -847,8 +847,8 @@ foreach ([
     'team_add' => ['Add team', '添加参赛者'], 'team_edit' => ['Edit team {{ team.teamid }}', '编辑参赛者 #{{ team.teamid }}'],
     'user_add' => ['Add user', '新建登录账号'], 'user_edit' => ['Edit user {{ user.userid }}', '编辑登录账号 #{{ user.userid }}'],
     'problem' => ['Problem {{ problem.name }}', '<small class="xjury-kind">题目</small> {{ problem.name }}'],
-    'check_judgings' => ['Judging verifier', '核对试判'], 'submissions' => ['Submissions', '提交记录'],
-    'rejudgings' => ['Rejudgings', '重判记录'], 'clarifications' => ['Clarifications', '比赛答疑'],
+    'check_judgings' => ['Judging verifier', '核对试判'], 'submissions' => ['Submissions', '提交'],
+    'rejudgings' => ['Rejudgings', '重判记录'], 'clarifications' => ['Clarifications', '答疑'],
     'judgehosts' => ['Judgehosts', '评测机'], 'versions' => ['Compiler and runner version overview', '编译器与运行环境'],
     'internal_errors' => ['Internal errors', '评测错误'], 'team_categories' => ['Categories', '参赛分组'],
     'team_affiliations' => ['Affiliations', '学校与机构'], 'auditlog' => ['Auditlog', '操作日志'],

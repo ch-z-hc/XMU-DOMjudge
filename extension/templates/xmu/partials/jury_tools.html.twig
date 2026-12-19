@@ -21,7 +21,7 @@
     contests: {
         label: '比赛与题目', short: '比赛', active: contest, visible: jury,
         links: [
-            ['jury_contests', '比赛管理', 'calendar'],
+            ['jury_contests', '比赛', 'calendar'],
             ['jury_problems', '题目管理', 'list'],
             ['jury_problemset', '预览题面', 'eye'],
             ['jury_judging_verifier', '核对试判', 'check square outline']
@@ -35,7 +35,7 @@
         ] : []
     },
     people: {
-        label: '人员管理', short: '人员', active: people, visible: jury,
+        label: '人员', short: '人员', active: people, visible: jury,
         links: [
             ['jury_teams', '选手与队伍', 'users'],
             ['jury_users', '登录账号', 'user'],
@@ -50,9 +50,9 @@
     live: {
         label: '赛中值班', short: '赛中', active: live, visible: true,
         links: [
-            jury ? ['jury_submissions', '提交记录', 'tasks'],
-            answers ? ['jury_clarifications', '比赛答疑', 'comments'],
-            jury or balloon ? ['jury_scoreboard', '比赛榜单', 'trophy'],
+            jury ? ['jury_submissions', '提交', 'tasks'],
+            answers ? ['jury_clarifications', '答疑', 'comments'],
+            jury or balloon ? ['jury_scoreboard', '榜单', 'trophy'],
             jury ? ['jury_rejudgings', '重判记录', 'refresh'],
             jury and (compact or not admin) ? ['analysis_index', '比赛统计', 'bar chart'],
             admin or balloon ? ['jury_balloons', '气球发放', 'map marker'],
@@ -103,7 +103,7 @@
   {% set moreItems %}
     {% for key, group in groups|filter(group => group.visible) %}
       {% if key != 'people' %}
-        {% for item in group.links|merge(group.more)|filter(item => item and item[0] not in ['jury_submissions','jury_clarifications','jury_scoreboard']) %}
+        {% for item in group.links|merge(group.more)|filter(item => item and item[0] not in ['jury_contests','jury_submissions','jury_clarifications','jury_scoreboard']) %}
           {{ _self.link(item, alerts, false, true) }}
         {% endfor %}
       {% endif %}
