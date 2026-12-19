@@ -544,10 +544,25 @@ def check(page, root, username, password):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.set_default_timeout(15000)
+    missing = root + '/xmu-missing-page'
+    assert page.goto(missing).status == 404
+    assert page.locator('#menuDefault a[href^="/login"]').is_visible()
+    assert not page.locator('.xmu-account-name, .xmu-jury-link').count()
+
     page.goto(root + '/login')
     page.fill('#username', username)
     page.fill('#inputPassword', password)
     page.click('button#login')
+
+    # 未匹配的地址和已匹配但资源不存在的页面都应保留登录菜单。
+    for url in [missing, root + '/seasons?year=1900']:
+        response = page.goto(url)
+        assert response.status == 404 and 'no-store' in response.headers['cache-control']
+        assert page.locator('.xmu-account-name').inner_text() == username
+        assert page.locator('.xmu-jury-link').is_visible()
+        assert not page.locator('a[href^="/login"]').count()
+        assert page.locator('.xmu-error-actions a[href="/contests"]').is_visible()
+
     # 在 jQuery 的 ready 回调前采样，检查表格、多选框和开关的初始状态。
     page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
         window.juryUnstyled = [

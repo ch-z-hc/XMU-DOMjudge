@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block menu %}
-    {% include 'public/menu.html.twig' %}
+    {% include 'xmu/navigation.html.twig' with {teamView: false, activeContest: null} %}
 {% endblock %}
 
 {% block body %}
