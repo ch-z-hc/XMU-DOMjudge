@@ -1,6 +1,6 @@
 .xmu-registration.xmu-email > .padding { max-width: 32rem; margin: 1.5rem auto; overflow-wrap: anywhere; }
 .xmu-email .ui.segment { padding: 1.5rem; }
-.xmu-email .registration-return { text-align: center; }
+.xmu-email .registration-return { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 1rem; }
 @media (max-width: 575.98px) {
     .xmu-registration.xmu-email > .padding { margin-block: 0; }
     .xmu-email .ui.segment { padding: 1rem; }

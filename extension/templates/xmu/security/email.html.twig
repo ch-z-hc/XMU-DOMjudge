@@ -19,7 +19,7 @@
         </nav>
       {% endif %}
       <h1 class="ui small header">{{ reset ? '找回密码' : '验证邮箱' }}</h1>
-      <p>{{ reset ? '请填写账号原来绑定的邮箱。' : '验证后填写个人资料。这个邮箱也可以用来登录和找回密码。' }}</p>
+      {% if reset %}<p>请填写账号原来绑定的邮箱。</p>{% endif %}
       {% if error %}<div class="ui negative message" role="alert">{{ error }}</div>{% endif %}
       <form class="ui form" method="post" action="{{ path(reset ? 'xmu_password_reset' : 'register') }}">
         <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
@@ -59,7 +59,7 @@
     </div>
     <p class="registration-return">
       <a href="{{ path('login') }}">返回登录</a>
-      {% if not reset %}<span aria-hidden="true"> · </span><a href="{{ path('xmu_password_reset') }}">忘记密码？</a>{% endif %}
+      {% if not reset %}<a href="{{ path('xmu_password_reset') }}">忘记密码？</a>{% endif %}
     </p>
   </div>
 </main>
