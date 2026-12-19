@@ -18,6 +18,7 @@
 mariadb -u xmu_admin -p domjudge < scripts/rating.sql
 mariadb -u xmu_admin -p domjudge < scripts/flags.sql
 mariadb -u xmu_admin -p domjudge < scripts/members.sql
+mariadb -u xmu_admin -p domjudge < scripts/email.sql
 mariadb -u xmu_admin -p domjudge < scripts/practice.sql
 mariadb -u xmu_admin -p domjudge < scripts/authors.sql
 mariadb -u xmu_admin -p domjudge < scripts/divisions.sql
@@ -86,6 +87,22 @@ php fixtures/seed.php --webapp "$WEBAPP" --type=team --start='2027-03-01 13:00:0
 2. 在 [Tailscale 管理台](https://login.tailscale.com/admin/machines) 选择 `xmuoj`，在 Subnets → Review 中批准这两条路由并保存。Linux 客户端默认不接收子网路由，如需接收，在客户端执行 `sudo tailscale set --accept-routes`。
 3. 从校外客户端分别运行 `curl -4fsSI https://xmuxcpc.cn/` 和 `curl -6fsSI https://xmuxcpc.cn/`，检查证书及响应。若失败，在服务器上运行 `tailscale ip -4`，将结果代入客户端的 `curl --resolve 'xmuxcpc.cn:443:<Tailscale IPv4>' -fsSI https://xmuxcpc.cn/`，直接检查站点。
 4. 校园网地址变更时同步更新域名解析和主机路由，重新审批。回退时将 `--advertise-routes` 恢复为原值，原值为空时执行 `sudo tailscale set --advertise-routes=''`。
+
+## 邮箱验证和密码找回
+
+先备份数据库和 DOMserver，再运行 `scripts/email.sql`。脚本只新增 `xmu_email_code` 和 `xmu_email_limit`，可重复执行。无需修改已有用户或预先标记邮箱。升级时确认 Web 进程可读 DOMserver 的 `etc` 目录，PHP 的 cURL 支持 SMTP、SMTPS 和系统 CA。Nginx 按 `scripts/lan-nginx.conf` 对 `/forgot-password` 和登录页限速。
+
+以部署账号在服务器终端运行 `python3 scripts/configure-mail.py /path/to/domserver/etc`。使用厦大学生邮箱时可加 `--xmu-student`，校内实例的目录参数可省略。在[学校邮箱设置](https://inc.xmu.edu.cn/info/1201/1611.htm)单独生成客户端专用密码。发件人可填获准使用的别名，登录名填实际邮箱账号。发件地址对收件人可见。配置工具验证 TLS 证书和登录后原子写入 `etc/xmu-mail.json`，权限为 0640，组与该目录一致。不要把配置放进仓库、站点公开目录或迁移包。更换专用密码时再次运行同一命令，验证后再撤销旧密码，无需重载服务。
+
+注册和找回使用不同的 6 位验证码。每个验证码限用一次，10 分钟过期，连续错 5 次后作废，重发覆盖同用途旧码。同一邮箱每 60 秒至多发送一次，每小时最多 5 次，每个来源地址每小时 30 次，全站每小时 300 次。个人注册验证通过后，原会话有 30 分钟填写资料，换邮箱需要重新验证。发信在 PHP-FPM 返回响应后执行。找回页面对有无账号都给出相同提示，投递失败时检查 PHP 日志中的发信错误和服务商额度。缺少配置时注册和找回不会放行，已有账号仍可登录。
+
+仅邮箱绑定唯一、账号和参赛身份均启用且只有选手角色的用户可使用邮箱登录和找回。原用户名优先。没有邮箱或多人使用同一邮箱时，管理员先核实身份，再从「人员 → 登录账号」更正。关闭注册不影响已有账号找回。改密后旧会话失效，用户须重新登录。回退时恢复原扩展及 Nginx 配置，清理应用缓存并重载对应服务。保留新增表和用户的新密码，不要用旧备份覆盖改密后的账号。
+
+测试时配置独立数据库和本机 TLS 模拟 SMTP 服务，每封邮件保存为一个私有的 `.eml` 文件。给一个预置普通选手绑定未用过的模拟邮箱。以下命令会注册模拟账号并重置该测试选手的密码，仅限一次性实例。测试结束后删除模拟邮件和临时配置。
+
+```bash
+python3 tests/email_accounts.py --isolated-url http://127.0.0.1:54982 --maildir /path/to/test-inbox --legacy-email old@example.invalid
+```
 
 ## 创建账号与开赛
 

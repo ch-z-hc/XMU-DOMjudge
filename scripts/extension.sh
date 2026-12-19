@@ -7,6 +7,14 @@ cd "${1:?请指定 DOMserver 的 webapp 目录}"
     echo '找不到 DOMjudge 9.0.2 的应用文件，请检查 webapp 目录。' >&2
     exit 1
 }
+mail_schema="SELECT 'xmu_mail_ready' FROM information_schema.columns WHERE table_schema = DATABASE()
+    AND ((table_name = 'xmu_email_code' AND column_name IN ('lookup_key','digest','userid','expires_at','attempts'))
+    OR (table_name = 'xmu_email_limit' AND column_name IN ('bucket','started_at','last_sent','sent')))
+    HAVING COUNT(*) = 9"
+if ! php bin/console doctrine:query:sql "$mail_schema" | grep -q 'xmu_mail_ready'; then
+    echo '邮箱验证表尚未就绪。请按 MIGRATION.md 执行 scripts/email.sql。' >&2
+    exit 1
+fi
 if [[ ! -f composer.json ]]; then
     config=$(mktemp .xmu-composer-XXXXXXXX.json)
     trap 'unlink "$config"' EXIT

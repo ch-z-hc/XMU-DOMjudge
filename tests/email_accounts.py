@@ -1,0 +1,199 @@
+"""仅供隔离库和本地 SMTP 收件目录，所有收件地址必须为 example.invalid。"""
+import argparse
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path
+import re
+import secrets
+import time
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+def mailbox(folder, address):
+    assert address.lower().endswith('@example.invalid')
+    for path in sorted(folder.glob('*.eml'), key=lambda p: p.stat().st_mtime_ns, reverse=True):
+        message = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
+        if str(message['To']).strip('<>').lower() == address.lower():
+            yield message.get_body().get_content()
+
+
+def receive(folder, address, action):
+    for _ in range(50):
+        for text in mailbox(folder, address):
+            if action in text:
+                return re.search(r'\b[0-9]{6}\b', text).group()
+        time.sleep(.1)
+    raise AssertionError('隔离邮箱没有收到验证码')
+
+
+def visit_form(page, selector, expected=200):
+    with page.expect_navigation() as navigation:
+        page.locator(selector).click()
+    assert navigation.value.status == expected, (page.title(), navigation.value.status)
+
+
+def layout(page):
+    for width in (320, 390, 768, 1440):
+        page.set_viewport_size({'width': width, 'height': 860})
+        assert page.evaluate('''width => document.documentElement.scrollWidth <= width &&
+            [...document.querySelectorAll("main :is(input, button, a)")].every(el =>
+                el.getBoundingClientRect().right <= width + 1)''', width), (page.title(), width)
+    page.set_viewport_size({'width': 390, 'height': 860})
+
+
+def reveal(page):
+    for toggle in page.locator('.xmu-reveal').all():
+        field = page.locator('#' + toggle.get_attribute('aria-controls'))
+        assert field.get_attribute('type') == 'password'
+        toggle.focus()
+        page.keyboard.press('Space')
+        assert field.get_attribute('type') == 'text'
+        page.keyboard.press('Enter')
+        assert field.get_attribute('type') == 'password'
+
+
+def request_code(page, address):
+    page.fill('#mail-address', address)
+    visit_form(page, '#send-code')
+    assert page.locator('#send-code').is_disabled()
+    assert page.locator('.xmu-code-status').is_visible()
+
+
+def verify_registration(page, folder, address):
+    request_code(page, address)
+    page.fill('#mail-code', receive(folder, address, '注册个人账号'))
+    visit_form(page, '#confirm-code')
+    assert page.input_value('#reg-email') == address
+    assert page.locator('#reg-email').get_attribute('readonly') is not None
+
+
+def login(page, root, account, password, expected=200):
+    page.goto(root + '/login?contests=1')
+    page.fill('#username', account)
+    page.fill('#inputPassword', password)
+    visit_form(page, '#login', expected)
+    if expected == 200:
+        assert page.url == root + '/contests'
+    else:
+        assert page.locator('#error').is_visible() and not page.input_value('#inputPassword')
+
+
+def check(browser, root, folder, legacy):
+    def tab():
+        page = browser.new_page(locale='zh-CN', viewport={'width': 390, 'height': 860})
+        page.set_default_timeout(5000)
+        return page
+
+    def choose(page, code, password, confirmation=None):
+        page.fill('#mail-code', code)
+        page.fill('#new-password', password)
+        page.fill('#repeat-password', confirmation or password)
+
+    def blocked(page, form):
+        response = page.request.post(page.url, form=form, max_redirects=0)
+        assert response.status == 302 and response.headers['location'].endswith('/login')
+
+    suffix = secrets.token_hex(5)
+    name = 'solo' + suffix
+    address = name + '@example.invalid'
+    password, new, other = (secrets.token_urlsafe(18) for _ in range(3))
+    p = tab()
+    p.goto(root + '/')
+    p.locator('#menuDefault a[href="/register"]').click()
+    layout(p)
+    blocked(p, {'email': address, 'username': name})
+    verify_registration(p, folder, address)
+    layout(p)
+    reveal(p)
+    values = dict(username=name, email=address, password=password, confirm_password=password, full_name='模拟选手',
+                  student_number='00' + name, grade='2022', college='测试学院', gender='其他',
+                  _token=p.locator('main [name=_token]').input_value())
+    wrong = values | {'email': 'another' + address}
+    blocked(p, wrong)
+    for field, value in values.items():
+        if field not in ('email', 'gender', '_token'):
+            p.locator(f'main [name={field}]').fill(value)
+    p.select_option('[name=gender]', '其他')
+    visit_form(p, 'main form button[type=submit]')
+    assert p.url == root + '/login'
+    layout(p)
+    reveal(p)
+    login(p, root, address.upper(), password)
+    before = p
+    owner = tab()
+    login(owner, root, name, password)
+    team = tab()
+    team.goto(root + '/register/team')
+    reveal(team)
+    team.fill('#username', address)
+    team.fill('#inputPassword', password)
+    visit_form(team, '#login')
+    assert team.locator('#team_name').is_visible()
+    reveal(team)
+    layout(team)
+
+    r = tab()
+    r.goto(root + '/login')
+    r.locator('main .xmu-forgot').click()
+    assert r.url == root + '/forgot-password'
+    layout(r)
+    reveal(r)
+    blocked(r, {'email': legacy, 'mail_action': 'send'})
+    request_code(r, legacy.upper())
+    notice = r.locator('.xmu-code-status').text_content()
+    code = receive(folder, legacy, '重置密码')
+    choose(r, code, new, other)
+    visit_form(r, '#confirm-code', 422)
+    assert not r.input_value('#new-password') and not r.input_value('#mail-code')
+    choose(r, str((int(code) + 1) % 1000000).zfill(6), new)
+    visit_form(r, '#confirm-code', 422)
+    choose(r, code, new)
+    visit_form(r, '#confirm-code')
+    assert r.url == root + '/login'
+    login(r, root, legacy, new)
+    replay = tab()
+    replay.goto(root + '/forgot-password')
+    replay.fill('#mail-address', legacy)
+    choose(replay, code, other)
+    visit_form(replay, '#confirm-code', 422)
+    missing = 'none' + suffix + '@example.invalid'
+    request_code(replay, missing)
+    assert replay.locator('.xmu-code-status').text_content() == notice
+    assert not list(mailbox(folder, missing))
+    assert not any(new in body for body in mailbox(folder, legacy))
+
+    # 注册与找回复用邮箱发送额度，须等冷却结束。
+    changed = tab()
+    changed.goto(root + '/forgot-password')
+    changed.fill('#mail-address', address)
+    visit_form(changed, '#send-code', 422)
+    assert '频繁' in changed.inner_text('main')
+    time.sleep(61)
+    request_code(changed, address)
+    choose(changed, receive(folder, address, '重置密码'), other)
+    visit_form(changed, '#confirm-code')
+    for session in (before, owner, team):
+        session.goto(root + '/contests')
+        assert session.url == root + '/login'
+    login(changed, root, name, password, 401)
+    login(changed, root, address, other)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--isolated-url', required=True)
+    parser.add_argument('--maildir', required=True, type=Path)
+    parser.add_argument('--legacy-email', required=True, help='隔离库预置选手绑定的模拟邮箱')
+    args = parser.parse_args()
+    url = urlsplit(args.isolated_url)
+    if url.hostname != '127.0.0.1' or not url.port or url.port in (80, 3188, 8080):
+        parser.error('请指定独立的本机测试端口。')
+    if not args.legacy_email.endswith('@example.invalid') or not args.maildir.is_dir():
+        parser.error('只可使用本机模拟邮箱。')
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        check(browser, args.isolated_url.rstrip('/'), args.maildir, args.legacy_email)
+        browser.close()
+    print('邮箱注册、两种登录、老账号找回、验证码单次使用和旧会话失效检查通过。')

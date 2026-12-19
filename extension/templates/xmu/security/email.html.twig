@@ -1,0 +1,67 @@
+{% extends "base.html.twig" %}
+{% block title %}{{ reset ? '找回密码' : '个人注册' }}{% endblock %}
+{% block extrahead %}
+  {{ parent() }}
+  {% include 'xmu/partials/loj_head.html.twig' %}
+  {% if showTeam %}<link rel="stylesheet" href="{{ asset('css/xmu-registration.css') }}">{% endif %}
+{% endblock %}
+{% block menu %}
+  {% include 'xmu/navigation.html.twig' with {activeContest: null, teamView: false} %}
+{% endblock %}
+{% block body %}
+<main class="ui main container xmu-registration xmu-email">
+  <div class="padding">
+    <div class="ui segment">
+      {% if showTeam %}
+        <nav class="ui two item secondary pointing menu" aria-label="注册类型">
+          <a class="item active" aria-current="page" href="{{ path('register') }}">个人注册</a>
+          <a class="item" href="{{ path('xmu_register_team') }}">队伍注册</a>
+        </nav>
+      {% endif %}
+      <h1 class="ui small header">{{ reset ? '找回密码' : '验证邮箱' }}</h1>
+      <p>{{ reset ? '请填写账号原来绑定的邮箱。' : '验证后填写个人资料。这个邮箱也可以用来登录和找回密码。' }}</p>
+      {% if error %}<div class="ui negative message" role="alert">{{ error }}</div>{% endif %}
+      <form class="ui form" method="post" action="{{ path(reset ? 'xmu_password_reset' : 'register') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        <div class="field">
+          <label for="mail-address">邮箱</label>
+          <input id="mail-address" type="email" name="email" value="{{ email }}" required maxlength="254"
+                 autocomplete="{{ reset ? 'username' : 'email' }}" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="mail-code">邮箱验证码</label>
+          <div class="xmu-code-row">
+            <input id="mail-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required
+                   autocomplete="one-time-code" placeholder="6 位数字"{% if sent %} autofocus{% endif %}>
+            <button id="send-code" class="ui basic primary button" type="submit" formnovalidate
+                    name="mail_action" value="send" data-sent="{{ sent ? '1' : '0' }}">发送验证码</button>
+          </div>
+          {% if sent %}
+            <p class="xmu-code-status" role="status">{{ reset ? '如果该邮箱绑定了可找回的账号，请查收验证码。' : '请查收注册验证码。' }}验证码在 10 分钟内有效。</p>
+          {% endif %}
+        </div>
+        {% if reset %}
+          <div class="field">
+            <label for="new-password">新密码</label>
+            <input type="password" id="new-password" name="password" required minlength="{{ minimum }}" maxlength="72"
+                   autocomplete="new-password" placeholder="至少 {{ minimum }} 个字符">
+          </div>
+          <div class="field">
+            <label for="repeat-password">确认新密码</label>
+            <input type="password" id="repeat-password" name="confirm_password" required minlength="{{ minimum }}"
+                   maxlength="72" autocomplete="new-password">
+          </div>
+        {% endif %}
+        <button id="confirm-code" class="ui fluid primary button" type="submit" name="mail_action" value="confirm">
+          {{ reset ? '重置密码' : '验证并继续' }}
+        </button>
+      </form>
+    </div>
+    <p class="registration-return">
+      <a href="{{ path('login') }}">返回登录</a>
+      {% if not reset %}<span aria-hidden="true"> · </span><a href="{{ path('xmu_password_reset') }}">忘记密码？</a>{% endif %}
+    </p>
+  </div>
+</main>
+{% include 'xmu/partials/loj_footer.html.twig' %}
+{% endblock %}

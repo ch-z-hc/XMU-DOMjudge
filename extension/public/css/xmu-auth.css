@@ -1,0 +1,36 @@
+.xmu-registration.xmu-email > .padding { max-width: 32rem; margin: 1.5rem auto; overflow-wrap: anywhere; }
+.xmu-email .ui.segment { padding: 1.5rem; }
+.xmu-email .registration-return { text-align: center; }
+@media (max-width: 575.98px) {
+    .xmu-registration.xmu-email > .padding { margin-block: 0; }
+    .xmu-email .ui.segment { padding: 1rem; }
+}
+.xmu-email .xmu-code-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: .65rem;
+}
+.xmu-email .xmu-code-row .ui.button { margin: 0; padding-inline: 1rem; }
+.xmu-email .xmu-code-row .ui.button:disabled { opacity: .7 !important; }
+.xmu-email .xmu-code-status { color: #326348; margin-top: .6rem; }
+.xmu-change-email { float: right; font-size: .9em; }
+.xmu-forgot { display: block; margin-top: 1rem; text-align: right; }
+.ui.form .xmu-password { position: relative; min-width: 0; }
+.ui.form .xmu-password input { padding-right: 4.3rem !important; }
+.ui.form .xmu-password .xmu-reveal {
+    position: absolute;
+    right: 1px;
+    top: 1px;
+    bottom: 1px;
+    border: 0;
+    border-radius: .25rem;
+    padding: 0 .8rem;
+    background: transparent;
+    color: #1265a6;
+    font-size: .95rem;
+    cursor: pointer;
+}
+.ui.form .xmu-reveal:hover { background: #f3f8fc; }
+.ui.form .xmu-reveal:focus-visible,
+.ui.form .xmu-code-row .ui.button:focus-visible { outline: 2px solid #1678c2; outline-offset: -2px; }
